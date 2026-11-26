@@ -89,8 +89,8 @@ export const airportTransfers: Record<string, TimelineItem> = {
         "购买至日暮里的Skyliner指定席车票。在日暮里按JR换乘指示转山手线往池袋／新宿方向，在池袋下车。",
       ),
       l(
-        "Use the host's exact address and exit instructions for the final walk (the listing says about 9 minutes from JR Ikebukuro). Check-in starts at 16:00; ask the host about luggage storage if you arrive earlier.",
-        "最后一段步行请使用房东提供的准确地址及出口指引（房源称距JR池袋约9分钟）。16:00起入住，提前抵达时请向房东确认行李寄存。",
+        "Use the host's exact address and exit instructions for the final walk (the listing says about 9 minutes from JR Ikebukuro). Head straight to the Airbnb: the host confirmed luggage drop around 14:00–15:00. Check-in starts at 16:00; have a late lunch and explore nearby after dropping bags.",
+        "最后一段步行请使用房东提供的准确地址及出口指引（房源称距JR池袋约9分钟）。直接前往民宿：房东已确认14:00–15:00左右可寄存行李。16:00起正式入住；寄存后可在附近吃晚午餐、逛逛。",
       ),
     ],
     transportSources: [keisei, terminal],

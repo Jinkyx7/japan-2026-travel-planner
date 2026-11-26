@@ -12,6 +12,18 @@ type Row = [
 ];
 const rows: Row[] = [
   [
+    "beer-museum",
+    "Sapporo Beer Museum",
+    "札幌啤酒博物馆",
+    "サッポロビール博物館",
+    "attraction",
+    "Sapporo",
+    43.0715422,
+    141.3694454,
+    "https://www.sapporobeer.jp/english/brewery/s_museum/",
+  ],
+
+  [
     "sapporo-factory",
     "Sapporo Factory Atrium · Giant Christmas Tree",
     "Sapporo Factory 中庭 · 巨型圣诞树",
@@ -493,6 +505,6 @@ places["sapporo-station"].notes = {
 };
 
 places["sapporo-factory"].notes = {
-  en: "Giant tree in the Atrium. Aim to be there before 18:00 for the music-and-light show. Event details and changes: see the official website.",
-  zh: "巨型圣诞树位于中庭（Atrium），建议18:00前到场等候音乐灯光秀；活动详情及变更以官网为准。",
+  en: "Giant tree in the Atrium. Aim to be there before 16:00 for the music-and-light show. Event details and changes: see the official website.",
+  zh: "巨型圣诞树位于中庭（Atrium），建议16:00前到场等候音乐灯光秀；活动详情及变更以官网为准。",
 };

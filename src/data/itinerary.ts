@@ -329,8 +329,8 @@ const updatedDays = [
     },
     nameJa: "札幌",
     summary: {
-      en: "Nakajima Park · Tanukikoji · Factory Christmas tree · Susukino",
-      zh: "中岛公园 · 狸小路 · Factory圣诞树 · 薄野",
+      en: "Beer Museum · Factory Christmas tree · Tanukikoji · Susukino",
+      zh: "啤酒博物馆 · Factory圣诞树 · 狸小路 · 薄野",
     },
     accommodationId: "susukino",
     items: [
@@ -370,105 +370,121 @@ const updatedDays = [
         placeId: "sapporo-station",
       },
       {
+        id: "to-airbnb",
+        time: "11:30–12:15",
+        title: l(
+          "Travel to the Airbnb & drop off luggage",
+          "前往 Airbnb 寄存行李",
+        ),
+        placeId: "susukino",
+        transport: { originId: "sapporo-station", destinationId: "susukino" },
+        kind: "train",
+        note: l(
+          "Confirm pre-check-in luggage storage with the host. Use the private booking address for the final walk.",
+          "请与房东确认入住前寄存行李的安排；最后一段步行使用预订中的准确地址。",
+        ),
+      },
+      {
         id: "lunch",
-        time: "12:00–13:00",
-        title: {
-          en: "Lunch in Sapporo",
-          zh: "札幌午餐",
-        },
+        time: "12:15–13:15",
+        title: l("Lunch near the Airbnb", "Airbnb 附近午餐"),
         kind: "food",
       },
       {
-        id: "park",
-        time: "13:30–14:30",
-        title: {
-          en: "Nakajima Park",
-          zh: "中岛公园",
-        },
-        placeId: "nakajima",
+        id: "to-beer-museum",
+        time: "13:15–14:00",
+        title: l("Travel to Sapporo Beer Museum", "前往札幌啤酒博物馆"),
+        placeId: "beer-museum",
+        transport: { originId: "susukino", destinationId: "beer-museum" },
+        kind: "bus",
+        note: l(
+          "Travel allowance includes winter and waiting buffers; check the route on the day.",
+          "交通时间包含冬季及候车余量，当天请确认路线。",
+        ),
       },
       {
-        id: "to-airbnb",
-        time: "14:30–15:00",
-        title: {
-          en: "Travel to the Susukino Airbnb",
-          zh: "前往薄野 Airbnb",
-        },
-        transport: {
-          originId: "nakajima",
-          destinationId: "susukino",
-        },
-        placeId: "susukino",
-        kind: "walk",
-      },
-      {
-        id: "checkin",
-        time: "15:00–16:00",
-        title: {
-          en: "Airbnb check-in & rest",
-          zh: "Airbnb 入住、休息",
-        },
-        placeId: "susukino",
-        kind: "stay",
-      },
-      {
-        id: "shopping",
-        time: "16:00–17:15",
-        title: {
-          en: "Tanukikoji shopping",
-          zh: "狸小路购物",
-        },
-        placeId: "tanukikoji",
+        id: "beer-museum",
+        time: "14:00–15:15",
+        title: l(
+          "Sapporo Beer Museum, optional tasting & shop",
+          "札幌啤酒博物馆、可选试饮及商店",
+        ),
+        placeId: "beer-museum",
+        note: l(
+          "Self-guided visit on Monday; guided tours do not operate. Adult admission ¥1,000; tasting costs extra. Open 11:00–18:00, last admission 17:30. No reservation required for self-guided admission.",
+          "周一安排自行参观，无导览团。成人门票1,000日元，试饮另付。开放11:00–18:00，最后入馆17:30；自行参观无需预约。",
+        ),
       },
       {
         id: "to-factory",
-        time: "17:15–17:50",
-        title: l("Walk to Sapporo Factory Atrium", "前往 Sapporo Factory 中庭"),
+        time: "15:15–15:45",
+        title: l(
+          "Travel to Sapporo Factory Atrium",
+          "前往 Sapporo Factory 中庭",
+        ),
         placeId: "sapporo-factory",
         kind: "walk",
-        transport: { originId: "tanukikoji", destinationId: "sapporo-factory" },
+        transport: {
+          originId: "beer-museum",
+          destinationId: "sapporo-factory",
+        },
         note: l(
-          "Allow 35 minutes, including a buffer for winter walking. Take a taxi if conditions are slippery or you are running late.",
-          "预留35分钟，包含冬季步行余量；路滑或时间紧时可改乘出租车。",
+          "Allow 30 minutes for winter walking. Take a taxi if conditions are slippery or you are running late.",
+          "冬季步行预留30分钟；路滑或时间紧时可改乘出租车。",
         ),
       },
       {
         id: "factory-tree",
-        time: "17:50–18:25",
+        time: "15:45–16:40",
         title: l(
-          "Giant Christmas tree & 18:00 light show",
-          "巨型圣诞树及18:00灯光秀",
+          "Giant Christmas tree & 16:00 light show",
+          "巨型圣诞树及16:00灯光秀",
         ),
         placeId: "sapporo-factory",
         note: l(
-          "Arrive before 18:00 for the approximately 5-minute music-and-light show, then take photos in the Atrium. Official event: 3 Nov–25 Dec 2026; lights 16:00–22:00, shows hourly from 16:00 through 21:00.",
-          "18:00前到中庭等候约5分钟的音乐灯光秀，之后拍照。官方活动日期2026/11/3–12/25；点灯16:00–22:00，灯光秀16:00至21:00每逢整点开始。",
+          "Find a viewing spot before 16:00 for the approximately five-minute music-and-light show, then take photos. Event: 3 Nov–25 Dec 2026; lights 16:00–22:00, shows hourly from 16:00 through 21:00. If delayed, catch the 17:00 show and shorten shopping.",
+          "16:00前到中庭等候约5分钟的音乐灯光秀，之后拍照。活动2026/11/3–12/25；点灯16:00–22:00，灯光秀16:00至21:00每逢整点开始。如延误可看17:00场，并缩短购物时间。",
         ),
       },
       {
-        id: "return-susukino",
-        time: "18:25–19:00",
-        title: l("Return to Susukino for dinner", "返回薄野吃晚餐"),
-        placeId: "susukino",
+        id: "to-tanukikoji",
+        time: "16:40–17:15",
+        title: l("Travel to Tanukikoji", "前往狸小路"),
+        placeId: "tanukikoji",
         kind: "walk",
-        transport: { originId: "sapporo-factory", destinationId: "susukino" },
+        transport: { originId: "sapporo-factory", destinationId: "tanukikoji" },
+      },
+      {
+        id: "shopping",
+        time: "17:15–19:30",
+        title: l("Tanukikoji shopping", "狸小路购物"),
+        placeId: "tanukikoji",
         note: l(
-          "The map ends at Susukino Station as an area reference; choose your dinner venue nearby.",
-          "地图以薄野站为地区参考点，晚餐可在附近选择餐厅。",
+          "Visit smaller specialty and souvenir shops first; individual closing times vary.",
+          "先逛小型专卖店及伴手礼店；各店关门时间不同。",
         ),
       },
       {
         id: "dinner",
-        time: "19:00–20:30",
-        title: {
-          en: "Dinner in Susukino",
-          zh: "薄野晚餐",
-        },
+        time: "19:30+",
+        title: l("Dinner in Susukino", "薄野晚餐"),
         kind: "food",
-        note: {
-          en: "Choose a restaurant in Susukino.",
-          zh: "在薄野选择餐厅。",
-        },
+        note: l(
+          "Choose a restaurant near Tanukikoji or in Susukino.",
+          "在狸小路附近或薄野选择餐厅。",
+        ),
+      },
+      {
+        id: "checkin",
+        time: "After dinner",
+        timeLabel: l("After dinner", "晚餐后"),
+        title: l("Return to the Airbnb & check in", "返回 Airbnb 入住"),
+        placeId: "susukino",
+        kind: "stay",
+        note: l(
+          "Confirm evening check-in arrangements with the host.",
+          "请与房东确认晚间入住安排。",
+        ),
       },
     ],
   },
@@ -482,24 +498,28 @@ const updatedDays = [
     },
     nameJa: "小樽 · おたる",
     summary: {
-      en: "Mt. Tengu · Seafood · Sakaimachi · Canal photography",
-      zh: "天狗山 · 海鲜 · 堺町通 · 运河拍照",
+      en: "Seafood breakfast · Mt. Tengu · Sakaimachi · Canal photography",
+      zh: "海鲜早餐 · 天狗山 · 堺町通 · 运河拍照",
     },
     accommodationId: "susukino",
     items: [
       {
         id: "depart",
-        time: "07:30",
+        time: "08:00",
         title: {
           en: "Leave the Airbnb",
           zh: "从 Airbnb 出发",
         },
         placeId: "susukino",
         kind: "walk",
+        note: l(
+          "Take the Namboku subway from Susukino to Sapporo and follow the signs to the JR station. Aim to reach the JR gates by 08:30.",
+          "从薄野站乘地铁南北线到札幌，按指示步行至 JR 札幌站，尽量在 08:30 前到 JR 闸机。",
+        ),
       },
       {
         id: "jr",
-        time: "08:15–09:05",
+        time: "08:41–09:29",
         title: {
           en: "Sapporo → Otaru",
           zh: "札幌 → 小樽",
@@ -510,13 +530,28 @@ const updatedDays = [
         },
         placeId: "otaru-station",
         kind: "train",
+        note: l(
+          "Direct local train to Otaru. If you miss it, the 09:10 Rapid Airport train arrives at 09:45, leaving a shorter window for breakfast.",
+          "搭直达小樽的普通列车。如果错过，可搭 09:10 的 Airport 快速列车，09:45 到小樽，早餐时间会短一些。",
+        ),
+      },
+      {
+        id: "lunch",
+        time: "09:30–10:20",
+        title: l("Seafood breakfast at Sankaku Market", "三角市场海鲜早餐"),
+        placeId: "sankaku",
+        kind: "food",
+        note: l(
+          "The market is a minute's walk from JR Otaru Station. Try Takinami Shokudo or Ajidokoro Takeda, depending on the queue. Head back to the bus terminal by 10:20.",
+          "从 JR 小樽站步行约 1 分钟到市场。看排队情况，在滝波食堂或味処たけだ吃海鲜早餐，10:20 左右离开市场去搭巴士。",
+        ),
       },
       {
         id: "to-mountain",
-        time: "09:05–09:30",
+        time: "10:30",
         title: {
-          en: "Travel to Mt. Tengu",
-          zh: "前往天狗山",
+          en: "Direct bus to Mt. Tengu",
+          zh: "搭直达巴士去天狗山",
         },
         transport: {
           originId: "otaru-station",
@@ -524,19 +559,27 @@ const updatedDays = [
         },
         placeId: "tengu",
         kind: "bus",
+        note: l(
+          "Take the direct bus 9 from the Otaru Station bus terminal. Look for the sign marked 直行9.",
+          "在小樽站前巴士总站搭 9 路直达班次，认准「直行9」标识。",
+        ),
       },
       {
         id: "mountain",
-        time: "09:30–11:00",
+        time: "10:50–12:00",
         title: {
           en: "Mt. Tengu Ropeway & snowy views",
           zh: "天狗山缆车、雪景",
         },
         placeId: "tengu",
+        note: l(
+          "Aim for the 11:00 cable car up and the 11:48 cable car down to leave time for the return bus.",
+          "可搭 11:00 的缆车上山、11:48 的缆车下山，留时间接回程巴士。",
+        ),
       },
       {
         id: "to-station",
-        time: "11:00–11:30",
+        time: "12:07–12:24",
         title: {
           en: "Return to the Otaru Station area",
           zh: "返回小樽站附近",
@@ -547,40 +590,71 @@ const updatedDays = [
         },
         placeId: "otaru-station",
         kind: "bus",
-      },
-      {
-        id: "lunch",
-        time: "11:30–12:30",
-        title: {
-          en: "Seafood lunch at Sankaku Market",
-          zh: "三角市场海鲜午餐",
-        },
-        placeId: "sankaku",
-        kind: "food",
+        note: l(
+          "Take bus 9 from the ropeway base. From Otaru Station, continue on foot to Sakaimachi Street.",
+          "从缆车山麓站搭 9 路回小樽站，再步行去堺町通。",
+        ),
       },
       {
         id: "to-street",
         time: "12:30–13:00",
         title: {
-          en: "Walk to Sakaimachi Street",
-          zh: "前往堺町通",
+          en: "Walk to the south end of Sakaimachi Street",
+          zh: "步行到堺町通南端",
         },
         transport: {
-          originId: "sankaku",
-          destinationId: "sakaimachi",
+          originId: "otaru-station",
+          destinationId: "music-box",
         },
-        placeId: "sakaimachi",
+        placeId: "music-box",
         kind: "walk",
       },
       {
         id: "street",
-        time: "13:00–15:15",
-        title: {
-          en: "Sakaimachi, Kitaichi Glass, Music Box Museum & LeTAO",
-          zh: "堺町通、北一硝子、小樽八音盒堂、LeTAO",
-        },
-        relatedPlaceIds: ["kitaichi", "music-box", "letao"],
+        time: "13:00–13:35",
+        title: l(
+          "Hello Kitty Café & Music Box Museum",
+          "Hello Kitty 咖啡店和小樽八音盒堂",
+        ),
+        placeId: "music-box",
+        note: l(
+          "Start at Otaru Cafe × Hello Kitty on Sumiyoshi-cho, then browse the music boxes and see the steam clock outside the museum.",
+          "先逛住吉町的 Hello Kitty 咖啡店和周边，再去八音盒堂看八音盒和门口的蒸汽钟。",
+        ),
+      },
+      {
+        id: "street-sweets-glass",
+        time: "13:35–14:20",
+        title: l(
+          "LeTAO Main Store & Kitaichi Glass",
+          "LeTAO 本店和北一硝子三号馆",
+        ),
+        placeId: "letao",
+        relatedPlaceIds: ["kitaichi"],
+        note: l(
+          "Try LeTAO's double-layer cheesecake and browse the glassware. Kitakaro cream puffs and Rokkatei's butter raisin cookies are optional stops for snacks or gifts.",
+          "在 LeTAO 尝双层芝士蛋糕，再逛北一硝子的玻璃制品。想买点心或伴手礼，可以顺路看看北菓楼的泡芙和六花亭的奶油葡萄干夹心饼干。",
+        ),
+      },
+      {
+        id: "street-character-shops",
+        time: "14:20–15:15",
+        title: l(
+          "Miffy Port Town & Snoopy Village",
+          "Miffy Port Town 和 Snoopy Village",
+        ),
         placeId: "sakaimachi",
+        note: l(
+          "Browse the character shops and head toward the canal. If time allows, pick one or two more stops: Shokiya for gifts, Sawawa for matcha sweets, Otaru Romankan or Taisho Glass.",
+          "逛完米菲和史努比的店后往运河走。有时间可以挑一两家加逛：招喜屋、茶和々、小樽浪漫馆或大正硝子馆。",
+        ),
+      },
+      {
+        id: "to-canal",
+        time: "15:15–15:30",
+        title: l("Denuki Alley → Asakusa Bridge", "出拔小路 → 浅草桥"),
+        placeId: "canal",
+        kind: "walk",
       },
       {
         id: "canal",
@@ -591,39 +665,44 @@ const updatedDays = [
         },
         placeId: "canal",
         note: {
-          en: "Daylight → dusk → blue hour.",
-          zh: "日光 → 黄昏 → 蓝调。",
+          en: "Start at Asakusa Bridge for daylight photos. The canal gas lamps and winter Blue Canal lights come on around sunset (about 16:05). Aim for blue-hour photos around 16:20–16:30.",
+          zh: "先在浅草桥拍白天的运河。约 16:05 日落时，运河煤气灯和冬季「青之运河」蓝灯亮起，16:20–16:30 左右可以拍蓝调和倒影。",
         },
       },
       {
         id: "dinner",
-        time: "17:00–18:15",
+        time: "17:00–18:35",
         title: {
-          en: "Dinner in Otaru",
-          zh: "小樽晚餐",
+          en: "Dinner in Otaru · restaurant TBD",
+          zh: "小樽晚餐 · 餐厅待定",
         },
+        note: l(
+          "Allow time to walk to JR Otaru Station. Aim to arrive by 18:45 for the 19:00 train.",
+          "吃完预留步行和进站时间，尽量在 18:45 前到 JR 小樽站，搭 19:00 的列车。",
+        ),
         kind: "food",
       },
       {
         id: "return",
-        time: "~18:30",
+        time: "19:00–19:34",
         title: {
-          en: "Return to Sapporo",
-          zh: "返回札幌",
+          en: "JR Airport 170 back to Sapporo",
+          zh: "搭 JR 快速 Airport 170 号回札幌",
         },
         transport: {
           originId: "otaru-station",
           destinationId: "sapporo-rail",
         },
-        placeId: "sapporo-station",
+        placeId: "sapporo-rail",
         kind: "train",
+        note: l("Direct train · 34 minutes.", "直达列车，车程 34 分钟。"),
       },
       {
         id: "home",
-        time: "~19:30–20:00",
+        time: "~19:35–20:00",
         title: {
-          en: "Arrive in Sapporo & return to the Airbnb",
-          zh: "抵达札幌、返回 Airbnb",
+          en: "Return to the Airbnb from Sapporo Station",
+          zh: "从札幌站返回 Airbnb",
         },
         placeId: "susukino",
         kind: "stay",
@@ -644,8 +723,8 @@ const updatedDays = [
     },
     nameJa: "旭川・美瑛",
     summary: {
-      en: "Asahiyama Zoo · Biei · Blue Pond · Ningle Terrace",
-      zh: "旭山动物园 · 美瑛 · 青池 · 森林精灵露台",
+      en: "Booked · Asahiyama Zoo · Shirahige Falls · Blue Pond · Ningle Terrace",
+      zh: "已预订 · 旭山动物园 · 白须瀑布 · 白金青池 · 森林精灵露台",
     },
     accommodationId: "susukino",
     items: [
@@ -687,6 +766,10 @@ const updatedDays = [
           en: "Meet at the TV Tower 1F Information Service Center",
           zh: "抵达札幌电视塔1楼信息服务中心",
         },
+        note: {
+          en: "Arrive by 07:40. The guide will be at the meeting point with a white EasyGO flag.",
+          zh: "最晚 07:40 抵达。导游会在集合点举白色 EasyGO 旗。",
+        },
         placeId: "tv-tower",
         kind: "bus",
       },
@@ -696,6 +779,10 @@ const updatedDays = [
         title: {
           en: "Klook day tour departs",
           zh: "Klook 一日团出发",
+        },
+        note: {
+          en: "Booking confirmed for the winter classic tour with Shirahige Falls.",
+          zh: "已确认预订冬季经典方案，走白须瀑布路线。",
         },
         placeId: "tv-tower",
         kind: "bus",
@@ -707,6 +794,7 @@ const updatedDays = [
           en: "Asahiyama Zoo",
           zh: "旭山动物园",
         },
+        note: { en: "90-minute visit.", zh: "停留 90 分钟。" },
         timeLabel: {
           en: "Morning",
           zh: "上午",
@@ -719,6 +807,10 @@ const updatedDays = [
         title: {
           en: "Biei snowfields",
           zh: "美瑛雪原",
+        },
+        note: {
+          en: "Scenic drive through the snowfields.",
+          zh: "乘车穿越美瑛雪原。",
         },
         timeLabel: {
           en: "Afternoon",
@@ -733,6 +825,7 @@ const updatedDays = [
           en: "Shirahige Falls",
           zh: "白须瀑布",
         },
+        note: { en: "20-minute stop.", zh: "停留 20 分钟。" },
         timeLabel: {
           en: "Afternoon",
           zh: "下午",
@@ -746,6 +839,7 @@ const updatedDays = [
           en: "Shirogane Blue Pond",
           zh: "白金青池",
         },
+        note: { en: "20-minute stop.", zh: "停留 20 分钟。" },
         timeLabel: {
           en: "Afternoon",
           zh: "下午",
@@ -756,9 +850,10 @@ const updatedDays = [
         id: "kamifurano",
         time: "Early evening",
         title: {
-          en: "Kamifurano",
-          zh: "上富良野",
+          en: "Kamifurano Garden rest area",
+          zh: "上富良野花园休息区",
         },
+        note: { en: "15-minute rest break.", zh: "休息 15 分钟。" },
         timeLabel: {
           en: "Early evening",
           zh: "傍晚",
@@ -772,6 +867,10 @@ const updatedDays = [
           en: "Ningle Terrace",
           zh: "森林精灵露台",
         },
+        note: {
+          en: "50-minute visit, subject to winter capacity limits.",
+          zh: "计划停留 50 分钟，视冬季限流情况而定。",
+        },
         timeLabel: {
           en: "Early evening",
           zh: "傍晚",
@@ -780,22 +879,22 @@ const updatedDays = [
       },
       {
         id: "return",
-        time: "Evening",
+        time: "18:40",
         title: {
-          en: "Return to Sapporo, dinner & rest",
-          zh: "返回札幌、晚餐、休息",
+          en: "Return to Sapporo TV Tower, then dinner & rest",
+          zh: "返回札幌电视塔，之后晚餐、休息",
         },
         timeLabel: {
-          en: "Evening",
-          zh: "晚上",
+          en: "18:40 approx.",
+          zh: "约 18:40",
         },
         placeId: "susukino",
         kind: "stay",
       },
     ],
     note: {
-      en: "Meet around 07:30 at Sapporo TV Tower, 1F Information Service Center, for the 07:50 departure. Confirm against your Klook voucher; the operator may adjust stop order and return time.",
-      zh: "约07:30在札幌电视塔1楼信息服务中心集合，07:50出发。请与Klook凭证核对；景点顺序和返程时间可能由运营方调整。",
+      en: "Meet at the Sapporo TV Tower 1F Information Service Center by 07:40 for the 07:50 departure. Scheduled return to the tower is 18:40. Weather and traffic may affect the route and timing.",
+      zh: "最晚 07:40 到札幌电视塔 1 楼信息服务中心集合，07:50 出发，预计 18:40 回到电视塔。行程和时间可能因天气或交通调整。",
     },
   },
   {
@@ -803,46 +902,19 @@ const updatedDays = [
     date: "2026-12-24",
     area: "Sapporo",
     name: {
-      en: "Shopping & Shiroi Koibito Park",
-      zh: "购物 + 白色恋人公园",
+      en: "Shiroi Koibito Park & shopping",
+      zh: "白色恋人公园 + 购物",
     },
     nameJa: "札幌",
     summary: {
-      en: "Underground shopping · Chocolate park · Evening lights",
-      zh: "地下街购物 · 白色恋人公园 · 夜间灯饰",
+      en: "Morning at Shiroi Koibito Park · Afternoon underground shopping",
+      zh: "上午白色恋人公园 · 下午地下街购物",
     },
     accommodationId: "susukino",
     items: [
       {
-        id: "shop",
-        time: "09:00–12:00",
-        title: {
-          en: "Sapporo underground shopping",
-          zh: "札幌地下街购物",
-        },
-        placeId: "underground-shopping",
-      },
-      {
-        id: "lunch",
-        time: "12:00–13:00",
-        title: {
-          en: "Lunch",
-          zh: "午餐",
-        },
-        kind: "food",
-      },
-      {
-        id: "rest",
-        time: "13:00–14:00",
-        title: {
-          en: "More shopping / drop bags at the Airbnb & rest",
-          zh: "继续购物 / 返回 Airbnb 放东西、休息",
-        },
-        placeId: "susukino",
-      },
-      {
         id: "to-park",
-        time: "14:00–14:45",
+        time: "09:15–10:00",
         title: {
           en: "Travel to Shiroi Koibito Park",
           zh: "前往白色恋人公园",
@@ -856,7 +928,7 @@ const updatedDays = [
       },
       {
         id: "park",
-        time: "14:45–16:30",
+        time: "10:00–11:45",
         title: {
           en: "Visit the paid area of Shiroi Koibito Park",
           zh: "白色恋人公园付费区参观",
@@ -865,7 +937,7 @@ const updatedDays = [
       },
       {
         id: "cafe",
-        time: "16:30–17:00",
+        time: "11:45–12:15",
         title: {
           en: "Shop, café & optional experience",
           zh: "商店 / 咖啡 / 可选体验",
@@ -874,16 +946,16 @@ const updatedDays = [
       },
       {
         id: "lights",
-        time: "17:00–18:30",
+        time: "12:15–12:30",
         title: {
-          en: "Evening illuminations, photos & souvenirs",
-          zh: "夜间灯饰、拍照、购买伴手礼",
+          en: "Courtyard photos & souvenirs",
+          zh: "庭院拍照、购买伴手礼",
         },
         placeId: "shiroi-koibito",
       },
       {
         id: "return",
-        time: "18:30–19:15",
+        time: "12:30–13:15",
         title: {
           en: "Return to central Sapporo",
           zh: "返回札幌市区",
@@ -896,6 +968,33 @@ const updatedDays = [
         kind: "train",
       },
       {
+        id: "lunch",
+        time: "13:15–14:00",
+        title: {
+          en: "Lunch in central Sapporo",
+          zh: "札幌市区午餐",
+        },
+        kind: "food",
+      },
+      {
+        id: "shop",
+        time: "14:00–17:00",
+        title: {
+          en: "Sapporo underground shopping",
+          zh: "札幌地下街购物",
+        },
+        placeId: "underground-shopping",
+      },
+      {
+        id: "rest",
+        time: "17:00–18:00",
+        title: {
+          en: "More shopping / drop bags at the Airbnb & rest",
+          zh: "继续购物 / 返回 Airbnb 放东西、休息",
+        },
+        placeId: "susukino",
+      },
+      {
         id: "dinner",
         time: "19:30–20:30",
         title: {
@@ -906,8 +1005,8 @@ const updatedDays = [
       },
     ],
     note: {
-      en: "Check the park’s December opening hours, paid-area last admission and illumination schedule before travel. Optional experiences depend on availability.",
-      zh: "出行前确认公园12月营业时间、付费区最后入场及灯饰开放时间；可选体验以实际可预约情况为准。",
+      en: "The park opens at 10:00. Optional experiences depend on session availability.",
+      zh: "公园 10:00 开门。可选体验以当天开放场次及余位为准。",
     },
   },
   {
@@ -920,8 +1019,8 @@ const updatedDays = [
     },
     nameJa: "東京",
     summary: {
-      en: "Early checkout · Jetstar GK124 · Narita T3 · Ikebukuro",
-      zh: "提前退房 · 捷星GK124 · 成田T3 · 池袋",
+      en: "Jetstar GK124 · Airbnb luggage drop · Ikebukuro",
+      zh: "捷星GK124 · 民宿寄存行李 · 池袋",
     },
     accommodationId: "ikebukuro",
     items: [
@@ -989,18 +1088,46 @@ const updatedDays = [
       },
       {
         id: "narita-to-airbnb",
-        time: "After arrival",
+        time: "~13:00–14:30",
         title: {
           en: "Narita T3 → Ikebukuro Airbnb",
           zh: "成田T3 → 池袋民宿",
         },
-        timeLabel: {
-          en: "After arrival",
-          zh: "抵达后",
-        },
         placeId: "ikebukuro",
         kind: "train",
         transferKey: "tokyoArrival",
+      },
+      {
+        id: "luggage-drop",
+        time: "~14:00–15:00",
+        title: l(
+          "Drop luggage at the Ikebukuro Airbnb",
+          "在池袋 Airbnb 寄存行李",
+        ),
+        placeId: "ikebukuro",
+        kind: "stay",
+        note: l(
+          "Host confirmed luggage drop around 14:00–15:00. Head straight to the Airbnb after leaving the airport. Arrival time depends on the flight, baggage and train connections; check-in starts at 16:00.",
+          "房东已确认可于14:00–15:00左右寄存行李。离开机场后直接前往民宿；抵达时间视航班、取行李及列车衔接而定，16:00起正式入住。",
+        ),
+      },
+      {
+        id: "late-lunch",
+        time: "After luggage drop",
+        timeLabel: l("After luggage drop", "寄存行李后"),
+        title: l("Late lunch near the Airbnb", "民宿附近吃晚午餐"),
+        kind: "food",
+      },
+      {
+        id: "explore-ikebukuro",
+        time: "Before check-in",
+        timeLabel: l("Before check-in", "入住前"),
+        title: l("Explore nearby Ikebukuro", "在池袋附近逛逛"),
+        placeId: "ikebukuro",
+        note: l(
+          "Keep this flexible depending on arrival and lunch; check in from 16:00 when convenient.",
+          "根据抵达及午餐时间灵活安排；16:00后方便时返回办理入住。",
+        ),
       },
       {
         id: "stay",
@@ -1128,14 +1255,17 @@ const timelineSummaries: Record<string, Localized> = {
     "Leave luggage at Hotel Gracery after checkout.",
     "退房后将行李寄存在Hotel Gracery。",
   ),
-  "dec-21/to-factory": l("Allow 35 minutes for the walk.", "步行预留35分钟。"),
+  "dec-21/to-factory": l(
+    "Allow 30 minutes from the Beer Museum.",
+    "从啤酒博物馆出发预留30分钟。",
+  ),
   "dec-21/factory-tree": l(
     "Arrive early for the five-minute music and light show.",
     "提前到中庭，观看约5分钟的音乐灯光秀。",
   ),
-  "dec-21/return-susukino": l(
-    "Walk back to Susukino for dinner.",
-    "步行返回薄野，准备吃晚餐。",
+  "dec-21/to-tanukikoji": l(
+    "Walk to Tanukikoji for shopping until 19:30.",
+    "步行前往狸小路，购物至19:30。",
   ),
   "dec-25/airbnb-to-airport": l(
     "Take a JR Airport train from Sapporo Station.",
