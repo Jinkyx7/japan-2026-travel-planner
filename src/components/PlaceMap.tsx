@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, ArrowUpRight } from "lucide-react";
 import type { Place } from "../types";
-import { loadGoogleMaps } from "../services/googleMapsLoader";
+import type {
+  MapboxMap,
+  MapboxMarker,
+  MapboxPin,
+  MapCoordinates,
+} from "../services/mapboxMap";
 import { useApp } from "./AppContext";
 import { MapsLink, PlaceName } from "./UI";
 import { mapMarkerKind, mapMarkerSvg } from "../lib/mapMarkers";
@@ -12,6 +17,14 @@ import {
   toggleMapFilter,
   type MapFilterSelection,
 } from "../lib/mapFilters";
+type MapStatus = "loading" | "ready" | "fallback";
+
+const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim();
+const markerNames = {
+  en: { food: "Food", stay: "Stay", stop: "Stop", airport: "Airport" },
+  zh: { food: "美食", stay: "住宿", stop: "地点", airport: "机场" },
+};
+
 export function PlaceMap({
   places,
   numbered = true,
@@ -28,44 +41,37 @@ export function PlaceMap({
   const { lang, t } = useApp();
   const [localFilters, setLocalFilters] = useState<MapFilterSelection>([]);
   const activeFilters = filters ?? localFilters;
-  const visiblePlaces = places.filter((p) =>
-    matchesMapFilters(p, activeFilters),
+  const visiblePlaces = useMemo(
+    () => places.filter((place) => matchesMapFilters(place, activeFilters)),
+    [places, activeFilters],
   );
-  const ref = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string>();
   const [online, setOnline] = useState(navigator.onLine);
-  const [state, setState] = useState<"loading" | "ready" | "fallback">(
-    import.meta.env.VITE_GOOGLE_MAPS_API_KEY && navigator.onLine
-      ? "loading"
-      : "fallback",
-  );
+  const [mapStatus, setMapStatus] = useState<MapStatus>("loading");
+  const status = online && token ? mapStatus : "fallback";
+  const ref = useRef<HTMLDivElement>(null);
   const [initialized, setInitialized] = useState(0);
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const boundsRef = useRef<google.maps.LatLngBounds | null>(null);
-  const viewportKeyRef = useRef("");
+  const mapRef = useRef<MapboxMap | null>(null);
+  const pointsRef = useRef<MapCoordinates[]>([]);
+  const viewportKeyRef = useRef<string | undefined>(undefined);
   const markersRef = useRef(
     new Map<
       string,
       {
-        marker: google.maps.marker.AdvancedMarkerElement;
-        pin: HTMLDivElement;
-        appearance: string;
-        removeClickListener: () => void;
+        marker: MapboxMarker;
+        content: HTMLDivElement;
+        pin: MapboxPin;
+        number: number | undefined;
       }
     >(),
   );
 
   useEffect(() => {
     const connected = () => {
+      setMapStatus("loading");
       setOnline(true);
-      setState(
-        import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? "loading" : "fallback",
-      );
     };
-    const disconnected = () => {
-      setOnline(false);
-      setState("fallback");
-    };
+    const disconnected = () => setOnline(false);
     window.addEventListener("online", connected);
     window.addEventListener("offline", disconnected);
     return () => {
@@ -74,62 +80,51 @@ export function PlaceMap({
     };
   }, []);
 
-  // Create once per mounted panel. React updates never run during pan/zoom.
+  // Initialize the map once per online session and update its pins separately.
   useEffect(() => {
     const root = ref.current;
-    if (!root || !online || !import.meta.env.VITE_GOOGLE_MAPS_API_KEY) return;
+    if (!root || !online || !token) return;
     let disposed = false;
-    let authFailed = false;
-    let map: google.maps.Map | undefined;
     let resize: ResizeObserver | undefined;
-    let tilesListener: google.maps.MapsEventListener | undefined;
-    let idleListener: google.maps.MapsEventListener | undefined;
     const markers = markersRef.current;
-    const timer = window.setTimeout(() => {
-      if (!disposed) setState("fallback");
-    }, 20000);
-    const authFail = () => {
-      authFailed = true;
+    const timer = window.setTimeout(fail, 20000);
+
+    function cleanup() {
+      if (disposed) return;
+      disposed = true;
       window.clearTimeout(timer);
-      if (!disposed) setState("fallback");
-    };
-    window.addEventListener("japan-maps-auth-failure", authFail);
-    loadGoogleMaps()
-      .then(() => {
-        if (disposed || authFailed) return;
-        map = new google.maps.Map(root, {
-          center: { lat: 43.06, lng: 141.35 },
-          zoom: 12,
-          mapId: import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID",
-          disableDefaultUI: true,
-          zoomControl: true,
-          isFractionalZoomEnabled: true,
-          tilt: 0,
-          heading: 0,
-          tiltInteractionEnabled: false,
-          headingInteractionEnabled: false,
-          // Direct wheel zoom on desktop; allow normal page scrolling on phones.
-          gestureHandling: window.matchMedia("(pointer: coarse)").matches
-            ? "cooperative"
-            : "greedy",
-        });
-        mapRef.current = map;
-        viewportKeyRef.current = "";
-        tilesListener = map.addListener("tilesloaded", () => {
-          if (!disposed && !authFailed) {
+      resize?.disconnect();
+      for (const { marker } of markers.values()) marker.remove();
+      markers.clear();
+      mapRef.current?.remove();
+      mapRef.current = null;
+      pointsRef.current = [];
+      viewportKeyRef.current = undefined;
+    }
+
+    function fail() {
+      if (disposed) return;
+      setMapStatus("fallback");
+      cleanup();
+    }
+
+    import("../services/mapboxMap")
+      .then(({ createMapboxMap }) => {
+        if (disposed) return;
+        const map = createMapboxMap(root, {
+          token,
+          onReady: () => {
+            if (disposed) return;
             window.clearTimeout(timer);
-            setState("ready");
-          }
+            setMapStatus("ready");
+          },
+          onError: fail,
         });
-        if (import.meta.env.DEV) {
-          root.dataset.mapInitializations = String(
-            Number(root.dataset.mapInitializations || 0) + 1,
-          );
-          idleListener = map.addListener("idle", () => {
-            root.dataset.mapZoom = String(map?.getZoom());
-            root.dataset.mapCenter = map?.getCenter()?.toUrlValue();
-          });
+        if (disposed) {
+          map.remove();
+          return;
         }
+        mapRef.current = map;
         let width = root.clientWidth;
         let height = root.clientHeight;
         resize = new ResizeObserver(() => {
@@ -137,121 +132,78 @@ export function PlaceMap({
             return;
           width = root.clientWidth;
           height = root.clientHeight;
-          if (width && height && boundsRef.current)
-            map?.fitBounds(boundsRef.current, 45);
+          if (width && height) map.resize(pointsRef.current);
         });
         resize.observe(root);
         setInitialized((version) => version + 1);
       })
-      .catch(authFail);
-    return () => {
-      disposed = true;
-      window.clearTimeout(timer);
-      window.removeEventListener("japan-maps-auth-failure", authFail);
-      resize?.disconnect();
-      tilesListener?.remove();
-      idleListener?.remove();
-      for (const entry of markers.values()) {
-        entry.removeClickListener();
-        entry.marker.map = null;
-      }
-      markers.clear();
-      if (map) google.maps.event.clearInstanceListeners(map);
-      mapRef.current = null;
-      boundsRef.current = null;
-      root.replaceChildren();
-    };
+      .catch(fail);
+    return cleanup;
   }, [online]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!initialized || !map) return;
-    const order = new Map(places.map((p, i) => [p.id, i + 1]));
-    const points = visiblePlaces.filter((p) => p.coordinates);
-    const ids = new Set(points.map((p) => p.id));
-    for (const [id, entry] of markersRef.current) {
-      if (!ids.has(id)) {
-        entry.removeClickListener();
-        entry.marker.map = null;
-        markersRef.current.delete(id);
-      }
-    }
-    const bounds = new google.maps.LatLngBounds();
-    points.forEach((p) => {
-      bounds.extend(p.coordinates!);
-      const food = p.category === "restaurant" || p.category === "cafe";
-      const kind = mapMarkerKind(p.category);
-      const label = numbered ? order.get(p.id) : undefined;
-      const type =
-        lang === "en"
-          ? { food: "Food", stay: "Stay", stop: "Stop", airport: "Airport" }[
-              kind
-            ]
-          : { food: "美食", stay: "住宿", stop: "地点", airport: "机场" }[kind];
-      const title = `${type}${label ? ` ${label}` : ""}: ${lang === "en" ? p.nameEn : p.nameZh}`;
-      const appearance = `${kind}:${label ?? ""}`;
-      let entry = markersRef.current.get(p.id);
+    if (!map) return;
+    const order = new Map(places.map((place, i) => [place.id, i + 1]));
+    const remaining = new Set(markersRef.current.keys());
+    const points: MapCoordinates[] = [];
+    const viewport: string[] = [];
+    for (const place of visiblePlaces) {
+      const coordinates = place.coordinates;
+      if (!coordinates) continue;
+      remaining.delete(place.id);
+      points.push(coordinates);
+      viewport.push(`${place.id}:${coordinates.lat},${coordinates.lng}`);
+      const kind = mapMarkerKind(place.category);
+      const number = numbered ? order.get(place.id) : undefined;
+      const name = lang === "en" ? place.nameEn : place.nameZh;
+      const title = `${markerNames[lang][kind]}${number ? ` ${number}` : ""}: ${name}`;
+      const pin = { coordinates, kind, title };
+      const entry = markersRef.current.get(place.id);
       if (!entry) {
-        const pin = document.createElement("div");
-        const marker = new google.maps.marker.AdvancedMarkerElement({
-          map,
-          position: p.coordinates,
-          title,
-          gmpClickable: true,
-          zIndex: food ? 100 : 1,
-        });
-        marker.append(pin);
-        const onClick = () => setSelected(p.id);
-        marker.addEventListener("gmp-click", onClick);
-        entry = {
-          marker,
-          pin,
-          appearance: "",
-          removeClickListener: () =>
-            marker.removeEventListener("gmp-click", onClick),
-        };
-        markersRef.current.set(p.id, entry);
-      } else {
-        entry.marker.title = title;
-        const position = entry.marker.position as
-          google.maps.LatLngLiteral | undefined;
-        if (
-          position?.lat !== p.coordinates!.lat ||
-          position?.lng !== p.coordinates!.lng
-        )
-          entry.marker.position = p.coordinates;
+        const content = document.createElement("div");
+        content.className = `place-marker marker-${kind}`;
+        content.innerHTML = mapMarkerSvg(kind, number);
+        const marker = map.addMarker(pin, content, () => setSelected(place.id));
+        markersRef.current.set(place.id, { marker, content, pin, number });
+        continue;
       }
-      if (entry.appearance !== appearance) {
-        entry.marker.zIndex = food ? 100 : 1;
-        entry.pin.className = `place-marker marker-${kind}`;
-        entry.pin.innerHTML = mapMarkerSvg(kind, label);
-        entry.appearance = appearance;
+
+      if (
+        entry.pin.title !== title ||
+        entry.pin.kind !== kind ||
+        entry.pin.coordinates.lat !== coordinates.lat ||
+        entry.pin.coordinates.lng !== coordinates.lng
+      ) {
+        entry.marker.update(pin);
       }
-    });
-    boundsRef.current = points.length ? bounds : null;
-    // A label change or selection must never reset the user's viewport.
-    const viewportKey = points
-      .map((p) => `${p.id}:${p.coordinates!.lat},${p.coordinates!.lng}`)
-      .sort()
-      .join("|");
-    if (viewportKey !== viewportKeyRef.current || !viewportKey) {
-      if (points.length > 1) map.fitBounds(bounds, 45);
-      else if (points.length === 1) {
-        map.setCenter(points[0].coordinates!);
-        map.setZoom(15);
-      } else {
-        map.setCenter({ lat: 38, lng: 138 });
-        map.setZoom(5);
+      if (entry.pin.kind !== kind || entry.number !== number) {
+        entry.content.className = `place-marker marker-${kind}`;
+        entry.content.innerHTML = mapMarkerSvg(kind, number);
       }
+      entry.pin = pin;
+      entry.number = number;
+    }
+    for (const id of remaining) {
+      markersRef.current.get(id)?.marker.remove();
+      markersRef.current.delete(id);
+    }
+
+    pointsRef.current = points;
+    const viewportKey = viewport.sort().join("|");
+    if (viewportKey !== viewportKeyRef.current) {
+      map.showPoints(points);
       viewportKeyRef.current = viewportKey;
     }
   }, [initialized, places, lang, numbered, visiblePlaces]);
 
   useEffect(() => {
-    for (const [id, entry] of markersRef.current)
-      entry.pin.classList.toggle("selected-map-marker", id === selected);
+    for (const [id, { content }] of markersRef.current) {
+      content.classList.toggle("selected-map-marker", id === selected);
+    }
   }, [initialized, selected, places, lang, numbered, visiblePlaces]);
   const current = visiblePlaces.find((p) => p.id === selected);
+  const googleMapsPlace = current ?? visiblePlaces[0];
   return (
     <section className="map-panel" aria-label={t("Places map", "地点地图")}>
       {showFilters && (
@@ -288,18 +240,18 @@ export function PlaceMap({
       <div className="map-stage">
         <div
           ref={ref}
-          className="google-map"
+          className="embedded-map"
           role="region"
           aria-label={t("Interactive places map", "互动地点地图")}
-          style={{ display: state === "fallback" ? "none" : "block" }}
+          hidden={status === "fallback"}
         />
-        {state === "loading" && (
-          <div className="map-loading">
+        {status === "loading" && (
+          <div className="map-loading" role="status">
             {t("Loading map…", "正在加载地图…")}
           </div>
         )}
       </div>
-      {state === "fallback" && (
+      {status === "fallback" && (
         <div className="map-fallback">
           <div className="map-pattern" aria-hidden="true" />
           <div className="map-fallback-title">
@@ -323,7 +275,11 @@ export function PlaceMap({
               >
                 <MapMarkerIcon
                   kind={mapMarkerKind(p.category)}
-                  number={numbered ? places.indexOf(p) + 1 : undefined}
+                  number={
+                    numbered
+                      ? places.findIndex((place) => place.id === p.id) + 1
+                      : undefined
+                  }
                   className="map-list-marker"
                 />
                 {lang === "en" ? p.nameEn : p.nameZh}
@@ -337,7 +293,7 @@ export function PlaceMap({
           )}
         </div>
       )}
-      {!visiblePlaces.length && state !== "fallback" && (
+      {!visiblePlaces.length && status !== "fallback" && (
         <p className="map-help">
           {t("No places match these filters.", "当前筛选条件下没有地点。")}
         </p>
@@ -393,17 +349,16 @@ export function PlaceMap({
           <MapPin size={13} />
           {visiblePlaces.length} {t("places", "个地点")}
         </span>
-        <a
-          href={
-            visiblePlaces[0]?.googleMapsUrl ??
-            "https://www.google.com/maps/search/?api=1&query=Hokkaido+Japan"
-          }
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t("Open Google Maps", "打开谷歌地图")}
-          <ArrowUpRight size={13} />
-        </a>
+        {googleMapsPlace && (
+          <a
+            href={googleMapsPlace.googleMapsUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("Open Google Maps", "打开谷歌地图")}
+            <ArrowUpRight size={13} />
+          </a>
+        )}
       </div>
     </section>
   );

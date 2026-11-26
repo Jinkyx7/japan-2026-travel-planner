@@ -11,16 +11,15 @@
     "test:pwa": "node --test tests/pwa-build.test.mjs"
   },
   "dependencies": {
-    "@googlemaps/js-api-loader": "^2.1.3",
     "@supabase/supabase-js": "2.119.0",
     "lucide-react": "^0.468.0",
+    "mapbox-gl": "^3.35.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
-    "@types/google.maps": "^3.66.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",

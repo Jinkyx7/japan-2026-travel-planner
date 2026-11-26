@@ -16,8 +16,6 @@ import { PwaProvider } from "./components/Pwa";
 import { AuthProvider } from "./components/AuthContext";
 import { MemberOnly } from "./components/MemberAccess";
 import "./styles.css";
-(window as unknown as { gm_authFailure: () => void }).gm_authFailure = () =>
-  window.dispatchEvent(new Event("japan-maps-auth-failure"));
 function NotFound() {
   const { t } = useApp();
   return (

@@ -340,8 +340,8 @@ export function InstallApp() {
       </div>
       <p className="pwa-footnote">
         {t(
-          "Google Maps, the shared ledger and external links need internet. Trip members share expenses; shopping checklists and daily notes stay on this device.",
-          "Google Maps、共享账本和外部链接需要联网。账目由旅行成员共享，购物清单和每日笔记仍保存在当前设备。",
+          "Interactive maps, the shared ledger and external links need internet. Trip members share expenses. Shopping checklists and daily notes stay on this device.",
+          "互动地图、共享账本和外部链接需要联网。账目由旅行成员共享，购物清单和每日笔记仍保存在当前设备。",
         )}
       </p>
     </section>

@@ -38,7 +38,7 @@ const designs = {
   },
 } as const;
 
-/** Shared SVG for Google markers, the offline list and the legend. No external assets. */
+/** Shared SVG for embedded maps, the offline list and the legend. */
 export function mapMarkerSvg(kind: MapMarkerKind, number?: number) {
   const design = designs[kind];
   // Only a positive integer can enter the SVG text; place names remain in DOM titles.

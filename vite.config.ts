@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
+  // Keep Mapbox's relative module-worker URL intact in development.
+  optimizeDeps: { exclude: ["mapbox-gl/esm"] },
+  worker: { format: "es" },
   plugins: [
     react(),
     tailwindcss(),
@@ -45,7 +48,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Only our bundled app/photos. Never cache Google's SDK, tiles or API responses.
+        // Precache app assets and photos without caching external map responses.
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,webmanifest}"],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         navigateFallback: "/index.html",

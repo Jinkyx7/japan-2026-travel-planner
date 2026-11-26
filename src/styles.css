@@ -941,8 +941,17 @@ textarea:focus {
   position: relative;
   background: white;
 }
-.google-map {
+.embedded-map {
   height: 330px;
+}
+.mapbox-place-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.mapbox-place-button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 .map-fallback {
   min-height: 280px;
@@ -2366,7 +2375,7 @@ textarea {
     padding: 15px;
     align-items: flex-start;
   }
-  .google-map {
+  .embedded-map {
     height: 280px;
   }
   .food-grid {

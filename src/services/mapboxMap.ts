@@ -1,0 +1,101 @@
+import { LngLatBounds, Map, Marker, NavigationControl } from "mapbox-gl/esm";
+import "mapbox-gl/dist/mapbox-gl.css";
+import type { MapMarkerKind } from "../lib/mapMarkers";
+import type { Place } from "../types";
+
+export type MapCoordinates = NonNullable<Place["coordinates"]>;
+export type MapboxPin = {
+  coordinates: MapCoordinates;
+  kind: MapMarkerKind;
+  title: string;
+};
+export type MapboxMap = ReturnType<typeof createMapboxMap>;
+export type MapboxMarker = ReturnType<MapboxMap["addMarker"]>;
+
+export function createMapboxMap(
+  container: HTMLDivElement,
+  {
+    token,
+    onReady,
+    onError,
+  }: { token: string; onReady: () => void; onError: () => void },
+) {
+  const map = new Map({
+    container,
+    accessToken: token,
+    style: "mapbox://styles/mapbox/standard",
+    config: {
+      basemap: {
+        colorWater: "#a8d4ed",
+        colorGreenspace: "#b9ddbb",
+        colorLand: "#f5f0e7",
+        colorMotorways: "#e8b572",
+        colorTrunks: "#edc796",
+        show3dObjects: false,
+      },
+    },
+    projection: "mercator",
+    center: { lat: 43.06, lng: 141.35 },
+    zoom: 11,
+    dragRotate: false,
+    pitchWithRotate: false,
+    maxPitch: 0,
+    cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+    renderWorldCopies: false,
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+  map.once("idle", onReady);
+  map.on("error", ({ error }) => {
+    if ("status" in error && (error.status === 401 || error.status === 403)) {
+      onError();
+    }
+  });
+
+  function showPoints(points: MapCoordinates[]) {
+    if (points.length > 1) {
+      const bounds = new LngLatBounds();
+      for (const point of points) bounds.extend(point);
+      map.fitBounds(bounds, { padding: 45, maxZoom: 17, duration: 0 });
+    } else if (points.length === 1) {
+      map.jumpTo({ center: points[0], zoom: 14 });
+    } else {
+      map.jumpTo({ center: { lat: 38, lng: 138 }, zoom: 4 });
+    }
+  }
+
+  return {
+    addMarker(pin: MapboxPin, content: HTMLDivElement, onSelect: () => void) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mapbox-place-button";
+      button.setAttribute("role", "button");
+      button.append(content);
+      button.addEventListener("click", onSelect);
+      const marker = new Marker({ element: button, anchor: "bottom" });
+      function update(next: MapboxPin) {
+        marker.setLngLat(next.coordinates);
+        button.title = next.title;
+        button.setAttribute("aria-label", next.title);
+        button.style.zIndex = next.kind === "food" ? "1" : "0";
+      }
+      update(pin);
+      marker.addTo(map);
+      return {
+        update,
+        remove() {
+          button.removeEventListener("click", onSelect);
+          marker.remove();
+        },
+      };
+    },
+    showPoints,
+    resize(points: MapCoordinates[]) {
+      map.resize();
+      if (points.length) showPoints(points);
+    },
+    remove() {
+      map.remove();
+    },
+  };
+}

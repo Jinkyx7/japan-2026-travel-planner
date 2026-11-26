@@ -16,9 +16,9 @@ Open the URL printed by Vite. `npm run build` performs a strict TypeScript check
 
 ## Maps
 
-Embedded maps use Google Maps JavaScript API and the same ordered place IDs as the timeline. Numbered markers use a serving-dish silhouette for food, a house for accommodation and a pin for other stops; numbers sit inside each shape. The same SVGs appear in the offline list and legend. Add `VITE_GOOGLE_MAPS_API_KEY` to `.env.local` and restart Vite; configure the same variable in Vercel before deploying. Restrict the browser key to your development/production website URLs and the required APIs. `VITE_GOOGLE_MAPS_MAP_ID` is optional (defaults to Google's demo map ID).
+The Explore, Food, and daily maps use Mapbox Standard with a custom palette. Set `VITE_MAPBOX_ACCESS_TOKEN` to a [public Mapbox token](https://docs.mapbox.com/mapbox-gl-js/guides/get-started/use-with-npm/) (`pk.…`) in `.env.local` and restart Vite. Set the same variable in Vercel for builds there. Never commit `.env.local`.
 
-The SDK is shared across panels. Each mounted panel keeps one map and reuses markers as filters or language change; language and selection preserve zoom/pan. Desktop wheel zoom is direct, while touch devices use cooperative gestures so the page remains scrollable. Initial tile loading and authorization failures fall back to the places list and outbound Google Maps links. Browser keys are visible in client code; never commit `.env.local`.
+The map keeps its viewport through language and marker selection changes. Desktop wheel zoom is direct and touch devices use cooperative gestures. Missing credentials, initial load failures and offline mode show the places list. Place buttons and itinerary directions open Google Maps.
 
 ## Features
 
@@ -63,7 +63,7 @@ Japan 2026 includes a PWA manifest, home-screen icons, standalone display, safe-
 
 To test the actual service worker locally, run `npm run build`, then `npm run preview -- --port 4173` and open http://localhost:4173/more. The regular Vite development server intentionally does not enable offline caching, so development updates do not become stuck behind a worker.
 
-Keep the app online until More reports that the offline copy is saved (roughly 12 MB). The app shell, bundled photos, itinerary, accommodation and flight data are precached, including deep links not previously visited. Google Maps scripts/tiles, external websites and Supabase responses are never cached by our worker and require internet. Browser storage may be cleared or evicted; reopen online before travel. The shared ledger requires internet; offline writes and automatic offline syncing are not implemented. Checklists remain local to the device.
+Keep the app online until More reports that the offline copy is saved. The app shell, bundled photos, itinerary, accommodation and flight data are precached, including deep links not previously visited. External map requests, websites and Supabase responses require internet. Browser storage may be cleared or evicted; reopen online before travel. The shared ledger requires internet; offline writes and automatic offline syncing are not implemented. Checklists remain local to the device.
 
 Updates wait for the user to choose **Update now**; **Later** preserves the current session. Finish any unsaved form before updating. Registration checks again on a subsequent visible visit or reconnect. Vercel serves the worker/manifest directly with revalidation; no production deployment is needed to test locally.
 
