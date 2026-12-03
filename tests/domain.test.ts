@@ -1,3 +1,4 @@
+import { tokyoPoiById } from "../src/data/tokyoCatalog";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { expenseSummary, convertedExpenseTotal } from "../src/lib/expenses";
@@ -102,12 +103,13 @@ test("trip countdown includes all 11 days and uses Japan midnight", () => {
   assert.deepEqual(tripProgress("2026-12-30"), { phase: "after" });
   assert.equal(japanDate(new Date("2026-12-18T15:00:00Z")), "2026-12-19");
 });
-test("all shared Place references resolve and Tokyo placeholders stay empty", () => {
+test("all shared Place references resolve and the five Tokyo days have a timeline", () => {
   assert.equal(itinerary.length, 11);
   for (const day of itinerary) {
     if (day.accommodationId) assert.ok(places[day.accommodationId]);
     for (const item of day.items) {
-      if (item.placeId) assert.ok(places[item.placeId]);
+      if (item.placeId) assert.ok(places[item.placeId] ?? tokyoPoiById[item.placeId], item.placeId);
+      for (const id of item.relatedPlaceIds ?? []) assert.ok(places[id] ?? tokyoPoiById[id], id);
       if (item.transport) {
         assert.ok(places[item.transport.originId]);
         assert.ok(places[item.transport.destinationId]);
@@ -119,8 +121,8 @@ test("all shared Place references resolve and Tokyo placeholders stay empty", ()
     for (const id of item.recommendedPlaces) assert.ok(places[id]);
   assert.ok(
     itinerary
-      .slice(7, 10)
-      .every((day) => day.pending && day.items.length === 0),
+      .slice(6, 11)
+      .every((day) => day.area === "Tokyo" && !day.pending && day.items.length > 0),
   );
 });
 test("repositories persist CRUD and checklist across instances", async () => {

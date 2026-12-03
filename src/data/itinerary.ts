@@ -1,5 +1,6 @@
 import type { Localized, TimelineItem, TripDay } from "../types";
 import { airportTransfers } from "./airportTransfers";
+import { christmasStops, tokyoFullDays } from "./tokyoItinerary";
 const l = (en: string, zh: string): Localized => ({ en, zh });
 const stop = (
   id: string,
@@ -1014,13 +1015,13 @@ const updatedDays = [
     date: "2026-12-25",
     area: "Tokyo",
     name: {
-      en: "Sapporo → Tokyo",
-      zh: "札幌 → 东京",
+      en: "Roppongi Christmas & Art",
+      zh: "六本木圣诞与艺术",
     },
     nameJa: "東京",
     summary: {
-      en: "Jetstar GK124 · Airbnb luggage drop · Ikebukuro",
-      zh: "捷星GK124 · 民宿寄存行李 · 池袋",
+      en: "Narita T3 · Ikebukuro luggage drop · Shojo Manga Infinity · Christmas lights",
+      zh: "成田 T3 · 池袋寄存行李 · 少女漫画展 · 圣诞灯饰",
     },
     accommodationId: "ikebukuro",
     items: [
@@ -1120,22 +1121,20 @@ const updatedDays = [
       },
       {
         id: "explore-ikebukuro",
-        time: "Before check-in",
-        timeLabel: l("Before check-in", "入住前"),
-        title: l("Explore nearby Ikebukuro", "在池袋附近逛逛"),
+        timeLabel: l("If there is time", "时间允许时"),
+        title: l("A short walk near the Airbnb", "民宿附近短暂走走"),
         placeId: "ikebukuro",
-        note: l(
-          "Keep this flexible depending on arrival and lunch; check in from 16:00 when convenient.",
-          "根据抵达及午餐时间灵活安排；16:00后方便时返回办理入住。",
-        ),
+        note: l("Fit this in only if arrival and lunch leave enough time to get to Roppongi by 16:30.", "根据抵达和午餐情况灵活安排，优先保证 16:30 到六本木。"),
       },
+      ...christmasStops,
       {
         id: "stay",
-        time: "16:00+",
-        title: {
-          en: "Ikebukuro Airbnb check-in",
-          zh: "入住池袋民宿",
-        },
+        timeLabel: l("After Roppongi", "六本木行程后"),
+        title: l("Return to Ikebukuro & check in", "返回池袋并入住民宿"),
+        note: l(
+          "Check-in is available from 16:00. Coordinate key pickup with the host if returning late.",
+          "16:00 起可办理入住。若较晚回到民宿，请提前和房东确认取钥匙方式。",
+        ),
         placeId: "ikebukuro",
         kind: "stay",
       },
@@ -1155,21 +1154,7 @@ const plannedDays: TripDay[] = [
       transferKey ? { ...airportTransfers[transferKey], ...item } : item,
     ),
   })),
-  ...[26, 27, 28].map((n) => ({
-    id: `dec-${n}`,
-    date: `2026-12-${n}`,
-    area: "Tokyo" as const,
-    name: l("Tokyo, to be planned", "东京，待规划"),
-    accommodationId: "ikebukuro",
-    nameJa: "東京",
-    summary: l("A little room for discovery", "为探索留一点空间"),
-    items: [],
-    pending: true,
-    note: l(
-      "This day is intentionally open until the Tokyo itinerary is confirmed.",
-      "东京行程确认前，此日暂留空白。",
-    ),
-  })),
+  ...tokyoFullDays,
   {
     id: "dec-29",
     date: "2026-12-29",
@@ -1186,6 +1171,7 @@ const plannedDays: TripDay[] = [
       "航班时间均为各机场当地时间。请按航班提前安排退房与成田机场交通，最晚退房时间不代表建议出发时间。",
     ),
     items: [
+      stop("breakfast", undefined, "Breakfast & packing", "早餐与整理行李", undefined, undefined, "food"),
       stop(
         "checkout",
         undefined,

@@ -41,3 +41,10 @@ The catalog is seeded by the `linked_expenses` migration and is read-only for cl
 - Never include passwords or session tokens in verification reports. Use clearly labelled test expenses and remove them after testing.
 
 Website changes remain local until explicitly approved for publishing; the Supabase schema and initial account have been provisioned in the existing Japan-2026 project.
+
+
+## Private Airbnb locations
+
+`trip_stay_locations` stores the two confirmed booking addresses, exact building coordinates and Google Place IDs. Like expenses, SELECT requires an active allowlisted member through RLS. Browser users have no insert/update/delete privileges. The migration and tests contain no actual address values; populate them through trusted administration.
+
+The per-session place provider keeps this data in memory only, clears it on logout/account change, failed refresh or offline transitions, and replaces public station references across maps, stay details and directions. Public visitors retain explicitly labelled station pins. Exact address data and private Maps URLs are never part of the repository, deployed JavaScript or PWA cache. Apartment details are displayed to members, while the place map pin identifies the building.

@@ -21,6 +21,8 @@ export type Place = {
   area: Area;
   coordinates?: { lat: number; lng: number };
   googleMapsUrl: string;
+  googlePlaceId?: string;
+  mapReference?: Localized;
   mapQuery?: string;
   website?: string;
   notes?: Localized;
@@ -48,6 +50,7 @@ export type TimelineItem = {
     passengers?: number;
   };
   plan?: "A" | "B";
+  emphasis?: "must-do" | "deadline" | "booking";
 };
 export type TripDay = {
   id: string;

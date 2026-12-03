@@ -113,8 +113,8 @@ export const accommodations: Accommodation[] = [
     ),
     arrival: [
       l(
-        "Listing describes a roughly 9-minute walk from Susukino. The public map shows the area only; use your Airbnb reservation for the exact building and apartment.",
-        "房源标题说明距薄野步行约9分钟。公开地图仅显示地区；具体楼栋及房号请查看 Airbnb 预订。",
+        "Listing describes a roughly 9-minute walk from Susukino. Signed-in travel members can view the confirmed address and building pin above; public visitors see a station reference.",
+        "房源标题说明距薄野步行约9分钟。旅行成员登录后可在上方查看预订的准确地址及楼栋定位；公开访问显示车站参考点。",
       ),
       l(
         "Key collection, entry method, luggage storage and step-by-step directions are not included in this PDF. Get the host's arrival guide before travel.",
@@ -154,8 +154,8 @@ export const accommodations: Accommodation[] = [
     ),
     arrival: [
       l(
-        "Listing describes a roughly 9-minute walk near JR Ikebukuro Station. Use the Airbnb reservation and host guide for the exact address and route; the public map is area-level only.",
-        "房源标题说明在 JR 池袋站附近，步行约9分钟。具体地址及路线请查看 Airbnb 预订及房东指南；公开地图仅显示地区。",
+        "Listing describes a roughly 9-minute walk near JR Ikebukuro Station. Signed-in travel members can view the confirmed address and building pin above; use the host guide for entry instructions. Public visitors see a station reference.",
+        "房源标题说明在JR池袋站附近，步行约9分钟。旅行成员登录后可在上方查看预订的准确地址及楼栋定位，入门方式请查看房东指南；公开访问显示车站参考点。",
       ),
       l(
         "Entry instructions, key collection and luggage storage are not included in this PDF. Request the host's arrival guide before travel.",

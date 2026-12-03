@@ -27,7 +27,7 @@ const placeImages: Record<string, keyof typeof photos> = {
   ikebukuro: "Ikebukuro",
 };
 export function stopPhoto(day: TripDay, item: TimelineItem) {
-  const area = item.placeId ? places[item.placeId].area : day.area;
+  const area = item.placeId ? places[item.placeId]?.area ?? day.area : day.area;
   const photo =
     item.placeId === "hanamomiji"
       ? destinationPhotos.Jozankei

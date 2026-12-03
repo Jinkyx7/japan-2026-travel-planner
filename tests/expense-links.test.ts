@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { accommodations } from "../src/data/accommodations";
 import { itinerary } from "../src/data/itinerary";
 import { expenseSummary } from "../src/lib/expenses";
@@ -65,6 +66,25 @@ test("activity links are scoped to the exact day and stop, preserving alternativ
       "https://example.test",
     ).searchParams.get("add"),
     stayId,
+  );
+});
+
+test("every current itinerary expense target is registered by the database migrations", () => {
+  const directory = new URL("../supabase/migrations/", import.meta.url);
+  const registered = new Map<string, string>();
+  for (const file of readdirSync(directory).filter((name) =>
+    name.endsWith(".sql"),
+  )) {
+    const sql = readFileSync(new URL(file, directory), "utf8");
+    for (const [, id, kind] of sql.matchAll(
+      /\('((?:stay|stop):[a-z0-9:-]+)',\s*'(stay|stop)'\)/g,
+    )) {
+      registered.set(id, kind);
+    }
+  }
+  assert.deepEqual(
+    expenseTargets.filter(({ id, kind }) => registered.get(id) !== kind),
+    [],
   );
 });
 

@@ -7,6 +7,7 @@ import type {
   MapboxPin,
   MapCoordinates,
 } from "../services/mapboxMap";
+import { useTripPlaces } from "./TripPlaces";
 import { useApp } from "./AppContext";
 import { MapsLink, PlaceName } from "./UI";
 import { mapMarkerKind, mapMarkerSvg } from "../lib/mapMarkers";
@@ -17,6 +18,14 @@ import {
   toggleMapFilter,
   type MapFilterSelection,
 } from "../lib/mapFilters";
+export type PlaceMapExplorer = {
+  selectedId?: string;
+  focusRequest?: { id: string };
+  onSelect: (id: string) => void;
+  onCluster: (ids: string[]) => void;
+  markerFor: (id: string) => { glyph: string; color: string };
+};
+
 type MapStatus = "loading" | "ready" | "fallback";
 
 const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim();
@@ -26,19 +35,26 @@ const markerNames = {
 };
 
 export function PlaceMap({
-  places,
+  places: providedPlaces,
   numbered = true,
   filters,
   onFiltersChange,
   showFilters = true,
+  explorer,
 }: {
   places: Place[];
   numbered?: boolean;
   filters?: MapFilterSelection;
   onFiltersChange?: (filters: MapFilterSelection) => void;
   showFilters?: boolean;
+  explorer?: PlaceMapExplorer;
 }) {
   const { lang, t } = useApp();
+  const { places: sessionPlaces } = useTripPlaces();
+  const places = useMemo(
+    () => providedPlaces.map((place) => sessionPlaces[place.id] ?? place),
+    [providedPlaces, sessionPlaces],
+  );
   const [localFilters, setLocalFilters] = useState<MapFilterSelection>([]);
   const activeFilters = filters ?? localFilters;
   const visiblePlaces = useMemo(
@@ -46,11 +62,15 @@ export function PlaceMap({
     [places, activeFilters],
   );
   const [selected, setSelected] = useState<string>();
+  const clustered = !!explorer;
+  const { selectedId, focusRequest, onSelect, onCluster, markerFor } =
+    explorer ?? {};
   const [online, setOnline] = useState(navigator.onLine);
   const [mapStatus, setMapStatus] = useState<MapStatus>("loading");
   const status = online && token ? mapStatus : "fallback";
   const ref = useRef<HTMLDivElement>(null);
   const [initialized, setInitialized] = useState(0);
+  const activeExplorerId = useRef<string | undefined>(undefined);
   const mapRef = useRef<MapboxMap | null>(null);
   const pointsRef = useRef<MapCoordinates[]>([]);
   const viewportKeyRef = useRef<string | undefined>(undefined);
@@ -119,6 +139,7 @@ export function PlaceMap({
             setMapStatus("ready");
           },
           onError: fail,
+          initialCenter: clustered ? { lat: 35.68, lng: 139.72 } : undefined,
         });
         if (disposed) {
           map.remove();
@@ -139,11 +160,11 @@ export function PlaceMap({
       })
       .catch(fail);
     return cleanup;
-  }, [online]);
+  }, [online, clustered]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || clustered) return;
     const order = new Map(places.map((place, i) => [place.id, i + 1]));
     const remaining = new Set(markersRef.current.keys());
     const points: MapCoordinates[] = [];
@@ -195,13 +216,132 @@ export function PlaceMap({
       map.showPoints(points);
       viewportKeyRef.current = viewportKey;
     }
-  }, [initialized, places, lang, numbered, visiblePlaces]);
+  }, [initialized, places, lang, numbered, visiblePlaces, clustered]);
 
   useEffect(() => {
-    for (const [id, { content }] of markersRef.current) {
-      content.classList.toggle("selected-map-marker", id === selected);
+    const map = mapRef.current;
+    if (!map || !markerFor || !onSelect || !onCluster) return;
+    const render = () => {
+      const pins = visiblePlaces.flatMap((place) =>
+        place.coordinates ? [{ place, coordinates: place.coordinates }] : [],
+      );
+      const groups: { x: number; y: number; pins: typeof pins }[] = [];
+      for (const pin of pins) {
+        const { x, y } = map.project(pin.coordinates);
+        const group = groups.find(
+          (entry) => Math.hypot(entry.x - x, entry.y - y) < 36,
+        );
+        if (group) group.pins.push(pin);
+        else groups.push({ x, y, pins: [pin] });
+      }
+      const markers = markersRef.current;
+      const remaining = new Set(markers.keys());
+      for (const { pins: group } of groups) {
+        const first = group[0];
+        const ids = group.map(({ place }) => place.id);
+        const cluster = group.length > 1;
+        const id = cluster ? ids.join("|") : first.place.id;
+        const coordinates = first.coordinates;
+        const title = cluster
+          ? t(
+              `${group.length} places · show group`,
+              `${group.length} 个地点 · 展开`,
+            )
+          : lang === "en"
+            ? first.place.nameEn
+            : first.place.nameZh;
+        remaining.delete(id);
+        const entry = markers.get(id);
+        if (entry) {
+          entry.content.dataset.placeIds = id;
+          if (
+            entry.pin.title !== title ||
+            entry.pin.coordinates.lat !== coordinates.lat ||
+            entry.pin.coordinates.lng !== coordinates.lng
+          ) {
+            entry.pin = { coordinates, kind: "stop", title };
+            entry.marker.update(entry.pin);
+          }
+          continue;
+        }
+        const content = document.createElement("div");
+        content.className = cluster
+          ? "tokyo-marker tokyo-cluster"
+          : "tokyo-marker";
+        content.dataset.placeIds = id;
+        if (cluster) {
+          content.textContent = String(group.length);
+        } else {
+          const { glyph, color } = markerFor(id);
+          content.textContent = glyph;
+          content.style.setProperty("--poi-color", color);
+        }
+        const pin = { coordinates, kind: "stop" as const, title };
+        const marker = map.addMarker(pin, content, () => {
+          if (!cluster) onSelect(first.place.id);
+          else {
+            onCluster(ids);
+            map.expandCluster(group.map((pin) => pin.coordinates));
+          }
+        });
+        markers.set(id, { marker, content, pin, number: undefined });
+      }
+      for (const id of remaining) {
+        markers.get(id)?.marker.remove();
+        markers.delete(id);
+      }
+      highlight();
+    };
+
+    function highlight() {
+      for (const [id, { content }] of markersRef.current)
+        content.classList.toggle(
+          "selected-map-marker",
+          !!activeExplorerId.current &&
+            id.split("|").includes(activeExplorerId.current),
+        );
     }
-  }, [initialized, selected, places, lang, numbered, visiblePlaces]);
+
+    pointsRef.current = visiblePlaces.flatMap(
+      (place) => place.coordinates ?? [],
+    );
+    const viewportKey = JSON.stringify(
+      visiblePlaces.map(({ id, coordinates }) => [id, coordinates]),
+    );
+    if (viewportKey !== viewportKeyRef.current) {
+      viewportKeyRef.current = viewportKey;
+      map.showPoints(pointsRef.current);
+    }
+    render();
+    return map.onMoveEnd(render);
+  }, [initialized, visiblePlaces, lang, t, markerFor, onSelect, onCluster]);
+
+  useEffect(() => {
+    const activeId = clustered ? selectedId : selected;
+    activeExplorerId.current = selectedId;
+    for (const [id, { content }] of markersRef.current) {
+      content.classList.toggle(
+        "selected-map-marker",
+        !!activeId && id.split("|").includes(activeId),
+      );
+    }
+  }, [
+    initialized,
+    selected,
+    selectedId,
+    clustered,
+    places,
+    lang,
+    numbered,
+    visiblePlaces,
+  ]);
+
+  useEffect(() => {
+    const coordinates = visiblePlaces.find(
+      (place) => place.id === focusRequest?.id,
+    )?.coordinates;
+    if (coordinates) mapRef.current?.focusPoint(coordinates);
+  }, [initialized, focusRequest, visiblePlaces]);
   const current = visiblePlaces.find((p) => p.id === selected);
   const googleMapsPlace = current ?? visiblePlaces[0];
   return (
@@ -266,26 +406,28 @@ export function PlaceMap({
               )}
             </p>
           </div>
-          <div className="map-stops">
-            {visiblePlaces.map((p) => (
-              <button
-                key={p.id}
-                className={selected === p.id ? "selected" : ""}
-                onClick={() => setSelected(p.id)}
-              >
-                <MapMarkerIcon
-                  kind={mapMarkerKind(p.category)}
-                  number={
-                    numbered
-                      ? places.findIndex((place) => place.id === p.id) + 1
-                      : undefined
-                  }
-                  className="map-list-marker"
-                />
-                {lang === "en" ? p.nameEn : p.nameZh}
-              </button>
-            ))}
-          </div>
+          {!clustered && (
+            <div className="map-stops">
+              {visiblePlaces.map((p) => (
+                <button
+                  key={p.id}
+                  className={selected === p.id ? "selected" : ""}
+                  onClick={() => setSelected(p.id)}
+                >
+                  <MapMarkerIcon
+                    kind={mapMarkerKind(p.category)}
+                    number={
+                      numbered
+                        ? places.findIndex((place) => place.id === p.id) + 1
+                        : undefined
+                    }
+                    className="map-list-marker"
+                  />
+                  {lang === "en" ? p.nameEn : p.nameZh}
+                </button>
+              ))}
+            </div>
+          )}
           {!visiblePlaces.length && (
             <p>
               {t("No places match these filters.", "当前筛选条件下没有地点。")}
@@ -298,7 +440,7 @@ export function PlaceMap({
           {t("No places match these filters.", "当前筛选条件下没有地点。")}
         </p>
       )}
-      {current && (
+      {current && !clustered && (
         <div className="map-place-card">
           <div>
             <span className="eyebrow">
@@ -326,40 +468,44 @@ export function PlaceMap({
           <MapsLink place={current} />
         </div>
       )}
-      <div className="map-legend">
-        <span>
-          <MapMarkerIcon kind="stop" className="legend-marker" />
-          {t("Things to do", "景点与游玩")}
-        </span>
-        <span className="food-legend">
-          <MapMarkerIcon kind="food" className="legend-marker" />
-          {t("Food & cafés", "美食与咖啡")}
-        </span>
-        <span className="airport-legend">
-          <MapMarkerIcon kind="airport" className="legend-marker" />
-          {t("Airports", "机场")}
-        </span>
-        <span className="stay-legend">
-          <MapMarkerIcon kind="stay" className="legend-marker" />
-          {t("Accommodation", "住宿")}
-        </span>
-      </div>
-      <div className="map-caption">
-        <span>
-          <MapPin size={13} />
-          {visiblePlaces.length} {t("places", "个地点")}
-        </span>
-        {googleMapsPlace && (
-          <a
-            href={googleMapsPlace.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t("Open Google Maps", "打开谷歌地图")}
-            <ArrowUpRight size={13} />
-          </a>
-        )}
-      </div>
+      {!clustered && (
+        <div className="map-legend">
+          <span>
+            <MapMarkerIcon kind="stop" className="legend-marker" />
+            {t("Things to do", "景点与游玩")}
+          </span>
+          <span className="food-legend">
+            <MapMarkerIcon kind="food" className="legend-marker" />
+            {t("Food & cafés", "美食与咖啡")}
+          </span>
+          <span className="airport-legend">
+            <MapMarkerIcon kind="airport" className="legend-marker" />
+            {t("Airports", "机场")}
+          </span>
+          <span className="stay-legend">
+            <MapMarkerIcon kind="stay" className="legend-marker" />
+            {t("Accommodation", "住宿")}
+          </span>
+        </div>
+      )}
+      {!clustered && (
+        <div className="map-caption">
+          <span>
+            <MapPin size={13} />
+            {visiblePlaces.length} {t("places", "个地点")}
+          </span>
+          {googleMapsPlace && (
+            <a
+              href={googleMapsPlace.googleMapsUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("Open Google Maps", "打开谷歌地图")}
+              <ArrowUpRight size={13} />
+            </a>
+          )}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,4 +1,6 @@
 import type { Area, Place } from "../types";
+import { mapLocations } from "./mapLocations";
+import { mapsPlaceUrl } from "../services/mapService";
 type Row = [
   string,
   string,
@@ -22,7 +24,6 @@ const rows: Row[] = [
     141.3694454,
     "https://www.sapporobeer.jp/english/brewery/s_museum/",
   ],
-
   [
     "sapporo-factory",
     "Sapporo Factory Atrium · Giant Christmas Tree",
@@ -38,7 +39,7 @@ const rows: Row[] = [
     "ekimae-lights",
     "Sapporo Ekimae-dori illuminations",
     "札幌站前通灯饰",
-    "札幌駅前通（北1条付近・地上）",
+    "札幌駅前通",
     "photo",
     "Sapporo",
     43.064,
@@ -411,21 +412,24 @@ const rows: Row[] = [
 ];
 export const places: Record<string, Place> = Object.fromEntries(
   rows.map(
-    ([id, nameEn, nameZh, nameJa, category, area, lat, lng, website]) => [
-      id,
-      {
+    ([id, nameEn, nameZh, nameJa, category, area, _lat, _lng, website]) => {
+      const location = mapLocations[id];
+      if (!location) throw new Error(`Missing checked map location: ${id}`);
+      return [
         id,
-        nameEn,
-        nameZh,
-        nameJa,
-        category,
-        area,
-        coordinates:
-          lat !== undefined && lng !== undefined ? { lat, lng } : undefined,
-        googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nameJa + " " + (area === "Tokyo" ? "Tokyo" : "Hokkaido"))}`,
-        website,
-      },
-    ],
+        {
+          id,
+          nameEn,
+          nameZh,
+          nameJa,
+          category,
+          area,
+          ...location,
+          googleMapsUrl: mapsPlaceUrl(location),
+          website,
+        },
+      ];
+    },
   ),
 );
 
@@ -433,7 +437,6 @@ export const places: Record<string, Place> = Object.fromEntries(
 Object.assign(places.illumination, {
   coordinates: { lat: 43.0605832, lng: 141.3526426 },
   mapQuery: "大通公園 西3丁目 札幌",
-  googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("大通公園 西3丁目 札幌")}`,
   website:
     "https://www.sapporo.travel/white-illumination/event/illumination/odori/",
   notes: {
@@ -444,37 +447,9 @@ Object.assign(places.illumination, {
 Object.assign(places["christmas-market"], {
   coordinates: { lat: 43.0607, lng: 141.3543 },
   mapQuery: "43.0607,141.3543",
-  googleMapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=43.0607%2C141.3543",
   website: "https://www.sapporo.travel/white-illumination/event/munich/",
 });
 
-// Queries checked against Google Maps route results. Private stays use public station references.
-const verifiedQueries: Record<string, string> = {
-  "sapporo-factory": "サッポロファクトリー アトリウム",
-  tanukikoji: "狸小路商店街 札幌",
-  "ekimae-lights": "43.0633611,141.3513972",
-  susukino: "すすきの駅 札幌 日本",
-  ikebukuro: "池袋駅 東京 日本",
-  gracery: "ホテルグレイスリー札幌",
-  "red-brick": "北海道庁旧本庁舎",
-  "hokkaido-university": "北海道大学",
-  odori: "大通公園",
-  nakajima: "中島公園",
-  "tv-tower": "さっぽろテレビ塔",
-  tengu: "天狗山ロープウエイ",
-  sankaku: "三角市場 小樽",
-  sakaimachi: "堺町通り 小樽",
-  "shiroi-koibito": "白い恋人パーク",
-  nrt: "成田空港 第3ターミナル",
-  "nrt-t2": "成田空港 第2ターミナル",
-  cts: "新千歳空港",
-};
-for (const [id, query] of Object.entries(verifiedQueries)) {
-  places[id].mapQuery = query;
-  places[id].googleMapsUrl =
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-}
 places["sapporo-rail"] = {
   ...places["sapporo-station"],
   id: "sapporo-rail",
@@ -482,8 +457,9 @@ places["sapporo-rail"] = {
   nameZh: "JR札幌站",
   nameJa: "札幌駅",
   mapQuery: "札幌駅 JR 北海道",
-  coordinates: { lat: 43.0686606, lng: 141.3507553 },
-  googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("札幌駅 JR 北海道")}`,
+  ...mapLocations["sapporo-rail"],
+  googleMapsUrl: mapsPlaceUrl(mapLocations["sapporo-rail"]),
+  mapReference: undefined,
 };
 places.susukino.notes = {
   en: "Map reference: Susukino Station, not the Airbnb building. Use the private booking address for the final walk.",
@@ -493,18 +469,52 @@ places.ikebukuro.notes = {
   en: "Map reference: Ikebukuro Station, not the Airbnb building. Use the host's exact address and exit instructions for the final walk.",
   zh: "地图参考点为池袋站，并非民宿楼栋；最后一段请使用房东提供的准确地址与出口指引。",
 };
-places["ekimae-lights"].coordinates = { lat: 43.0633611, lng: 141.3513972 };
 
-// North forecourt reference, separate from the JR rail station and nearby bus stops.
-places["sapporo-station"].mapQuery = "43.0695,141.3507";
-places["sapporo-station"].googleMapsUrl =
-  "https://www.google.com/maps/search/?api=1&query=43.0695%2C141.3507";
-places["sapporo-station"].notes = {
-  en: "North-exit forecourt reference only. Confirm the exact hotel-shuttle boarding point in your reservation; this pin is not a bus-bay assignment.",
-  zh: "此处为北口站前广场参考点；酒店接驳的具体上车位置请以预订指引为准，并非指定公交站台。",
+// The hotel specifies the north-exit group-bus boarding area.
+Object.assign(places["sapporo-station"], {
+  nameEn: "Sapporo Station North Exit · Group Bus Boarding Area",
+  nameZh: "札幌站北口 · 团体巴士乘车处",
+  nameJa: "JR札幌駅北口 団体バス乗り場",
+  notes: {
+    en: "North-exit group-bus boarding area. Find the Shika-no-Yu / Hanamomiji shuttle and follow the instructions in your reservation.",
+    zh: "北口团体巴士乘车处。请寻找鹿之汤／花もみじ接驳车，并按预订指引上车。",
+  },
+});
+places["ekimae-lights"].notes = {
+  en: "Ekimae-dori illumination runs along the street from Kita 4-jo to Minami 4-jo; the map opens the named street.",
+  zh: "站前通灯饰沿北4条至南4条的街道展开；地图链接定位至站前通。",
 };
 
 places["sapporo-factory"].notes = {
   en: "Giant tree in the Atrium. Aim to be there before 16:00 for the music-and-light show. Event details and changes: see the official website.",
   zh: "巨型圣诞树位于中庭（Atrium），建议16:00前到场等候音乐灯光秀；活动详情及变更以官网为准。",
 };
+
+// Every public map link targets a checked venue or one explicitly labelled reference pin.
+for (const [id, place] of Object.entries(places)) {
+  const location = mapLocations[id];
+  if (!location) throw new Error(`Missing checked map location: ${id}`);
+  Object.assign(place, location, {
+    mapReference: location.mapReference,
+    googleMapsUrl: mapsPlaceUrl(location),
+  });
+  if (location.mapReference) place.notes = location.mapReference;
+}
+Object.assign(places["underground-shopping"], {
+  nameEn: "Sapporo underground shopping · Aurora Town",
+  nameZh: "札幌地下街 · 极光城",
+  nameJa: "さっぽろ地下街 オーロラタウン",
+});
+Object.assign(places.tengu, {
+  nameEn: "Mt. Tengu Ropeway · Base Station",
+  nameZh: "天狗山缆车 · 山麓站",
+});
+Object.assign(places.kitaichi, {
+  nameEn: "Kitaichi Glass · No. 3 Building",
+  nameZh: "北一硝子 · 三号馆",
+  nameJa: "北一硝子三号館",
+});
+Object.assign(places.kamifurano, {
+  nameEn: "Kamifurano · Tour area reference",
+  nameZh: "上富良野 · 行程地区参考点",
+});

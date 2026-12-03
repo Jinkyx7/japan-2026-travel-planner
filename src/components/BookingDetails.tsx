@@ -1,10 +1,17 @@
+import { PrivateStayAddress } from "./PrivateStayAddress";
 import { useApp } from "./AppContext";
 import { dateLabel } from "../lib/trip";
 import type { Accommodation } from "../data/accommodations";
 import type { Flight } from "../data/flights";
 import { LinkedPaymentDetails } from "./LinkedPayments";
 import { stayExpenseId } from "../lib/expenseLinks";
-export function StayDetails({ stay }: { stay: Accommodation }) {
+export function StayDetails({
+  stay,
+  showPayments = true,
+}: {
+  stay: Accommodation;
+  showPayments?: boolean;
+}) {
   const { t, lang } = useApp();
   return (
     <div className="booking-details">
@@ -26,6 +33,7 @@ export function StayDetails({ stay }: { stay: Accommodation }) {
           "住宿时间均为日本当地时间（JST）。",
         )}
       </p>
+      <PrivateStayAddress placeId={stay.placeId} />
       <dl className="booking-facts">
         {[
           [t("Room", "房型"), stay.room[lang]],
@@ -57,7 +65,7 @@ export function StayDetails({ stay }: { stay: Accommodation }) {
           ))}
         </div>
       )}
-      <LinkedPaymentDetails targetId={stayExpenseId(stay)} />
+      {showPayments && <LinkedPaymentDetails targetId={stayExpenseId(stay)} />}
     </div>
   );
 }

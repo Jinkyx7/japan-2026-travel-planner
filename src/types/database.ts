@@ -14,6 +14,45 @@ export type Database = {
   };
   public: {
     Tables: {
+      trip_stay_locations: {
+        Row: {
+          place_id: string;
+          target_id: string;
+          address: string;
+          latitude: number;
+          longitude: number;
+          google_place_id: string | null;
+          verified_at: string;
+        };
+        Insert: {
+          place_id: string;
+          target_id: string;
+          address: string;
+          latitude: number;
+          longitude: number;
+          google_place_id?: string | null;
+          verified_at?: string;
+        };
+        Update: {
+          place_id?: string;
+          target_id?: string;
+          address?: string;
+          latitude?: number;
+          longitude?: number;
+          google_place_id?: string | null;
+          verified_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trip_stay_locations_target_id_fkey";
+            columns: ["target_id"];
+            isOneToOne: true;
+            referencedRelation: "trip_expense_targets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+
       trip_expense_targets: {
         Row: {
           id: string;

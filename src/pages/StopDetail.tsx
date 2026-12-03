@@ -9,16 +9,18 @@ import {
 import { useApp } from "../components/AppContext";
 import { EmptyState, MapsLink, PlaceName } from "../components/UI";
 import { itinerary } from "../data/itinerary";
-import { places } from "../data/places";
+import { useTripPlaces } from "../components/TripPlaces";
 import { dateLabel } from "../lib/trip";
 import { directionsUrl } from "../services/mapService";
 import { accommodationByPlace } from "../data/accommodations";
 import { flightById } from "../data/flights";
 import { StayDetails, FlightCard } from "../components/BookingDetails";
 import { stopPhoto } from "../data/stopPhoto";
+import { tokyoPoiById } from "../data/tokyoCatalog";
 import { LinkedPaymentDetails } from "../components/LinkedPayments";
 import { stopExpenseTarget } from "../lib/expenseLinks";
 export function StopDetail() {
+  const { places } = useTripPlaces();
   const { dayId, itemId } = useParams();
   const [searchParams] = useSearchParams();
   const { t, lang } = useApp();
@@ -30,15 +32,18 @@ export function StopDetail() {
         <Link to="/itinerary">{t("Back to itinerary", "返回行程")}</Link>
       </EmptyState>
     );
-  const place = item.placeId ? places[item.placeId] : undefined;
+  const place = item.placeId
+    ? (places[item.placeId] ?? tokyoPoiById[item.placeId])
+    : undefined;
   const transport = item.transport;
   const photo = stopPhoto(day, item);
   const expenseTarget = stopExpenseTarget(day, item);
+  const stay = place && accommodationByPlace[place.id];
   return (
     <>
       <Link
         className="back-link"
-        to={`/itinerary/${day.id}${searchParams.get("plan") === "B" || item.plan === "B" ? "?plan=B" : ""}`}
+        to={`/itinerary/${day.id}${searchParams.get("plan") === "B" || item.plan === "B" ? "?plan=B" : day.id === "dec-28" && (searchParams.get("plan") === "A" || item.plan === "A") ? "?plan=A" : ""}`}
       >
         <ArrowLeft size={16} />
         {t("Back to the day", "返回当天行程")}
@@ -88,11 +93,20 @@ export function StopDetail() {
               </div>
             </div>
             {place.notes && <p>{place.notes[lang]}</p>}
-            {!item.transferSteps && accommodationByPlace[place.id] && (
-              <StayDetails stay={accommodationByPlace[place.id]} />
+            {!item.transferSteps && stay && (
+              <StayDetails stay={stay} showPayments={false} />
             )}
             <div className="restaurant-links">
               <MapsLink place={place} />
+              {stay && expenseTarget.kind !== "stay" && (
+                <Link
+                  className="text-link"
+                  to={`/accommodation/${stay.placeId}`}
+                >
+                  {t("View accommodation details", "查看住宿详情")}
+                  <ArrowUpRight size={14} />
+                </Link>
+              )}
               {place.website && (
                 <a
                   className="text-link"
@@ -119,8 +133,8 @@ export function StopDetail() {
             <h2>{t("Along the way", "沿途地点")}</h2>
             {item.relatedPlaceIds.map((id) => (
               <div key={id} className="related-stop">
-                <PlaceName place={places[id]} all />
-                <MapsLink place={places[id]} />
+                <PlaceName place={places[id] ?? tokyoPoiById[id]} all />
+                <MapsLink place={places[id] ?? tokyoPoiById[id]} />
               </div>
             ))}
           </div>
@@ -182,8 +196,10 @@ export function StopDetail() {
               </p>
             ) : (
               <>
-                {["susukino", "ikebukuro"].some((id) =>
-                  [transport.originId, transport.destinationId].includes(id),
+                {["susukino", "ikebukuro"].some(
+                  (id) =>
+                    places[id].mapReference &&
+                    [transport.originId, transport.destinationId].includes(id),
                 ) && (
                   <p className="map-help">
                     {t(
@@ -209,9 +225,7 @@ export function StopDetail() {
             )}
           </div>
         )}
-        {expenseTarget.kind !== "stay" && (
-          <LinkedPaymentDetails targetId={expenseTarget.id} />
-        )}
+        <LinkedPaymentDetails targetId={expenseTarget.id} />
       </section>
     </>
   );

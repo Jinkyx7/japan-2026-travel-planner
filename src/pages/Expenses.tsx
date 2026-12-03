@@ -1,6 +1,10 @@
 import {
+  startTransition,
   useCallback,
   useEffect,
+  useId,
+  useMemo,
+  useOptimistic,
   useRef,
   useState,
   type FormEvent,
@@ -34,8 +38,13 @@ import {
 import { LocalStorageExpenseRepository } from "../services/storage";
 import { useAuth } from "../components/AuthContext";
 import { SignOut } from "../components/MemberAccess";
+import { MultiFilter } from "../components/MultiFilter";
 import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
-import { getExpenseTarget, type ExpenseTarget } from "../lib/expenseLinks";
+import {
+  expenseTargets,
+  getExpenseTarget,
+  type ExpenseTarget,
+} from "../lib/expenseLinks";
 import {
   expenseSummary,
   money,
@@ -58,6 +67,9 @@ const categories: {
   { id: "activities", en: "Activities", zh: "活动", icon: Ticket },
   { id: "other", en: "Other", zh: "其他", icon: Ellipsis },
 ];
+const currencies: Currency[] = ["JPY", "NZD", "CNY"];
+const currencyOptions = currencies.map((code) => ({ key: code, label: code }));
+
 export function Expenses() {
   const {
     t,
@@ -69,16 +81,32 @@ export function Expenses() {
   } = useApp();
   const { session } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const filterGroup = useId();
   const requestedTarget = getExpenseTarget(searchParams.get("add"));
-  const linkFilter =
-    searchParams.get("linked") === "unlinked"
-      ? "unlinked"
-      : (getExpenseTarget(searchParams.get("linked"))?.id ?? "");
+  const linkedItemsFromUrl = useMemo(
+    () => [
+      ...new Set(
+        searchParams
+          .getAll("linked")
+          .filter((id) => id === "unlinked" || getExpenseTarget(id)),
+      ),
+    ],
+    [searchParams],
+  );
+  const [linkedItems, selectLinkedItems] = useOptimistic(linkedItemsFromUrl);
+  const linkedOptions = useMemo(
+    () =>
+      expenseTargets.map((target) => ({
+        key: target.id,
+        label: `${dateLabel(target.date, lang, { month: "short", day: "numeric" })} · ${target.title[lang]}`,
+      })),
+    [lang],
+  );
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [tab, setTab] = useState("list");
-  const [category, setCategory] = useState("all");
-  const [person, setPerson] = useState("all");
-  const [currency, setCurrency] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory[]>([]);
+  const [payerFilter, setPayerFilter] = useState<string[]>([]);
+  const [currencyFilter, setCurrencyFilter] = useState<Currency[]>([]);
   const [editing, setEditing] = useState<Expense | null | undefined>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -161,20 +189,29 @@ export function Expenses() {
         { replace: true },
       );
   }
+  function setLinkedItems(ids: string[]) {
+    startTransition(() => {
+      selectLinkedItems(ids);
+      setSearchParams(
+        (params) => {
+          const next = new URLSearchParams(params);
+          next.delete("linked");
+          for (const id of ids) next.append("linked", id);
+          return next;
+        },
+        { replace: true },
+      );
+    });
+  }
   const summary = expenseSummary(expenses, travellers, "CNY");
   const filtered = expenses
     .filter(
       (e) =>
-        (category === "all" || e.category === category) &&
-        (person === "all" || e.paidBy === person) &&
-        (currency === "all" || e.currency === currency),
-    )
-    .filter(
-      (e) =>
-        !linkFilter ||
-        (linkFilter === "unlinked"
-          ? !e.linkedItemId
-          : e.linkedItemId === linkFilter),
+        (!categoryFilter.length || categoryFilter.includes(e.category)) &&
+        (!payerFilter.length || payerFilter.includes(e.paidBy)) &&
+        (!currencyFilter.length || currencyFilter.includes(e.currency)) &&
+        (!linkedItems.length ||
+          linkedItems.includes(e.linkedItemId || "unlinked")),
     )
     .sort((a, b) => b.date.localeCompare(a.date));
   const name = (id: string) =>
@@ -354,77 +391,53 @@ export function Expenses() {
           {online && !error && tab === "list" && (
             <>
               <div className="expense-filters">
-                <label className="sr-only" htmlFor="category-filter">
-                  {t("Filter category", "按类别筛选")}
-                </label>
-                <select
-                  id="category-filter"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="all">{t("All categories", "全部类别")}</option>
-                  {categories.map((c) => (
-                    <option value={c.id} key={c.id}>
-                      {t(c.en, c.zh)}
-                    </option>
-                  ))}
-                </select>
-                <label className="sr-only" htmlFor="person-filter">
-                  {t("Filter person", "按付款人筛选")}
-                </label>
-                <select
-                  id="person-filter"
-                  value={person}
-                  onChange={(e) => setPerson(e.target.value)}
-                >
-                  <option value="all">{t("All people", "所有人")}</option>
-                  {travellers.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.displayName}
-                    </option>
-                  ))}
-                </select>
-                <label className="sr-only" htmlFor="currency-filter">
-                  {t("Filter currency", "按币种筛选")}
-                </label>
-                <select
-                  id="currency-filter"
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                >
-                  <option value="all">{t("All currencies", "全部币种")}</option>
-                  {["JPY", "NZD", "CNY"].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-                <label className="sr-only" htmlFor="linked-filter">
-                  {t("Filter linked item", "按关联项目筛选")}
-                </label>
-                <select
-                  id="linked-filter"
-                  value={linkFilter}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setSearchParams(
-                      (params) => {
-                        const next = new URLSearchParams(params);
-                        if (value) next.set("linked", value);
-                        else next.delete("linked");
-                        return next;
+                <div className="expense-filter-grid">
+                  <MultiFilter
+                    group={filterGroup}
+                    label={t("Category", "类别")}
+                    allLabel={t("All categories", "全部类别")}
+                    selected={categoryFilter}
+                    onChange={setCategoryFilter}
+                    options={categories.map(({ id, en, zh }) => ({
+                      key: id,
+                      label: t(en, zh),
+                    }))}
+                  />
+                  <MultiFilter
+                    group={filterGroup}
+                    label={t("Paid by", "付款人")}
+                    allLabel={t("All people", "所有人")}
+                    selected={payerFilter}
+                    onChange={setPayerFilter}
+                    options={travellers.map(({ id, displayName }) => ({
+                      key: id,
+                      label: displayName,
+                    }))}
+                  />
+                  <MultiFilter
+                    group={filterGroup}
+                    label={t("Currency", "币种")}
+                    allLabel={t("All currencies", "全部币种")}
+                    selected={currencyFilter}
+                    onChange={setCurrencyFilter}
+                    options={currencyOptions}
+                  />
+                  <MultiFilter
+                    group={filterGroup}
+                    label={t("Linked item", "关联项目")}
+                    allLabel={t("All itinerary items", "全部关联项目")}
+                    selected={linkedItems}
+                    onChange={setLinkedItems}
+                    options={[
+                      {
+                        key: "unlinked",
+                        label: t("Unlinked expenses", "未关联行程"),
                       },
-                      { replace: true },
-                    );
-                  }}
-                >
-                  <option value="">
-                    {t("All itinerary items", "全部关联项目")}
-                  </option>
-                  <option value="unlinked">
-                    {t("Unlinked expenses", "未关联行程")}
-                  </option>
-                  <ExpenseTargetOptions />
-                </select>
-                <span className="muted">
+                      ...linkedOptions,
+                    ]}
+                  />
+                </div>
+                <span className="muted" role="status">
                   {filtered.length} {t("expenses", "笔支出")}
                 </span>
               </div>
@@ -841,7 +854,7 @@ function ExpenseForm({
               value={currency}
               onChange={(e) => setCurrency(e.target.value as Currency)}
             >
-              {["JPY", "NZD", "CNY"].map((c) => (
+              {currencies.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>

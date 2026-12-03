@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { TokyoExplorer } from "../components/TokyoExplorer";
+import { readTowerSighting, tokyoPlan } from "../lib/tokyoPlan";
 import { Utensils, ArrowUpRight, Coffee } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, PlaceName, EmptyState, MapsLink } from "../components/UI";
 import { PlaceMap } from "../components/PlaceMap";
-import { places } from "../data/places";
+import { useTripPlaces } from "../components/TripPlaces";
 import { restaurants } from "../data/restaurants";
 import { areaNames } from "../data/trip";
 import type { Area } from "../types";
@@ -36,6 +39,7 @@ export function AreaFilter({
   );
 }
 export function FoodCards({ area = "All" }: { area?: string }) {
+  const { places } = useTripPlaces();
   const { lang, t } = useApp();
   const filtered = restaurants.filter(
     (r) => area === "All" || places[r.placeId].area === area,
@@ -109,6 +113,7 @@ export function FoodCards({ area = "All" }: { area?: string }) {
   );
 }
 export function Food() {
+  const { places } = useTripPlaces();
   const { t } = useApp();
   const [area, setArea] = useState("All");
   const points = restaurants
@@ -137,8 +142,16 @@ export function Food() {
   );
 }
 export function MapPage() {
+  const { places } = useTripPlaces();
   const { t } = useApp();
-  const [area, setArea] = useState("Sapporo");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const areaParam = searchParams.get("area");
+  const area =
+    areaParam && (areaParam === "All" || Object.hasOwn(areaNames, areaParam))
+      ? areaParam
+      : "Sapporo";
+  const setArea = (next: string) =>
+    setSearchParams({ area: next }, { replace: true });
   const [filters, setFilters] = useState<MapFilterSelection>([]);
   const points = Object.values(places).filter(
     (p) => p.id !== "pvg" && (area === "All" || p.area === area),
@@ -154,28 +167,34 @@ export function MapPage() {
         )}
       />
       <AreaFilter area={area} setArea={setArea} />
-      <PlaceMap
-        places={points}
-        filters={filters}
-        onFiltersChange={setFilters}
-      />
-      <div className="place-grid">
-        {points
-          .filter((p) => matchesMapFilters(p, filters))
-          .map((p) => (
-            <article className="place-row" key={p.id}>
-              <MapMarkerIcon
-                kind={mapMarkerKind(p.category)}
-                number={points.indexOf(p) + 1}
-                className="map-list-marker"
-              />
-              <div>
-                <PlaceName place={p} all />
-              </div>
-              <MapsLink place={p} />
-            </article>
-          ))}
-      </div>
+      {area === "Tokyo" ? (
+        <TokyoExplorer plan={tokyoPlan(readTowerSighting())} />
+      ) : (
+        <>
+          <PlaceMap
+            places={points}
+            filters={filters}
+            onFiltersChange={setFilters}
+          />
+          <div className="place-grid">
+            {points
+              .filter((p) => matchesMapFilters(p, filters))
+              .map((p) => (
+                <article className="place-row" key={p.id}>
+                  <MapMarkerIcon
+                    kind={mapMarkerKind(p.category)}
+                    number={points.indexOf(p) + 1}
+                    className="map-list-marker"
+                  />
+                  <div>
+                    <PlaceName place={p} all />
+                  </div>
+                  <MapsLink place={p} />
+                </article>
+              ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

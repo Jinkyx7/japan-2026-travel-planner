@@ -1,4 +1,5 @@
 import { places } from "../data/places";
+import { tokyoPoiById } from "../data/tokyoCatalog";
 import { restaurants } from "../data/restaurants";
 import type { TripDay } from "../types";
 export function dayMapPlaces(day: TripDay, plan: string) {
@@ -12,6 +13,6 @@ export function dayMapPlaces(day: TripDay, plan: string) {
     .filter((r) => places[r.placeId].area === day.area)
     .map((r) => r.placeId);
   return [...new Set([...stopIds, ...relatedIds, ...foodIds])].map(
-    (id) => places[id],
+    (id) => places[id] ?? tokyoPoiById[id],
   );
 }

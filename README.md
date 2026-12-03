@@ -47,7 +47,7 @@ The schema migration is in `supabase/migrations/`. Seed the personal email allow
 
 Rates in `src/data/exchangeRates.ts` are illustrative manual settings (JPY base, NZD 90, CNY 21). Confirm and edit them before settling. Member balances and settlement suggestions use CNY: each original-currency transaction is converted directly to integer cents, then largest-remainder allocation ensures shares sum to the converted amount. Trip totals independently show JPY and CNY, rounding only the final display totals. The model supports weighted custom shares; the V1 form uses equal shares. Settlement suggestions do not send payments.
 
-Trip progress uses Japan's calendar date. Timetable estimates, unconfirmed activities and unspecified return times are labeled rather than invented. No booking codes or private contact details are included. Accommodation pins represent the supplied public hotel or general area, not private addresses. Restaurant ratings/prices are omitted when unverified.
+Trip progress uses Japan's calendar date. Timetable estimates, unconfirmed activities and unspecified return times are labeled rather than invented. No booking codes or private contact details are included. Public accommodation pins show hotels or clearly labelled station references. Signed-in travel members get the confirmed Airbnb building pins and addresses from an RLS-protected read-only table; these values are never bundled or cached for offline use. Restaurant ratings/prices are omitted when unverified.
 
 ## Deploy to Vercel
 
@@ -68,3 +68,5 @@ Keep the app online until More reports that the offline copy is saved. The app s
 Updates wait for the user to choose **Update now**; **Later** preserves the current session. Finish any unsaved form before updating. Registration checks again on a subsequent visible visit or reconnect. Vercel serves the worker/manifest directly with revalidation; no production deployment is needed to test locally.
 
 `npm run test:pwa` checks the built manifest/icons, full photo and app-asset cache coverage, deep-link fallback, hosting routes, and explicit update activation. Run it after `npm run build`.
+
+Google Maps venue links use checked Place IDs and single-pin coordinate fallbacks; directions use checked venue names plus IDs. See `docs/map-link-review.md` for all 39 place links and 22 route checks. The private location table migration contains schema/policies only; personal addresses are provisioned separately through trusted administration.

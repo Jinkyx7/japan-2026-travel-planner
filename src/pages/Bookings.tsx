@@ -5,9 +5,10 @@ import { PageHeading, PlaceName, MapsLink, EmptyState } from "../components/UI";
 import { StayDetails, FlightCard } from "../components/BookingDetails";
 import { accommodations, accommodationByPlace } from "../data/accommodations";
 import { flights } from "../data/flights";
-import { places } from "../data/places";
+import { useTripPlaces } from "../components/TripPlaces";
 import { dateLabel } from "../lib/trip";
 export function Accommodations() {
+  const { places } = useTripPlaces();
   const { t, lang } = useApp();
   return (
     <>
@@ -43,6 +44,7 @@ export function Accommodations() {
   );
 }
 export function AccommodationDetail() {
+  const { places } = useTripPlaces();
   const { placeId } = useParams();
   const { t, lang } = useApp();
   const stay = accommodationByPlace[placeId ?? ""];

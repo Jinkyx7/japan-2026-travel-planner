@@ -3,9 +3,10 @@ import { Check, ShoppingBag } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, MapsLink } from "../components/UI";
 import { shoppingItems } from "../data/shopping";
-import { places } from "../data/places";
+import { useTripPlaces } from "../components/TripPlaces";
 import { shoppingRepository } from "../services/storage";
 export function Shopping() {
+  const { places } = useTripPlaces();
   const { t, lang } = useApp();
   const [view, setView] = useState("product");
   const [checked, setChecked] = useState<string[]>([]);

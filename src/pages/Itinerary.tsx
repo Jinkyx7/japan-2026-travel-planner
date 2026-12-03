@@ -14,22 +14,33 @@ import {
   Check,
   NotebookPen,
   ChevronRight,
+  Star,
 } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, MapsLink, EmptyState } from "../components/UI";
 import { PlaceMap } from "../components/PlaceMap";
 import { FoodCards } from "./Places";
 import { itinerary } from "../data/itinerary";
-import { places } from "../data/places";
+import { useTripPlaces } from "../components/TripPlaces";
 import { areaNames } from "../data/trip";
 import { dateLabel } from "../lib/trip";
 import { readStored, writeStored } from "../services/storage";
 import { directionsUrl } from "../services/mapService";
-import { destinationPhotos } from "../data/destinationPhotos";
+import { itineraryPhoto } from "../data/destinationPhotos";
 import { dayMapPlaces } from "../lib/dayMap";
 import { PaymentBadge, useLinkedExpenses } from "../components/LinkedPayments";
 import { stayExpenseId, stopExpenseTarget } from "../lib/expenseLinks";
 import { accommodationByPlace } from "../data/accommodations";
+import { TokyoExplorer } from "../components/TokyoExplorer";
+import { TokyoTowerSighting } from "../components/TokyoTowerSighting";
+import { tokyoDates, tokyoPoiById } from "../data/tokyoCatalog";
+import {
+  readTowerSighting,
+  tokyoPlan,
+  towerSightingKey,
+  type TokyoPlaceMode,
+  type TowerSighting,
+} from "../lib/tokyoPlan";
 export function Itinerary() {
   const { t, lang } = useApp();
   const [region, setRegion] = useState("all");
@@ -50,6 +61,12 @@ export function Itinerary() {
           "Hokkaido & Tokyo · 19–29 December · 11 days",
           "北海道与东京 · 12月19–29日 · 11天",
         )}
+        action={
+          <Link className="button secondary" to="/map?area=Tokyo">
+            <MapPin size={17} />
+            {t("All Tokyo Places", "东京地点总地图")}
+          </Link>
+        }
       />
       <div className="chips">
         {[
@@ -68,51 +85,57 @@ export function Itinerary() {
         ))}
       </div>
       <div className="itinerary-list">
-        {days.map((day) => (
-          <Link
-            className={"day-card " + (day.pending ? "pending" : "")}
-            to={"/itinerary/" + day.id}
-            key={day.id}
-          >
-            <div className="day-date">
-              <span>DEC</span>
-              <strong>{day.date.slice(-2)}</strong>
-              <small>{dateLabel(day.date, lang, { weekday: "short" })}</small>
-            </div>
-            <div
-              className={"day-art art-" + day.area.split(" ")[0].toLowerCase()}
+        {days.map((day) => {
+          const photo = itineraryPhoto(day, lang);
+          return (
+            <Link
+              className={"day-card " + (day.pending ? "pending" : "")}
+              to={"/itinerary/" + day.id}
+              key={day.id}
             >
-              <img
-                src={destinationPhotos[day.area].src}
-                alt={destinationPhotos[day.area].alt}
-                loading="lazy"
-              />
-            </div>
-            <div className="day-copy">
-              <span className="eyebrow">
-                {t(
-                  `DAY ${itinerary.indexOf(day) + 1}`,
-                  `第${itinerary.indexOf(day) + 1}天`,
-                )}
+              <div className="day-date">
+                <span>DEC</span>
+                <strong>{day.date.slice(-2)}</strong>
+                <small>{dateLabel(day.date, lang, { weekday: "short" })}</small>
+              </div>
+              <div
+                className={
+                  "day-art art-" + day.area.split(" ")[0].toLowerCase()
+                }
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  style={{ objectPosition: photo.thumbnailPosition }}
+                />
+              </div>
+              <div className="day-copy">
+                <span className="eyebrow">
+                  {t(
+                    `DAY ${itinerary.indexOf(day) + 1}`,
+                    `第${itinerary.indexOf(day) + 1}天`,
+                  )}
+                </span>
+                <h3>
+                  {lang === "en" ? day.area : areaNames[day.area]}{" "}
+                  <span>{day.nameJa}</span>
+                </h3>
+                <p>{day.summary[lang]}</p>
+              </div>
+              <span className="day-tag">
+                {day.pending
+                  ? t("To be planned", "待规划")
+                  : day.id === "dec-23"
+                    ? t("Guided tour", "跟团游")
+                    : day.items.some((item) => item.plan)
+                      ? t("Plan A / B", "A / B 方案")
+                      : day.name[lang]}
               </span>
-              <h3>
-                {lang === "en" ? day.area : areaNames[day.area]}{" "}
-                <span>{day.nameJa}</span>
-              </h3>
-              <p>{day.summary[lang]}</p>
-            </div>
-            <span className="day-tag">
-              {day.pending
-                ? t("To be planned", "待规划")
-                : day.id === "dec-23"
-                  ? t("Guided tour", "跟团游")
-                  : day.items.some((item) => item.plan)
-                    ? t("Plan A / B", "A / B 方案")
-                    : day.name[lang]}
-            </span>
-            <ChevronRight size={19} />
-          </Link>
-        ))}
+              <ChevronRight size={19} />
+            </Link>
+          );
+        })}
       </div>
     </>
   );
@@ -129,12 +152,54 @@ export function DayDetail() {
   return <DayContent key={day.id} day={day} />;
 }
 function DayContent({ day }: { day: (typeof itinerary)[number] }) {
+  const { places } = useTripPlaces();
   const { t, lang } = useApp();
   const [tab, setTab] = useState("timeline");
   const [searchParams, setSearchParams] = useSearchParams();
-  const plan = searchParams.get("plan") === "B" ? "B" : "A";
+  const tokyoDate = tokyoDates.find((date) => date === day.date);
+  const [sighting, setSighting] = useState(readTowerSighting);
+  const [sightingError, setSightingError] = useState(false);
+  const [mapMode, setMapMode] = useState<TokyoPlaceMode>("all");
+  const plan =
+    day.id === "dec-28"
+      ? tokyoPlan(sighting, searchParams.get("plan"))
+      : searchParams.get("plan") === "B"
+        ? "B"
+        : "A";
   const setPlan = (value: string) =>
-    setSearchParams({ plan: value }, { replace: true });
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set("plan", value);
+        return next;
+      },
+      { replace: true },
+    );
+
+  function updateSighting(value: TowerSighting) {
+    try {
+      writeStored(towerSightingKey, value);
+      setSighting(value);
+      setSightingError(false);
+      if (day.id === "dec-28" && searchParams.has("plan")) {
+        setSearchParams(
+          (current) => {
+            const next = new URLSearchParams(current);
+            next.delete("plan");
+            return next;
+          },
+          { replace: true },
+        );
+      }
+    } catch {
+      setSightingError(true);
+    }
+  }
+
+  function openTokyoMap(mode: TokyoPlaceMode) {
+    setMapMode(mode);
+    setTab("map");
+  }
   const [note, setNote] = useState(() => {
     try {
       return readStored("note:" + day.id, "");
@@ -144,11 +209,12 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
   });
   const [saved, setSaved] = useState("");
   const dayIndex = itinerary.indexOf(day);
+  const photo = itineraryPhoto(day, lang);
   const items = day.items.filter((i) => !i.plan || i.plan === plan);
   const placeIds = [
     ...new Set(items.flatMap((i) => (i.placeId ? [i.placeId] : []))),
   ];
-  const dayPlaces = dayMapPlaces(day, plan);
+  const dayPlaces = tokyoDate ? undefined : dayMapPlaces(day, plan);
   const stay = day.accommodationId
     ? accommodationByPlace[day.accommodationId]
     : undefined;
@@ -166,7 +232,8 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
       <section
         className="day-hero photo"
         style={{
-          backgroundImage: `linear-gradient(0deg,rgba(17,35,43,.88),rgba(17,35,43,.12)),url(${destinationPhotos[day.area].src})`,
+          backgroundImage: `linear-gradient(0deg,rgba(17,35,43,.88),rgba(17,35,43,.12)),url(${photo.src})`,
+          backgroundPosition: photo.coverPosition,
         }}
       >
         <div className="eyebrow">
@@ -194,6 +261,11 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
             <CalendarDays size={16} />
             {dateLabel(day.date, lang, { month: "long", day: "numeric" })}
           </span>
+          {tokyoDate && (
+            <span className="tokyo-day-time">
+              JST · {t("3 adults", "3 位成人")}
+            </span>
+          )}
           {day.accommodationId && (
             <Link
               className="stay-meta-link"
@@ -241,12 +313,49 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
           )}
         </nav>
       </div>
+      {(day.id === "dec-25" || day.id === "dec-28") && (
+        <div className="soft-panel tower-panel">
+          <TokyoTowerSighting
+            value={sighting}
+            onChange={updateSighting}
+            error={sightingError}
+          />
+          {day.id === "dec-28" && (
+            <p>
+              {plan === "A"
+                ? t(
+                    "Plan A · Ginza and Marunouchi, or a Shinjuku evening",
+                    "方案 A · 银座与丸之内，或新宿夜游",
+                  )
+                : t(
+                    "Plan B · Shiba Park, Akabanebashi and Tokyo Tower",
+                    "方案 B · 芝公园、赤羽桥与东京铁塔",
+                  )}
+            </p>
+          )}
+          {day.id === "dec-25" && (
+            <p>
+              {t(
+                "The official calendar shows a Christmas light-up tonight. Your sighting sets the suggested evening plan for 28 December.",
+                "官方日历显示当晚有圣诞特别灯光。实际观赏结果将用于推荐 12 月 28 日的晚间方案。",
+              )}
+            </p>
+          )}
+        </div>
+      )}
       <Tabs
         value={tab}
-        onChange={setTab}
+        onChange={(value) => {
+          if (tokyoDate && value === "map") setMapMode("all");
+          setTab(value);
+        }}
         items={[
-          ["timeline", "Timeline", "时间线"],
-          ["map", "Map", "地图"],
+          tokyoDate
+            ? ["timeline", "Main Itinerary", "主要行程"]
+            : ["timeline", "Timeline", "时间线"],
+          tokyoDate
+            ? ["map", "Nearby Places & Map", "附近地点与地图"]
+            : ["map", "Map", "地图"],
           ["food", "Food", "美食"],
           ["notes", "Notes", "笔记"],
         ].map(([id, en, zh]) => ({ id, label: t(en, zh) }))}
@@ -264,9 +373,14 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                   food: Utensils,
                   stay: BedDouble,
                 }[item.kind ?? "walk"];
-                const place = item.placeId ? places[item.placeId] : undefined;
+                const place = item.placeId
+                  ? (places[item.placeId] ?? tokyoPoiById[item.placeId])
+                  : undefined;
                 return (
-                  <article className="timeline-item" key={item.id}>
+                  <article
+                    className={`timeline-item${item.emphasis ? ` tokyo-stop-${item.emphasis}` : ""}`}
+                    key={item.id}
+                  >
                     <div className="timeline-dot">
                       {place ? placeIds.indexOf(place.id) + 1 : <span />}
                     </div>
@@ -290,6 +404,17 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                           <ChevronRight size={16} />
                         </Link>
                       </h3>
+                      {item.emphasis === "must-do" && (
+                        <span className="tokyo-stop-label">
+                          <Star size={14} aria-hidden="true" />
+                          {t("Must-do · fixed time", "必去 · 固定时间")}
+                        </span>
+                      )}
+                      {item.emphasis === "booking" && (
+                        <span className="tokyo-priority priority-booking">
+                          {t("Pending Booking", "待购票")}
+                        </span>
+                      )}
                       {place && <span className="ja">{place.nameJa}</span>}
                       {(item.summary ?? item.note) && (
                         <p>{(item.summary ?? item.note)![lang]}</p>
@@ -325,11 +450,13 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                             </p>
                           ) : (
                             <>
-                              {["susukino", "ikebukuro"].some((id) =>
-                                [
-                                  item.transport?.originId,
-                                  item.transport?.destinationId,
-                                ].includes(id),
+                              {["susukino", "ikebukuro"].some(
+                                (id) =>
+                                  places[id].mapReference &&
+                                  [
+                                    item.transport?.originId,
+                                    item.transport?.destinationId,
+                                  ].includes(id),
                               ) && (
                                 <p className="map-help">
                                   {t(
@@ -386,15 +513,34 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                       "行程之间留一点空白，最美好的时刻常常就在路上。",
                     )}
                 </p>
-                <button className="text-link" onClick={() => setTab("map")}>
+                <button
+                  className="text-link"
+                  onClick={() =>
+                    tokyoDate ? openTokyoMap("all") : setTab("map")
+                  }
+                >
                   {t("See places on the map", "查看今日地点")}
                   <ArrowRight size={15} />
                 </button>
+                {tokyoDate && day.id !== "dec-29" && (
+                  <button
+                    className="text-link tokyo-optional-link"
+                    onClick={() => openTokyoMap("optional")}
+                  >
+                    {t("Browse optional places", "查看顺路可选地点")}{" "}
+                    <ArrowRight size={15} />
+                  </button>
+                )}
               </div>
             </aside>
           </div>
         )}
-        {tab === "map" && <PlaceMap places={dayPlaces} />}
+        {tab === "map" &&
+          (tokyoDate ? (
+            <TokyoExplorer day={tokyoDate} plan={plan} initialMode={mapMode} />
+          ) : (
+            <PlaceMap places={dayPlaces ?? []} />
+          ))}
         {tab === "food" && <FoodCards area={day.area} />}{" "}
         {tab === "notes" && (
           <section className="notes-editor">

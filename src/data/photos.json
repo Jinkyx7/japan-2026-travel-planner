@@ -26,5 +26,33 @@
     "author": "No machine-readable author provided. Ningyou assumed (based on copyright claims).",
     "license": "Public domain",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "Roppongi Keyakizaka Illumination": {
+    "src": "/images/itinerary/roppongi-keyakizaka.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roppongi_Hills_Keyakizaka_Illumination_2024_(1).jpg",
+    "author": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Odaiba Rainbow Fireworks": {
+    "src": "/images/itinerary/odaiba-fireworks.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rainbow_Bridge_(Tokyo)_-_Fireworks_3.JPG",
+    "author": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Shibuya Scramble Crossing": {
+    "src": "/images/itinerary/shibuya-crossing.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Shibuya_Crossing_20241020.jpg",
+    "author": "Supanut Arunoprayote",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "Ginza-dori at Night": {
+    "src": "/images/itinerary/ginza-at-night.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ginza-Dori_Avenue_at_night.JPG",
+    "author": "Wakuwaku99",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
   }
 }

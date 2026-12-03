@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChevronRight, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Place } from "../types";
+import { useTripPlaces } from "./TripPlaces";
 import { useApp } from "./AppContext";
 export function PageHeading({
   eyebrow,
@@ -72,16 +73,21 @@ export function Tabs({
     </div>
   );
 }
-export function MapsLink({ place }: { place: Place }) {
-  const { t } = useApp();
+export function MapsLink({ place: providedPlace }: { place: Place }) {
+  const { t, lang } = useApp();
+  const { places } = useTripPlaces();
+  const place = places[providedPlace.id] ?? providedPlace;
   return (
     <a
       className="text-link"
       href={place.googleMapsUrl}
+      title={place.mapReference?.[lang]}
       target="_blank"
       rel="noreferrer"
     >
-      {t("Google Maps", "谷歌地图")}
+      {place.mapReference
+        ? t("Google Maps · reference pin", "谷歌地图 · 参考定位")
+        : t("Google Maps", "谷歌地图")}
       <ArrowUpRight size={14} />
     </a>
   );

@@ -18,7 +18,13 @@ export function createMapboxMap(
     token,
     onReady,
     onError,
-  }: { token: string; onReady: () => void; onError: () => void },
+    initialCenter,
+  }: {
+    token: string;
+    onReady: () => void;
+    onError: () => void;
+    initialCenter?: MapCoordinates;
+  },
 ) {
   const map = new Map({
     container,
@@ -35,7 +41,7 @@ export function createMapboxMap(
       },
     },
     projection: "mercator",
-    center: { lat: 43.06, lng: 141.35 },
+    center: initialCenter ?? { lat: 43.06, lng: 141.35 },
     zoom: 11,
     dragRotate: false,
     pitchWithRotate: false,
@@ -60,7 +66,10 @@ export function createMapboxMap(
     } else if (points.length === 1) {
       map.jumpTo({ center: points[0], zoom: 14 });
     } else {
-      map.jumpTo({ center: { lat: 38, lng: 138 }, zoom: 4 });
+      map.jumpTo({
+        center: initialCenter ?? { lat: 38, lng: 138 },
+        zoom: initialCenter ? 11 : 4,
+      });
     }
   }
 
@@ -90,6 +99,27 @@ export function createMapboxMap(
       };
     },
     showPoints,
+    focusPoint(coordinates: MapCoordinates) {
+      map.easeTo({
+        center: coordinates,
+        zoom: Math.max(map.getZoom(), 16),
+        duration: 350,
+      });
+    },
+    expandCluster(coordinates: MapCoordinates[]) {
+      const bounds = new LngLatBounds();
+      for (const point of coordinates) bounds.extend(point);
+      map.fitBounds(bounds, { padding: 65, maxZoom: 17, duration: 350 });
+    },
+    project(coordinates: MapCoordinates) {
+      return map.project(coordinates);
+    },
+    onMoveEnd(listener: () => void) {
+      map.on("moveend", listener);
+      return () => {
+        map.off("moveend", listener);
+      };
+    },
     resize(points: MapCoordinates[]) {
       map.resize();
       if (points.length) showPoints(points);

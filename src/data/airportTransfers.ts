@@ -63,8 +63,8 @@ export const airportTransfers: Record<string, TimelineItem> = {
         "更新计划08:00抵达新千岁，08:00–09:40值机、托运及安检，按国内出发指示前往捷星。距10:20起飞2小时20分；预订文件建议提前3小时，请核实航司截止时间及早班列车。",
       ),
       l(
-        "The map starts from the Susukino area, not the private apartment. Add the exact address in your own Maps app and check winter service updates.",
-        "导航起点为薄野地区，并非具体民宿。请在自己的地图中填写准确地址，并查看冬季运行信息。",
+        "This map link covers JR Sapporo Station → New Chitose. The earlier checkout stop covers the journey from your Airbnb to Sapporo Station. Check winter service updates.",
+        "此导航涵盖JR札幌站→新千岁机场；前面的退房行程涵盖民宿→札幌站。请查看冬季运行信息。",
       ),
     ],
     transportSources: [hokkaido],
@@ -119,8 +119,8 @@ export const airportTransfers: Record<string, TimelineItem> = {
         "在机场第2·3航站楼站下车，按T2国际出发指示前往值机。核实航司截止时间并预留充足余量；可先以约10:50抵达为规划目标，即起飞前3小时。",
       ),
       l(
-        "Confirm the final train timetable closer to travel. Directions use the Ikebukuro area; enter the private Airbnb address yourself for a door-to-door route.",
-        "临近出行时确认具体列车时刻。导航使用池袋地区，请自行填写民宿准确地址以获得门到门路线。",
+        "Confirm train times closer to travel. Signed-in travel members get directions from the confirmed Airbnb building; public visitors see the station reference.",
+        "临近出行时确认具体列车时刻。旅行成员登录后，导航从预订的准确民宿楼栋出发；公开访问显示车站参考点。",
       ),
     ],
     transportSources: [keisei],

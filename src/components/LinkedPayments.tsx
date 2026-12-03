@@ -130,15 +130,25 @@ function MemberPaymentDetails({ targetId }: { targetId: string }) {
   const target = getExpenseTarget(targetId);
   if (!target) return null;
   const summary = linkedPaymentSummary(expenses, targetId);
+  const isTransport = target.category === "transport";
+  const heading =
+    target.kind === "stay"
+      ? t("Accommodation payments", "住宿付款")
+      : isTransport
+        ? t("Transport expenses", "本段交通支出")
+        : t("Linked payments", "关联支出");
+  const recordLabel =
+    target.kind === "stay"
+      ? t("Record accommodation payment", "记录住宿付款")
+      : isTransport
+        ? t("Record transport expense", "记录车费")
+        : t("Record payment", "记录付款");
   return (
-    <section
-      className="linked-payments"
-      aria-label={t("Linked payments", "关联支出")}
-    >
+    <section className="linked-payments" aria-label={heading}>
       <header>
         <div>
           <span className="eyebrow">{t("MEMBERS ONLY", "仅旅行成员可见")}</span>
-          <h2>{t("Linked payments", "关联支出")}</h2>
+          <h2>{heading}</h2>
           <p>{target.title[lang]}</p>
         </div>
         {!loading && !error && (
@@ -212,7 +222,7 @@ function MemberPaymentDetails({ targetId }: { targetId: string }) {
           <div className="linked-payment-actions">
             <Link className="button small" to={addLinkedExpenseUrl(targetId)}>
               <Plus size={15} />
-              {t("Record payment", "记录付款")}
+              {recordLabel}
             </Link>
             {summary.payments.length > 0 && (
               <Link className="text-link" to={linkedExpensesUrl(targetId)}>
