@@ -1,7 +1,8 @@
 import { LngLatBounds, Map, Marker, NavigationControl } from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 import type { MapMarkerKind } from "../lib/mapMarkers";
-import type { Place } from "../types";
+import { mapboxLabelLanguage } from "../lib/language";
+import type { Language, Place } from "../types";
 
 export type MapCoordinates = NonNullable<Place["coordinates"]>;
 export type MapboxPin = {
@@ -16,20 +17,24 @@ export function createMapboxMap(
   container: HTMLDivElement,
   {
     token,
+    lang,
     onReady,
     onError,
     initialCenter,
   }: {
     token: string;
+    lang: Language;
     onReady: () => void;
     onError: () => void;
     initialCenter?: MapCoordinates;
   },
 ) {
+  let labelLanguage = mapboxLabelLanguage(lang);
   const map = new Map({
     container,
     accessToken: token,
     style: "mapbox://styles/mapbox/standard",
+    language: labelLanguage,
     config: {
       basemap: {
         colorWater: "#a8d4ed",
@@ -74,6 +79,12 @@ export function createMapboxMap(
   }
 
   return {
+    setLanguage(lang: Language) {
+      const next = mapboxLabelLanguage(lang);
+      if (next === labelLanguage) return;
+      map.setLanguage(next);
+      labelLanguage = next;
+    },
     addMarker(pin: MapboxPin, content: HTMLDivElement, onSelect: () => void) {
       const button = document.createElement("button");
       button.type = "button";

@@ -6,3 +6,7 @@ export function preferredLanguage(
   if (saved === "en" || saved === "zh") return saved;
   return /^zh(?:-|$)/i.test(browserLanguage) ? "zh" : "en";
 }
+
+export function mapboxLabelLanguage(lang: Language): "en" | "zh-Hans" {
+  return lang === "zh" ? "zh-Hans" : "en";
+}

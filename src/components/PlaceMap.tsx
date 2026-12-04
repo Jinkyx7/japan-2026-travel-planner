@@ -72,6 +72,7 @@ export function PlaceMap({
   const [initialized, setInitialized] = useState(0);
   const activeExplorerId = useRef<string | undefined>(undefined);
   const mapRef = useRef<MapboxMap | null>(null);
+  const langRef = useRef(lang);
   const pointsRef = useRef<MapCoordinates[]>([]);
   const viewportKeyRef = useRef<string | undefined>(undefined);
   const markersRef = useRef(
@@ -99,6 +100,12 @@ export function PlaceMap({
       window.removeEventListener("offline", disconnected);
     };
   }, []);
+
+  // Keep the existing map and viewport when only the app language changes.
+  useEffect(() => {
+    langRef.current = lang;
+    if (status === "ready") mapRef.current?.setLanguage(lang);
+  }, [lang, status]);
 
   // Initialize the map once per online session and update its pins separately.
   useEffect(() => {
@@ -133,6 +140,7 @@ export function PlaceMap({
         if (disposed) return;
         const map = createMapboxMap(root, {
           token,
+          lang: langRef.current,
           onReady: () => {
             if (disposed) return;
             window.clearTimeout(timer);
