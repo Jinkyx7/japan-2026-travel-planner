@@ -168,8 +168,8 @@ export const accommodations: Accommodation[] = [
     ),
     notices: [
       l(
-        "On 29 Dec, plan checkout and airport travel around the 13:50 flight from Narita Terminal 2. The 11:00 checkout deadline is not an airport-transfer recommendation.",
-        "12月29日需根据13:50从成田第2航站楼起飞的航班安排退房及交通；11:00的最晚退房时间并非机场出发建议。",
+        "Suggested checkout and departure on 29 Dec is 07:35 to allow time at Narita T2 for a tax refund and shopping before the 13:50 flight.",
+        "12 月 29 日建议 07:35 退房出发，为成田 T2 的退税和购物留出时间，航班 13:50 起飞。",
       ),
     ],
   },

@@ -61,12 +61,6 @@ export function Itinerary() {
           "Hokkaido & Tokyo · 19–29 December · 11 days",
           "北海道与东京 · 12月19–29日 · 11天",
         )}
-        action={
-          <Link className="button secondary" to="/map?area=Tokyo">
-            <MapPin size={17} />
-            {t("All Tokyo Places", "东京地点总地图")}
-          </Link>
-        }
       />
       <div className="chips">
         {[

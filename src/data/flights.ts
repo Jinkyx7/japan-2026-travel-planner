@@ -73,8 +73,8 @@ export const flights: Flight[] = [
     ],
     notes: [
       l(
-        "Economy. The booking document recommends arriving at the airport 3 hours before departure.",
-        "经济舱。预订单建议于起飞前3小时抵达机场。",
+        "Economy. For the 08:20 departure on 19 December, the booking's three-hour recommendation puts arrival at Shanghai Pudong T2 around 05:20 CST.",
+        "经济舱。12 月 19 日 08:20 起飞，按预订单建议提前 3 小时，目标 05:20 中国时间到上海浦东 T2。",
       ),
     ],
   },
@@ -114,8 +114,8 @@ export const flights: Flight[] = [
     ],
     notes: [
       l(
-        "Economy. Updated plan: leave the Airbnb 06:30, travel from Sapporo 07:00–08:00, then check-in, baggage drop and security 08:00–09:40. Planned airport arrival is 2 h 20 min before departure; the supplied document recommends 3 hours. Confirm airline deadlines.",
-        "经济舱。更新计划：06:30民宿退房，07:00–08:00札幌前往新千岁，08:00–09:40值机、托运、安检。计划提前2小时20分抵达；所提供文件建议提前3小时，请核实航司截止时间。",
+        "Economy. The booking recommends arriving three hours before departure. See the 25 December itinerary for the early train and check-in plan.",
+        "经济舱。预订单建议提前 3 小时抵达机场。早班车和值机安排见 12 月 25 日行程。",
       ),
     ],
   },
@@ -151,8 +151,8 @@ export const flights: Flight[] = [
     ],
     notes: [
       l(
-        "Economy · 1 h 35 min connection at Shanghai Pudong to FM9527.",
-        "经济舱 · 上海浦东中转1小时35分钟，衔接FM9527。",
+        "Economy · 1 h 35 min connection at Shanghai Pudong to FM9527. At Narita, confirm both boarding passes, the WNZ baggage tag and whether bags can transfer without collection at Pudong.",
+        "经济舱 · 上海浦东中转 1 小时 35 分钟，衔接 FM9527。在成田确认两段登机牌、行李牌是否标注 WNZ，以及浦东是否免提直转。",
       ),
     ],
   },

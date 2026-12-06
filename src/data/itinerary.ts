@@ -1027,7 +1027,7 @@ const updatedDays = [
     items: [
       {
         id: "wake",
-        time: "06:00–06:30",
+        time: "05:20–05:50",
         title: {
           en: "Wake up & pack",
           zh: "起床、整理行李",
@@ -1035,10 +1035,11 @@ const updatedDays = [
       },
       {
         id: "checkout",
-        time: "06:30–07:00",
+        time: "05:50–06:15",
+        emphasis: "deadline",
         title: {
-          en: "Airbnb checkout & travel to Sapporo Station",
-          zh: "Airbnb 退房、前往札幌站",
+          en: "Check out & take a taxi to JR Sapporo Station",
+          zh: "民宿退房，打车去 JR 札幌站",
         },
         transport: {
           originId: "susukino",
@@ -1046,10 +1047,13 @@ const updatedDays = [
         },
         placeId: "sapporo-rail",
         kind: "walk",
+        note: l(
+          "Allow 25 minutes to load luggage and reach JR Sapporo. Aim to leave at 05:50 in case of snow and to retain 14 minutes before the target 06:29 train.",
+          "05:50 出门，留 25 分钟上车、放行李和到达 JR 札幌站。目标 06:15 到站，距首选 06:29 班次还有 14 分钟。",
+        ),
       },
       {
         id: "airbnb-to-airport",
-        time: "07:00–08:00",
         title: {
           en: "Sapporo → New Chitose Airport",
           zh: "札幌 → 新千岁机场",
@@ -1060,12 +1064,16 @@ const updatedDays = [
       },
       {
         id: "checkin",
-        time: "08:00–09:40",
+        time: "08:20–09:40",
         title: {
           en: "Check-in, baggage drop & security",
           zh: "值机、托运、安检",
         },
         placeId: "cts",
+        note: l(
+          "Use the time before the counter opens for breakfast or queueing. Drop checked bags from 08:20, clear security by about 09:20 and aim for the gate by 09:40.",
+          "柜台开放前可吃早餐或先排队。08:20 起托运，目标 09:20 前过安检、09:40 前到登机口。",
+        ),
       },
       {
         id: "flight",
@@ -1089,7 +1097,6 @@ const updatedDays = [
       },
       {
         id: "narita-to-airbnb",
-        time: "~13:00–14:30",
         title: {
           en: "Narita T3 → Ikebukuro Airbnb",
           zh: "成田T3 → 池袋民宿",
@@ -1100,7 +1107,7 @@ const updatedDays = [
       },
       {
         id: "luggage-drop",
-        time: "~14:00–15:00",
+        time: "~14:45–15:05",
         title: l(
           "Drop luggage at the Ikebukuro Airbnb",
           "在池袋 Airbnb 寄存行李",
@@ -1108,14 +1115,13 @@ const updatedDays = [
         placeId: "ikebukuro",
         kind: "stay",
         note: l(
-          "Host confirmed luggage drop around 14:00–15:00. Head straight to the Airbnb after leaving the airport. Arrival time depends on the flight, baggage and train connections; check-in starts at 16:00.",
-          "房东已确认可于14:00–15:00左右寄存行李。离开机场后直接前往民宿；抵达时间视航班、取行李及列车衔接而定，16:00起正式入住。",
+          "Aim to arrive around 14:45 within the host’s confirmed 14:00–15:00 bag-drop window. Message the host if delayed past 15:00. Check-in starts at 16:00.",
+          "争取 14:45 左右抵达，赶上房东已确认的 14:00–15:00 寄存时段。预计 15:00 后到就先联系房东。16:00 起正式入住。",
         ),
       },
       {
         id: "late-lunch",
-        time: "After luggage drop",
-        timeLabel: l("After luggage drop", "寄存行李后"),
+        time: "~15:05–15:30",
         title: l("Late lunch near the Airbnb", "民宿附近吃晚午餐"),
         kind: "food",
       },
@@ -1124,24 +1130,27 @@ const updatedDays = [
         timeLabel: l("If there is time", "时间允许时"),
         title: l("A short walk near the Airbnb", "民宿附近短暂走走"),
         placeId: "ikebukuro",
-        note: l("Fit this in only if arrival and lunch leave enough time to get to Roppongi by 16:30.", "根据抵达和午餐情况灵活安排，优先保证 16:30 到六本木。"),
+        note: l(
+          "Leave Ikebukuro around 15:35 for the museum. If the airport transfer runs late, get a quick bite and go straight to the exhibition after dropping bags.",
+          "约 15:35 从池袋出发去美术馆。机场交通较迟就简单吃点东西，寄存后直接去看展。",
+        ),
       },
       ...christmasStops,
       {
         id: "stay",
-        timeLabel: l("After Roppongi", "六本木行程后"),
+        time: "~20:00–20:50",
         title: l("Return to Ikebukuro & check in", "返回池袋并入住民宿"),
         note: l(
-          "Check-in is available from 16:00. Coordinate key pickup with the host if returning late.",
-          "16:00 起可办理入住。若较晚回到民宿，请提前和房东确认取钥匙方式。",
+          "Allow 35–50 minutes for the return to Ikebukuro. Agree on the evening key pickup with the host when dropping bags.",
+          "回池袋预留 35–50 分钟。寄存行李时和房东确认晚上取钥匙的方式。",
         ),
         placeId: "ikebukuro",
         kind: "stay",
       },
     ],
     note: {
-      en: "Your updated plan reaches New Chitose at 08:00, 2 h 20 min before departure. The supplied flight document recommends 3 hours; confirm the airline’s check-in and baggage deadlines. The existing Narita-to-Airbnb transfer is retained after arrival.",
-      zh: "更新计划08:00抵达新千岁，距起飞2小时20分；所提供航班文件建议提前3小时，请核实航司值机和托运截止时间。抵达后保留原有成田至民宿交通安排。",
+      en: "Aim to reach New Chitose by 07:20 for the 10:20 flight. After Narita, keep the 16:30 museum visit as the first priority. If the flight or baggage runs late, shorten lunch and move the exhibition slightly later within its last-entry time.",
+      zh: "为 10:20 航班预留约 3 小时，目标 07:20 到新千岁。抵达成田后优先保证 16:30 看展。遇航班或行李延误就缩短午餐，展览可顺延，但要赶上最晚入场时间。",
     },
   },
 ] as (Omit<TripDay, "items"> & {
@@ -1167,23 +1176,20 @@ const plannedDays: TripDay[] = [
     ),
     accommodationId: "ikebukuro",
     note: l(
-      "Flight times are local to each airport. Arrange checkout and the Narita transfer in time for the flight; the checkout deadline is not a recommended departure time.",
-      "航班时间均为各机场当地时间。请按航班提前安排退房与成田机场交通，最晚退房时间不代表建议出发时间。",
+      "Leave the Airbnb at 07:35 and aim for Narita T2 by 09:35. Complete customs confirmation for tax-free purchases before bag drop. After departure procedures, allow about 45 minutes to shop before heading to the gate. The 95-minute Pudong connection uses China local time.",
+      "07:35 离开民宿，目标 09:35 到成田 T2。先在托运前做退税的海关确认，办完出境后预留约 45 分钟购物，再去登机口。浦东 95 分钟转机按中国当地时间显示。",
     ),
     items: [
-      stop("breakfast", undefined, "Breakfast & packing", "早餐与整理行李", undefined, undefined, "food"),
       stop(
-        "checkout",
+        "breakfast",
+        "06:45–07:25",
+        "Breakfast & packing",
+        "早餐与整理行李",
         undefined,
-        "Check out & travel to Narita T2",
-        "退房并前往成田T2",
-        "ikebukuro",
-        l(
-          "Checkout by 11:00; plan to leave earlier as needed for airport check-in.",
-          "最晚11:00退房，需根据机场值机安排提前离开。",
-        ),
-        "stay",
+        undefined,
+        "food",
       ),
+      airportTransfers.tokyoDeparture,
       {
         ...stop(
           "flight",
@@ -1192,8 +1198,8 @@ const plannedDays: TripDay[] = [
           "飞往上海 · MU524",
           "nrt-t2",
           l(
-            "Narita T2 13:50 JST → Shanghai Pudong T1 16:30 CST",
-            "成田T2 13:50日本时间 → 浦东T1 16:30中国时间",
+            "Narita T2 13:50 JST → Shanghai Pudong T1 16:30 CST. At check-in, confirm both boarding passes and whether the bags are tagged WNZ and can be transferred without collection at Pudong.",
+            "成田 T2 13:50 日本时间 → 浦东 T1 16:30 中国时间。值机时确认两段登机牌，并确认行李牌标注 WNZ、在浦东是否免提直转。",
           ),
           "flight",
         ),
@@ -1207,8 +1213,8 @@ const plannedDays: TripDay[] = [
           "转机前往温州 · FM9527",
           undefined,
           l(
-            "Pudong T1 18:05 → Wenzhou T2 19:30 (China time). Connection: 1 h 35 min; document states baggage checked through.",
-            "浦东T1 18:05 → 温州T2 19:30（中国时间）。中转1小时35分钟，文件标注行李直挂。",
+            "Pudong arrival 16:30 and departure 18:05 → Wenzhou T2 19:30, China time. With 95 minutes, follow International-to-Domestic Transfer signs directly and allow for immigration and security. If the inbound flight is late or you are told to collect bags, go straight to the airline transfer desk.",
+            "中国时间 16:30 抵达浦东，18:05 飞往温州，19:30 到 T2。中转只有 95 分钟，下机直接按「国际转国内」走，预留入境和安检时间。如前段延误或现场要求提取行李，直接找航司中转柜台。",
           ),
           "flight",
         ),
@@ -1221,8 +1227,8 @@ const plannedDays: TripDay[] = [
 // Short timeline previews; full notes remain on each stop's detail page.
 const timelineSummaries: Record<string, Localized> = {
   "dec-19/arrival": l(
-    "9C8791 · Shanghai → New Chitose.",
-    "9C8791 · 上海 → 新千岁。",
+    "9C8791 departs at 08:20 CST. Aim for Shanghai Pudong T2 by 05:20 CST.",
+    "9C8791 于 08:20 中国时间起飞，目标 05:20 到上海浦东 T2。",
   ),
   "dec-19/airport-to-hotel": l(
     "JR Airport train to Sapporo, then walk to the hotel.",
@@ -1254,29 +1260,30 @@ const timelineSummaries: Record<string, Localized> = {
     "步行前往狸小路，购物至19:30。",
   ),
   "dec-25/airbnb-to-airport": l(
-    "Take a JR Airport train from Sapporo Station.",
-    "从札幌站乘JR机场列车。",
+    "Target JR 06:29, domestic terminal around 07:20. Backup 06:42 train.",
+    "首选 06:29 JR，约 07:20 到国内航站楼。备用 06:42 班次。",
   ),
   "dec-25/narita-to-airbnb": l(
-    "Skyliner to Nippori, then JR to Ikebukuro.",
-    "Skyliner到日暮里，再转JR至池袋。",
+    "Allow 30–50 minutes to get off the plane and collect bags. Then take Skyliner to Nippori and JR to Ikebukuro.",
+    "下机、取行李留 30–50 分钟，再搭 Skyliner 到日暮里并换乘 JR 到池袋。",
   ),
   "dec-29/checkout": l(
-    "JR to Nippori, then Skyliner to Narita T2.",
-    "JR到日暮里，再转Skyliner至成田T2。",
+    "Leave at 07:35. Take JR to Nippori, target Skyliner 08:45–09:21, then reach the T2 departures lobby by 09:35.",
+    "07:35 出门，JR 到日暮里，首选 08:45–09:21 Skyliner，目标 09:35 到 T2 出发大厅。",
+  ),
+  "dec-29/flight": l(
+    "09:35–10:30: customs confirmation before bag drop. Then check in and clear departure procedures. Aim to shop at 11:45–12:30 and reach the gate by 12:50 JST.",
+    "09:35–10:30 先做托运前的海关确认，再值机、托运和出境。约 11:45–12:30 逛免税店，12:50 前到登机口（日本时间）。",
   ),
   "dec-29/connection": l(
-    "Connect at Pudong T1 for Wenzhou.",
-    "在浦东T1转机前往温州。",
+    "16:30 → 18:05 CST. Allow for immigration and security during the 95-minute international-to-domestic connection.",
+    "16:30 → 18:05 中国时间。95 分钟国际转国内，直接走中转通道，留时间入境和安检。",
   ),
 };
 export const itinerary: TripDay[] = plannedDays.map((day) => ({
   ...day,
-  items: day.items.map((original) => {
-    const item =
-      day.id === "dec-29" && original.id === "checkout"
-        ? airportTransfers.tokyoDeparture
-        : original;
-    return { ...item, summary: timelineSummaries[`${day.id}/${item.id}`] };
-  }),
+  items: day.items.map((item) => ({
+    ...item,
+    summary: timelineSummaries[`${day.id}/${item.id}`] ?? item.summary,
+  })),
 }));

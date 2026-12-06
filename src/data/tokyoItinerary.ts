@@ -17,29 +17,33 @@ export const christmasStops = [
     {
       placeId: "shojo-manga",
       relatedPlaceIds: ["nact"],
+      summary: l(
+        "Leave Ikebukuro around 15:35. Allow 35–45 minutes for the Metro and transfer, then arrive before the 16:30 visit.",
+        "约 15:35 从池袋出发，地铁及换乘预留 35–45 分钟，争取 16:30 前到馆。",
+      ),
       note: l(
-        "Special Exhibition Gallery 2E. On Friday the exhibition closes at 20:00, with last entry at 19:30.",
-        "特展展厅 2E。周五展览 20:00 闭馆，19:30 停止入场。",
+        "Take the Fukutoshin Line to Meiji-jingumae, then the Chiyoda Line to Nogizaka. Exit 6 leads to the museum. The exhibition is in Gallery 2E and closes at 20:00 on Friday, with last entry at 19:30.",
+        "池袋乘副都心线到明治神宫前，再换千代田线到乃木坂。6 号出口直达美术馆。展览在 2E，周五 20:00 闭馆，19:30 停止入场。",
       ),
     },
   ),
   stop(
     "roppongi-market",
-    "~18:20",
+    "~18:20–19:20",
     "Roppongi Hills Christmas Market",
     "六本木 Hills 圣诞市集",
     {
       placeId: "roppongi-market",
       kind: "food",
       note: l(
-        "Browse the stalls and grab dinner at O-Yane Plaza. The market ends at 21:00.",
-        "在大屋顶广场逛市集、吃小吃和晚餐。市集 21:00 结束。",
+        "Allow 15–20 minutes to walk from the museum to O-Yane Plaza. Browse the stalls and have dinner before the market closes at 21:00.",
+        "从美术馆步行到大屋顶广场留 15–20 分钟，逛市集、吃晚餐。市集 21:00 结束。",
       ),
     },
   ),
   stop(
     "keyakizaka",
-    "~19:30",
+    "~19:30–20:00",
     "Keyakizaka illumination & Tokyo Tower view",
     "榉坂通灯饰与东京铁塔远景",
     {
@@ -64,50 +68,60 @@ const dec26: TripDay = {
     "先逛 Montbell · 精简秋叶原 · 19:00 台场免费烟花",
   ),
   note: l(
-    "Keep camera shops, crafts and arcades flexible. Protect the 15:30 departure from Akihabara and check the fireworks organizer for weather updates.",
-    "相机店、手工艺与游戏厅按时间挑选。务必保留 15:30 离开秋叶原的时间，并查看主办方的天气通知。",
+    "Shopping times are flexible. Aim to leave Akihabara at 15:15, by 15:30 at the latest. Check the fireworks organizer for weather updates.",
+    "购物时间弹性安排。秋叶原争取 15:15 出发，最晚 15:30 离开。出门前查看烟花主办方的天气通知。",
   ),
   items: [
     stop(
       "montbell",
-      undefined,
+      "10:00–11:15",
       "Montbell Okachimachi · confirmed",
       "Montbell 御徒町店 · 已确定",
       {
-        timeLabel: l("Morning", "上午"),
         placeId: "montbell-okachimachi",
         note: l(
-          "Start at the third-floor camping section to ask about hiking tents and compare footwear and packs. Then walk via 2k540 and SEEKBASE toward Akihabara.",
-          "先去 3 楼露营用品区看登山帐篷，也可以试登山鞋、比较背包。逛完沿 2k540、SEEKBASE 走到秋叶原。",
+          "Leave Ikebukuro around 09:15 and allow 35–45 minutes door to door by JR Yamanote Line to Okachimachi. Start on the third floor for hiking tents, then compare footwear and packs.",
+          "约 09:15 从池袋出发，搭 JR 山手线到御徒町，连步行预留 35–45 分钟。到店后先去 3 楼看登山帐篷，再试鞋、看背包。",
         ),
       },
     ),
     stop(
       "craft-and-camera",
-      undefined,
+      "~11:15–12:35",
       "Crafts and used cameras along the way",
       "顺路挑选手工艺店与二手相机店",
       {
-        timeLabel: l("Late morning", "上午稍晚"),
         note: l(
-          "Pick a couple of shops from the nearby list, such as 2k540, SEEKBASE, 2nd BASE or TOKYO CAMERA.",
-          "从附近地点中挑几家，例如 2k540、SEEKBASE、2nd BASE 或 TOKYO CAMERA。",
+          "Walk via 2k540 and SEEKBASE toward Akihabara. Pick one or two craft or camera shops, then get a quick lunch nearby.",
+          "沿 2k540、SEEKBASE 步行去秋叶原。手工艺和相机店挑一两家，中途简单吃个午餐。",
         ),
       },
     ),
-    stop("akihabara", undefined, "A short Akihabara visit", "秋叶原精简体验", {
-      timeLabel: l("Early afternoon", "午后"),
-      note: l(
-        "Choose among Radio Kaikan, Gachapon Kaikan and a GiGO arcade. Leave enough time to get to Odaiba.",
-        "在 Radio Kaikan、扭蛋会馆和 GiGO 游戏厅中按时间挑选，预留前往台场的时间。",
-      ),
-    }),
+    stop(
+      "akihabara",
+      "~12:35–15:10",
+      "A short Akihabara visit",
+      "秋叶原精简体验",
+      {
+        note: l(
+          "Choose among Radio Kaikan, Gachapon Kaikan and a GiGO arcade. Leave enough time to get to Odaiba.",
+          "在 Radio Kaikan、扭蛋会馆和 GiGO 游戏厅中按时间挑选，预留前往台场的时间。",
+        ),
+      },
+    ),
     stop(
       "leave-akihabara",
       "15:30",
       "Leave Akihabara by 15:30",
       "最晚 15:30 离开秋叶原",
-      { kind: "train", emphasis: "deadline" },
+      {
+        kind: "train",
+        emphasis: "deadline",
+        note: l(
+          "Aim to leave at 15:15. Take JR from Akihabara to Shimbashi, transfer to Yurikamome and get off at Odaiba-kaihinkōen. Allow about 45–60 minutes including the transfer and walk, with extra time for fireworks crowds before 17:00.",
+          "争取 15:15 离开。秋叶原乘 JR 到新桥，换百合鸥线至台场海滨公园站。换乘、候车和步行估约 45–60 分钟，另留烟花人流缓冲，17:00 前到海滨。",
+        ),
+      },
     ),
     stop(
       "arrive-odaiba",
@@ -139,15 +153,14 @@ const dec26: TripDay = {
     ),
     stop(
       "after-fireworks",
-      undefined,
+      "~19:15–21:00",
       "Fountain, waterfront lights & dinner",
       "音乐喷泉、海滨夜景与晚餐",
       {
-        timeLabel: l("After fireworks", "烟花结束后"),
         kind: "food",
         note: l(
-          "Choose a 19:30 or 20:15 fountain show, stroll through Beach Reflections, and eat at Aqua City or DECKS if convenient.",
-          "可选 19:30 或 20:15 的喷泉场次，顺路看海滨光影，在 Aqua City 或 DECKS 用餐。",
+          "Choose one fountain show at 19:30 or 20:15, then have dinner or see the waterfront lights depending on queues. Allow about 60 minutes for the return to Ikebukuro, with extra time if entrances are crowded.",
+          "喷泉选 19:30 或 20:15 一场，按排队情况安排晚餐及海滨光影。回池袋预留约 60 分钟，进站人多可再放宽。",
         ),
       },
     ),
@@ -166,48 +179,59 @@ const dec27: TripDay = {
     "大井竞马场跳蚤市场 · 日本本土品牌 · 涩谷 SKY 待购票",
   ),
   note: l(
-    "Choose outdoor brands and secondhand fashion along the walking route. If you miss SHIBUYA SKY tickets, use the time for shopping or another observation deck.",
-    "沿步行路线挑选专业户外品牌与二手服装店。如果没买到涩谷 SKY 门票，可继续逛街或考虑其他观景台。",
+    "Leave Ikebukuro around 07:40. Keep the afternoon shopping flexible around the ticketed SHIBUYA SKY entry. If sold out, use the time for shopping or another observation deck.",
+    "约 07:40 从池袋出发。下午购物跟着涩谷 SKY 的实际入场时间调整。没买到票就继续逛街，或改去其他观景台。",
   ),
   items: [
     stop(
       "oi-flea",
-      "08:45–10:30",
+      "09:00–10:30",
       "Oi Racecourse flea market",
       "大井竞马场跳蚤市场",
       {
         placeId: "oi-flea",
+        summary: l(
+          "Leave Ikebukuro about 07:40 and aim to reach Parking Lot 1 around 08:45 for the 09:00 opening.",
+          "约 07:40 从池袋出发，08:45 左右到第一停车场，09:00 开市。",
+        ),
         note: l(
-          "Arrive around 08:45–09:00 and leave around 10:30. The published visitor hours are 09:00–14:30. Use Parking Lot 1; severe weather may cancel the event.",
-          "建议 08:45–09:00 到，10:30 左右离开。官方游客开放时间为 09:00–14:30。会场在第一停车场，天气不佳可能取消。",
+          "Allow about 55–70 minutes door to door. Take JR Yamanote to Hamamatsucho, then a local Tokyo Monorail train to Ōi Keibajō-mae and walk to Parking Lot 1. The market runs 09:00–14:30 and may be canceled for weather.",
+          "全程预留约 55–70 分钟。乘 JR 山手线到滨松町，换东京单轨普通车到大井竞马场前站，步行至第一停车场。官方开放 09:00–14:30，天气不佳可能取消。",
         ),
       },
     ),
-    stop("to-harajuku", "~10:30", "Travel to Harajuku", "前往原宿", {
+    stop("to-harajuku", "~10:30–11:25", "Travel to Harajuku", "前往原宿", {
       kind: "train",
+      note: l(
+        "Allow about 45–55 minutes to walk back to the monorail, change at Hamamatsucho and reach JR Harajuku.",
+        "步行回单轨站，在滨松町换 JR 山手线到原宿，预留约 45–55 分钟。",
+      ),
     }),
     stop(
       "harajuku",
-      undefined,
+      "~11:25–14:10",
       "@cosme TOKYO, Laforet & KIDDY LAND",
       "逛 @cosme TOKYO、Laforet 与 KIDDY LAND",
       {
-        timeLabel: l("Late morning / early afternoon", "上午稍晚／午后"),
         placeId: "cosme-tokyo",
         relatedPlaceIds: ["laforet", "kiddyland"],
+        note: l(
+          "Start near Harajuku Station, then head toward Omotesando. Leave about 45 minutes for lunch and pick nearby shops as time allows.",
+          "先逛原宿站周边，再往表参道走。预留约 45 分钟吃午饭，附近店铺有时间再加。",
+        ),
       },
     ),
     stop(
       "walk-to-shibuya",
-      undefined,
+      "~14:10–15:15",
       "Walk Cat Street to MIYASHITA PARK",
       "沿猫街步行至 MIYASHITA PARK",
       {
         placeId: "cat-street",
         relatedPlaceIds: ["miyashita"],
         note: l(
-          "Pick outdoor gear or secondhand fashion stops that fit the time before your SHIBUYA SKY entry.",
-          "根据涩谷 SKY 的入场时间，顺路挑选户外装备店或二手服装店。",
+          "Allow 25–35 minutes for the walk, with time for one or two shops. Around 15:15, head toward the SHIBUYA SKY entrance at Shibuya Scramble Square.",
+          "步行预留 25–35 分钟，穿插一两家门店即可。约 15:15 往涩谷 Scramble Square 的展望台入口走。",
         ),
       },
     ),
@@ -220,23 +244,22 @@ const dec27: TripDay = {
         placeId: "shibuya-sky",
         emphasis: "booking",
         note: l(
-          "Three adults, pending timed tickets. Use your booked entry time. If sold out, keep shopping or choose another observation deck.",
-          "3 位成人，待购指定时段门票。以实际买到的入场时间为准；售罄则继续逛街或改去其他观景台。",
+          "Three adults, timed tickets pending. Aim to be at the 14F entrance by 15:25 if booking 15:40. Allow about 15 minutes before your actual entry and keep the plan open until about 17:05 for the visit. If sold out, keep shopping or choose another observation deck.",
+          "3 位成人，待购指定时段门票。若买到 15:40 的票，目标 15:25 到 14 楼入口。按实际票面时间提前约 15 分钟，并预留至约 17:05 观景。售罄就继续逛街或改去其他观景台。",
         ),
       },
     ),
     stop(
       "shibuya",
-      undefined,
+      "~17:10–19:30",
       "Shibuya PARCO & Scramble Crossing",
       "涩谷 PARCO 与十字路口",
       {
-        timeLabel: l("Late afternoon", "傍晚"),
         placeId: "shibuya-parco",
         relatedPlaceIds: ["scramble"],
         note: l(
-          "Browse Japanese fashion at your own pace.",
-          "按自己的节奏逛日本本土服装。",
+          "See the crossing, visit PARCO and have dinner near Shibuya. Then allow about 30–45 minutes to return to Ikebukuro.",
+          "看十字路口、逛 PARCO，在涩谷附近吃晚饭。回池袋预留约 30–45 分钟。",
         ),
       },
     ),
@@ -246,7 +269,7 @@ const dec27: TripDay = {
       "Don Quijote after returning to Ikebukuro",
       "返回池袋后逛唐吉诃德",
       {
-        timeLabel: l("Evening", "晚上"),
+        timeLabel: l("Around 20:15 onward", "约 20:15 起"),
         placeId: "donki",
       },
     ),
@@ -265,36 +288,53 @@ const dec28: TripDay = {
     "户外装备 · 二手相机 · 优衣库与无印良品 · 晚间条件行程",
   ),
   note: l(
-    "Use your 25 December Tokyo Tower sighting to choose the evening. Before Plan B, check the official light-up calendar for the warm-orange Landmark Light.",
-    "按 12 月 25 日的东京铁塔观赏结果选晚间方案。出发执行方案 B 前，请用官方灯光日历确认暖橙色 Landmark Light。",
+    "Shop at a relaxed pace and use your 25 December Tokyo Tower sighting to choose the evening. For Plan B, leave Ginza around 16:30 and check the official light-up calendar before heading out.",
+    "购物时间可调整。按 12 月 25 日的东京铁塔观赏结果选择晚间方案。选方案 B 就约 16:30 离开银座，出发前再核对官方灯光日历。",
   ),
   items: [
     stop(
+      "shinjuku-street-views",
+      "~10:20–10:55",
+      "3D Cat & Godzilla Head",
+      "新宿巨型 3D 猫咪与哥斯拉街景",
+      {
+        placeId: "cat-vision",
+        relatedPlaceIds: ["godzilla"],
+        note: l(
+          "Leave Ikebukuro around 09:45. Allow about 25–35 minutes to reach the Shinjuku East Exit area by JR, including the walk. See the two outdoor sights before the shops open.",
+          "约 09:45 从池袋出发，乘 JR 到新宿东口一带，连步行留约 25–35 分钟。店开门前先拍两个户外街景。",
+        ),
+      },
+    ),
+    stop(
       "outdoor-gear",
-      undefined,
+      "~11:00–12:25",
       "Shinjuku outdoor gear",
       "上午逛新宿专业户外装备",
       {
-        timeLabel: l("Morning", "上午"),
         placeId: "alpen",
         relatedPlaceIds: ["l-breath"],
+        note: l(
+          "Start when the Shinjuku main store normally opens on weekdays at 11:00, then walk to L-Breath. Check any year-end opening changes.",
+          "按 Alpen TOKYO 新宿本店平日 11:00 开门安排，再步行去 L-Breath。出发前核对年末营业调整。",
+        ),
       },
     ),
     stop(
       "compare-cameras",
-      undefined,
+      "~12:25–13:40",
       "Compare used camera prices",
       "比较二手相机价格",
       {
         note: l(
-          "Choose a couple of nearby shops, such as Shinjuku Kitamura Camera and Map Camera.",
-          "按时间挑两家附近门店，例如新宿北村写真机店和 Map Camera。",
+          "Take a quick lunch break and choose one or two camera shops nearby, such as Shinjuku Kitamura Camera or Map Camera.",
+          "简单午餐后挑一两家附近的相机店，例如新宿北村写真机店或 Map Camera。",
         ),
       },
     ),
     stop(
       "fashion",
-      undefined,
+      "~13:40–14:40",
       "Japanese fashion & lifestyle",
       "日本本土服装与生活杂货",
       {
@@ -307,37 +347,29 @@ const dec28: TripDay = {
       },
     ),
     stop(
-      "shinjuku-street-views",
-      undefined,
-      "3D Cat & Godzilla Head",
-      "新宿巨型 3D 猫咪与哥斯拉街景",
-      {
-        placeId: "cat-vision",
-        relatedPlaceIds: ["godzilla"],
-      },
-    ),
-    stop(
       "ginza",
-      undefined,
+      "~15:15–16:30",
       "UNIQLO and MUJI in Ginza",
       "前往银座逛优衣库与无印良品",
       {
-        timeLabel: l("Afternoon", "下午"),
         placeId: "uniqlo-ginza",
         relatedPlaceIds: ["muji-ginza"],
+        note: l(
+          "Leave Shinjuku around 14:40. Allow 30–35 minutes door to door via the Marunouchi Line to Ginza. If going to Tokyo Tower, finish the priority shops by 16:30.",
+          "约 14:40 离开新宿，搭丸之内线到银座，连步行留 30–35 分钟。若晚间去东京铁塔，优先逛两家店，16:30 左右结束。",
+        ),
       },
     ),
     stop(
       "plan-a",
-      undefined,
+      "~17:30–20:30",
       "Ginza & Marunouchi, or an evening in Shinjuku",
       "银座与丸之内夜景，或新宿夜游",
       {
-        timeLabel: l("Evening", "晚上"),
         plan: "A",
         note: l(
-          "Continue shopping, then choose Tokyo Station and Marunouchi Illumination or Omoide Yokocho, the free government observatory and TOKYO Night & Light.",
-          "可以继续逛银座，再选东京站与丸之内灯饰；或回新宿逛思出横丁、免费都厅展望台与投影灯光秀。",
+          "Continue shopping and allow 20–30 minutes to walk toward Tokyo Station via Yurakucho and Marunouchi. Alternatively, allow 30–40 minutes to return to Shinjuku and choose dinner at Omoide Yokocho, the free South Observatory or TOKYO Night & Light.",
+          "可继续逛银座，再留 20–30 分钟步行经有乐町、丸之内到东京站赏灯。也可留 30–40 分钟回新宿，选思出横丁晚餐、免费都厅南展望台或投影灯光秀。",
         ),
       },
     ),
@@ -351,8 +383,8 @@ const dec28: TripDay = {
         placeId: "tokyo-tower",
         relatedPlaceIds: ["shiba-park", "akabanebashi"],
         note: l(
-          "Try Shiba Park, Akabanebashi and Tokyo Tower. The official calendar lists warm-orange Landmark Light from sunset to 20:00 and again from 22:00 to midnight.",
-          "到芝公园、赤羽桥和东京铁塔取景。官方日历列出的暖橙色 Landmark Light 时段为日落至 20:00，以及 22:00 至午夜。",
+          "Leave Ginza about 16:30 and allow 25–35 minutes via the Hibiya Line to Kamiyacho and the walk to the tower area. Choose viewpoints around Shiba Park and Akabanebashi. The official calendar lists warm-orange Landmark Light from sunset to 20:00 and again from 22:00 to midnight.",
+          "约 16:30 离开银座，乘日比谷线到神谷町，再步行去铁塔一带，预留 25–35 分钟。可选芝公园和赤羽桥取景。官方日历列出的暖橙色 Landmark Light 时段为日落至 20:00，以及 22:00 至午夜。",
         ),
       },
     ),

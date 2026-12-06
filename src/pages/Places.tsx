@@ -10,9 +10,7 @@ import { useTripPlaces } from "../components/TripPlaces";
 import { restaurants } from "../data/restaurants";
 import { areaNames } from "../data/trip";
 import type { Area } from "../types";
-import { MapMarkerIcon } from "../components/MapMarkerIcon";
-import { mapMarkerKind } from "../lib/mapMarkers";
-import { matchesMapFilters, type MapFilterSelection } from "../lib/mapFilters";
+import type { MapFilterSelection } from "../lib/mapFilters";
 export function AreaFilter({
   area,
   setArea,
@@ -170,30 +168,11 @@ export function MapPage() {
       {area === "Tokyo" ? (
         <TokyoExplorer plan={tokyoPlan(readTowerSighting())} />
       ) : (
-        <>
-          <PlaceMap
-            places={points}
-            filters={filters}
-            onFiltersChange={setFilters}
-          />
-          <div className="place-grid">
-            {points
-              .filter((p) => matchesMapFilters(p, filters))
-              .map((p) => (
-                <article className="place-row" key={p.id}>
-                  <MapMarkerIcon
-                    kind={mapMarkerKind(p.category)}
-                    number={points.indexOf(p) + 1}
-                    className="map-list-marker"
-                  />
-                  <div>
-                    <PlaceName place={p} all />
-                  </div>
-                  <MapsLink place={p} />
-                </article>
-              ))}
-          </div>
-        </>
+        <PlaceMap
+          places={points}
+          filters={filters}
+          onFiltersChange={setFilters}
+        />
       )}
     </>
   );

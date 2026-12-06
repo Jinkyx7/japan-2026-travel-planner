@@ -20,16 +20,19 @@ export function createMapboxMap(
     lang,
     onReady,
     onError,
+    onBackgroundClick,
     initialCenter,
   }: {
     token: string;
     lang: Language;
     onReady: () => void;
     onError: () => void;
+    onBackgroundClick: () => void;
     initialCenter?: MapCoordinates;
   },
 ) {
   let labelLanguage = mapboxLabelLanguage(lang);
+  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
   const map = new Map({
     container,
     accessToken: token,
@@ -51,12 +54,13 @@ export function createMapboxMap(
     dragRotate: false,
     pitchWithRotate: false,
     maxPitch: 0,
-    cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+    cooperativeGestures: coarsePointer,
     renderWorldCopies: false,
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new NavigationControl({ showCompass: false }), "top-right");
   map.once("idle", onReady);
+  map.on("click", onBackgroundClick);
   map.on("error", ({ error }) => {
     if ("status" in error && (error.status === 401 || error.status === 403)) {
       onError();
@@ -91,7 +95,11 @@ export function createMapboxMap(
       button.className = "mapbox-place-button";
       button.setAttribute("role", "button");
       button.append(content);
-      button.addEventListener("click", onSelect);
+      const select = (event: MouseEvent) => {
+        event.stopPropagation();
+        onSelect();
+      };
+      button.addEventListener("click", select);
       const marker = new Marker({ element: button, anchor: "bottom" });
       function update(next: MapboxPin) {
         marker.setLngLat(next.coordinates);
@@ -104,23 +112,25 @@ export function createMapboxMap(
       return {
         update,
         remove() {
-          button.removeEventListener("click", onSelect);
+          button.removeEventListener("click", select);
           marker.remove();
         },
       };
     },
     showPoints,
-    focusPoint(coordinates: MapCoordinates) {
-      map.easeTo({
-        center: coordinates,
-        zoom: Math.max(map.getZoom(), 16),
-        duration: 350,
-      });
-    },
     expandCluster(coordinates: MapCoordinates[]) {
+      const [first] = coordinates;
+      if (
+        map.getZoom() >= 17 ||
+        coordinates.every(
+          ({ lat, lng }) => lat === first.lat && lng === first.lng,
+        )
+      )
+        return false;
       const bounds = new LngLatBounds();
       for (const point of coordinates) bounds.extend(point);
-      map.fitBounds(bounds, { padding: 65, maxZoom: 17, duration: 350 });
+      map.fitBounds(bounds, { padding: 50, maxZoom: 17, duration: 350 });
+      return true;
     },
     project(coordinates: MapCoordinates) {
       return map.project(coordinates);
@@ -131,9 +141,11 @@ export function createMapboxMap(
         map.off("moveend", listener);
       };
     },
-    resize(points: MapCoordinates[]) {
+    resize() {
       map.resize();
-      if (points.length) showPoints(points);
+    },
+    setExpanded(expanded: boolean) {
+      map.setCooperativeGestures(coarsePointer && !expanded);
     },
     remove() {
       map.remove();

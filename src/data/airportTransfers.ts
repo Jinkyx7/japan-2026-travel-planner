@@ -8,6 +8,10 @@ const keisei = {
   label: "Keisei · Ikebukuro via Nippori",
   url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/us/traffic/skyliner_fares.php",
 };
+const keiseiTimetable = {
+  label: "Keisei · Skyliner timetable",
+  url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/jp/traffic/skyliner_timetable.php",
+};
 const terminal = {
   label: "Narita · Terminal 3 station access",
   url: "https://www.narita-airport.jp/en/access/shuttlebus/walking-through/",
@@ -41,88 +45,121 @@ export const airportTransfers: Record<string, TimelineItem> = {
   },
   sapporo: {
     id: "airbnb-to-airport",
+    time: "06:29–07:20",
     kind: "train",
     placeId: "cts",
-    title: l("Sapporo Airbnb → New Chitose", "札幌民宿 → 新千岁机场"),
+    title: l("Sapporo → New Chitose Airport", "札幌 → 新千岁机场"),
     note: l(
-      "Leave early for the 10:20 flight. Walk or take a taxi to Sapporo Station, or use the Namboku subway from Susukino to Sapporo, then take a JR Airport train.",
-      "为10:20航班提前出发。步行或打车至札幌站，或从薄野乘南北线至札幌，再转JR机场列车。",
+      "Aim for the 06:29 JR Airport train and reach the domestic terminal around 07:20, three hours before GK124. Train times are planning references.",
+      "目标搭乘 06:29 的 JR 机场列车，约 07:20 到国内航站楼，距 GK124 起飞约 3 小时。列车时间为行程参考。",
     ),
     transport: { originId: "sapporo-rail", destinationId: "cts" },
     transferSteps: [
       l(
-        "Check out and follow the host's directions from the Airbnb to Susukino station, or take a taxi directly to JR Sapporo Station with luggage.",
-        "退房后按房东指南步行至薄野站，或携行李直接打车到JR札幌站。",
+        "Leave the Susukino Airbnb at 05:50 by taxi with luggage. Aim to reach JR Sapporo Station by 06:15 so there is time to find the platform. Check snow and JR service before leaving.",
+        "05:50 从薄野 Airbnb 带行李打车，目标 06:15 前到 JR 札幌站，留时间找站台。出发前查看降雪和 JR 运行状态。",
       ),
       l(
-        "From Susukino, take the Namboku Line toward Asabu to Sapporo, then follow JR signs. Board an Airport train bound for New Chitose Airport.",
-        "从薄野乘南北线往麻生方向至札幌，按JR指示换乘开往新千岁机场的机场列车。",
+        "The regular timetable shows a 06:29 Rapid Airport departure. If you miss it, check the 06:42 service. If JR is disrupted, compare an airport taxi with the bus and allow for snow on the roads.",
+        "常规时刻表首选 06:29 的快速 Airport，错过可查 06:42 班次。若 JR 停运，比较机场出租车和巴士，并留足雪天道路时间。",
       ),
       l(
-        "Your updated schedule reaches New Chitose at 08:00 for check-in, baggage drop and security until 09:40. Follow Domestic Departures signs to Jetstar. This is 2 h 20 min before the 10:20 departure; the booking document recommends 3 hours. Confirm the airline’s deadlines and check early train availability.",
-        "更新计划08:00抵达新千岁，08:00–09:40值机、托运及安检，按国内出发指示前往捷星。距10:20起飞2小时20分；预订文件建议提前3小时，请核实航司截止时间及早班列车。",
-      ),
-      l(
-        "This map link covers JR Sapporo Station → New Chitose. The earlier checkout stop covers the journey from your Airbnb to Sapporo Station. Check winter service updates.",
-        "此导航涵盖JR札幌站→新千岁机场；前面的退房行程涵盖民宿→札幌站。请查看冬季运行信息。",
+        "Follow Domestic Departures signs to Jetstar on 2F. For the 10:20 departure, the published domestic counter window is 08:20–09:50. Plan to clear security by 09:20 and reach the gate by 09:40. The published gate closing time works out to 10:05.",
+        "按国内出发指示去 2 楼捷星柜台。10:20 航班按航司公布规则为 08:20–09:50 办理值机及托运。计划 09:20 前过安检、09:40 前到登机口。按规定换算登机口 10:05 截止。",
       ),
     ],
-    transportSources: [hokkaido],
+    transportSources: [
+      hokkaido,
+      {
+        label: "JR Hokkaido · Sapporo station departures",
+        url: "https://jrhokkaidonorikae.com/ekihatsu/ekihatsu.php?directionname=%E5%8D%83%E6%AD%B3%E3%83%BB%E6%96%B0%E5%8D%83%E6%AD%B3%E7%A9%BA%E6%B8%AF&linename=%EF%BC%AA%EF%BC%B2%E5%8D%83%E6%AD%B3%E7%B7%9A&next_node_id=4213&node=%E6%9C%AD%E5%B9%8C",
+      },
+      {
+        label: "Jetstar Japan · Domestic check-in and boarding",
+        url: "https://www.jetstar.com/jp/ja/help/when-do-i-need-to-get-to-the-airport",
+      },
+    ],
   },
   tokyoArrival: {
     id: "narita-to-airbnb",
+    time: "~13:10–14:45",
     kind: "train",
     placeId: "ikebukuro",
-    title: l("Narita T3 → Ikebukuro Airbnb", "成田T3 → 池袋民宿"),
+    title: l("Narita T3 → Ikebukuro Airbnb", "成田 T3 → 池袋民宿"),
     note: l(
-      "After the 12:10 arrival: walk to Terminal 2·3 station, take Keisei Skyliner to Nippori, then JR Yamanote Line to Ikebukuro.",
-      "12:10抵达并取行李后，步行至机场第2·3航站楼站，乘京成Skyliner至日暮里，换JR山手线到池袋。",
+      "After the 12:10 domestic arrival, allow 30–50 minutes to get off the aircraft and collect bags, then about 90 minutes for the transfer to the Airbnb.",
+      "12:10 国内线落地后，预留 30–50 分钟下机、取行李，再留约 90 分钟前往池袋民宿。",
     ),
     transport: { originId: "nrt", destinationId: "ikebukuro" },
     transferSteps: [
       l(
-        "Collect baggage in Terminal 3. Follow the signed corridor to Airport Terminal 2·3 Station; the airport quotes about 13 minutes from the T3 arrivals information counter to the station gates.",
-        "在T3取行李后，沿指示通道走至机场第2·3航站楼站。机场指引说明从T3到达问讯处步行至车站闸机约13分钟。",
+        "Collect baggage in Terminal 3. Follow signs to Airport Terminal 2·3 Station. The airport quotes about 13 minutes from the T3 arrivals information counter to the station gates.",
+        "在 T3 取行李后，按指示走至机场第 2·3 航站楼站。机场指引说明从 T3 到达问讯处步行至车站闸机约 13 分钟。",
       ),
       l(
-        "Buy a reserved-seat Skyliner ticket to Nippori. At Nippori, follow the JR transfer signs and take the Yamanote Line toward Ikebukuro / Shinjuku; get off at Ikebukuro.",
-        "购买至日暮里的Skyliner指定席车票。在日暮里按JR换乘指示转山手线往池袋／新宿方向，在池袋下车。",
+        "Take the next available reserved-seat Skyliner to Nippori. Allow around 40 minutes on the train and another 25–35 minutes for the JR transfer, the Yamanote Line to Ikebukuro and the final walk.",
+        "搭乘下一班有座的 Skyliner 到日暮里，京成车程预留约 40 分钟，再留 25–35 分钟换乘 JR 山手线到池袋并步行至民宿。",
       ),
       l(
-        "Use the host's exact address and exit instructions for the final walk (the listing says about 9 minutes from JR Ikebukuro). Head straight to the Airbnb: the host confirmed luggage drop around 14:00–15:00. Check-in starts at 16:00; have a late lunch and explore nearby after dropping bags.",
-        "最后一段步行请使用房东提供的准确地址及出口指引（房源称距JR池袋约9分钟）。直接前往民宿：房东已确认14:00–15:00左右可寄存行李。16:00起正式入住；寄存后可在附近吃晚午餐、逛逛。",
+        "Go straight to the Airbnb for the confirmed 14:00–15:00 bag-drop window. If you will arrive after 15:00, message the host while in transit. Check-in opens at 16:00.",
+        "直接去民宿，房东已确认 14:00–15:00 左右可寄存行李。若预计 15:00 后才到，路上先联系房东。正式入住从 16:00 开始。",
       ),
     ],
-    transportSources: [keisei, terminal],
+    transportSources: [keisei, keiseiTimetable, terminal],
   },
   tokyoDeparture: {
     id: "checkout",
+    time: "07:35–09:35",
     kind: "train",
+    emphasis: "deadline",
     placeId: "nrt-t2",
-    title: l("Tokyo Airbnb → Narita T2", "东京民宿 → 成田T2"),
+    title: l("Check out & head to Narita T2", "退房并前往成田 T2"),
     note: l(
-      "Check out early for MU524 at 13:50. Ikebukuro → Nippori by JR Yamanote Line, then Keisei Skyliner to Airport Terminal 2·3 Station.",
-      "为13:50的MU524提前退房。池袋乘JR山手线至日暮里，换京成Skyliner至机场第2·3航站楼站。",
+      "Leave at 07:35 and aim for the T2 departures lobby by 09:35, 4 h 15 min before MU524 at 13:50. This leaves time for customs confirmation before bag drop and shopping after departure procedures.",
+      "07:35 出门，目标 09:35 前到成田 T2 出发大厅，距 MU524 13:50 起飞 4 小时 15 分钟。先留时间在托运前做海关确认，办完出境再购物。",
     ),
     transport: { originId: "ikebukuro", destinationId: "nrt-t2" },
     transferSteps: [
       l(
-        "Leave the Airbnb using the host's checkout instructions. Walk or take a taxi to Ikebukuro Station with your luggage; do not wait until the 11:00 checkout deadline.",
-        "按房东要求退房，携行李步行或打车到池袋站；不要等到11:00最晚退房时才出发。",
+        "07:35–07:55 · Check out and walk or take a taxi with luggage to JR Ikebukuro Station.",
+        "07:35–07:55 · 按房东指引退房，带行李步行或打车至 JR 池袋站。",
       ),
       l(
-        "Take JR Yamanote Line toward Ueno / Tokyo and get off at Nippori. Transfer to a reserved-seat Keisei Skyliner bound for Narita Airport.",
-        "乘JR山手线往上野／东京方向，在日暮里下车，换乘开往成田机场的京成Skyliner指定席列车。",
+        "07:55–08:20 · Take the JR Yamanote Line toward Ueno via Tabata and get off at Nippori. Keep about 25 minutes for the Keisei transfer and reserved seats.",
+        "07:55–08:20 · 乘 JR 山手线往田端、上野方向，在日暮里下车。另留约 25 分钟走到京成站台并办理指定席车票。",
       ),
       l(
-        "Get off at Airport Terminal 2·3 Station and follow Terminal 2 International Departures signs. Check airline check-in deadlines and select a train with a generous buffer; a planning target of about 10:50 gives 3 hours before departure.",
-        "在机场第2·3航站楼站下车，按T2国际出发指示前往值机。核实航司截止时间并预留充足余量；可先以约10:50抵达为规划目标，即起飞前3小时。",
+        "08:45–09:21 · Target Skyliner 21 to Airport Terminal 2·3 Station. Allow 10–15 minutes to reach the T2 departures lobby. The published weekday backup is 09:05 → 09:42. Recheck the 29 December timetable and seats before booking.",
+        "08:45–09:21 · 首选 Skyliner 21 号到机场第 2·3 航站楼站，另留 10–15 分钟走至 T2 出发大厅。现行平日备用班次 09:05 → 09:42。订票前复核 12 月 29 日班次和余座。",
       ),
       l(
-        "Confirm train times closer to travel. Signed-in travel members get directions from the confirmed Airbnb building; public visitors see the station reference.",
-        "临近出行时确认具体列车时刻。旅行成员登录后，导航从预订的准确民宿楼栋出发；公开访问显示车站参考点。",
+        "09:35–10:30 · Take your passport and tax-free purchases to the Customs Tax Refund kiosk on T2 main building 3F before bag drop. If instructed, bring the goods to the inspection area. Follow the retailer's refund instructions. The cash kiosk is only for supported refund providers.",
+        "09:35–10:30 · 托运前，带护照和免税商品到 T2 主楼 3 楼安检前的海关退税自助机。如提示验货，就带商品去查验区。退款按店家指引办理，只有支持的退税服务商才能在机场机器领现金。",
+      ),
+      l(
+        "10:30–11:45 · Allow time for check-in once the counter opens, bag drop, security and departure immigration. Confirm both boarding passes and whether the bags can go through to Wenzhou without collection at Pudong.",
+        "10:30–11:45 · 预留值机、托运、安检和出境时间，按东航实际开柜时间办理。确认两段登机牌，以及行李是否直挂温州、在浦东免提。",
+      ),
+      l(
+        "Around 11:45–12:30 · Browse the T2 airside duty-free shops once through departure procedures. Check your gate before shopping and aim to get there by 12:50. Shorten shopping if queues run long. The published check-in and gate deadlines are 13:05 and 13:35 for a 13:50 departure. Follow your boarding pass and airport announcements.",
+        "约 11:45–12:30 · 完成出境后逛 T2 免税店。先看好登机口位置，目标 12:50 前到登机口。排队久就缩短购物时间。13:50 航班按东航公布规则为 13:05 截止值机、13:35 关闭登机口，以登机牌和现场通知为准。",
       ),
     ],
-    transportSources: [keisei],
+    transportSources: [
+      keisei,
+      keiseiTimetable,
+      {
+        label: "Narita · Customs confirmation and refunds",
+        url: "https://www.narita-airport.jp/zh-sc/service/exchange/taxrefund/",
+      },
+      {
+        label: "Narita · T2 duty-free shops",
+        url: "https://www.narita-airport.jp/en/shop/malllist-t2/",
+      },
+      {
+        label: "China Eastern · Airport check-in and boarding deadlines",
+        url: "https://global.ceair.com/global/en_static/Announcement/TravelTips/CheckinCountersandBoardingGateClosingTime/",
+      },
+    ],
   },
 };

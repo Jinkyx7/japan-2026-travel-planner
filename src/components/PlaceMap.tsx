@@ -1,6 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, ArrowUpRight } from "lucide-react";
-import type { Place } from "../types";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { ArrowUpRight, MapPin, Maximize2, Minimize2, X } from "lucide-react";
+import type { Localized, Place } from "../types";
 import type {
   MapboxMap,
   MapboxMarker,
@@ -9,29 +17,92 @@ import type {
 } from "../services/mapboxMap";
 import { useTripPlaces } from "./TripPlaces";
 import { useApp } from "./AppContext";
-import { MapsLink, PlaceName } from "./UI";
-import { mapMarkerKind, mapMarkerSvg } from "../lib/mapMarkers";
+import { MapsLink } from "./UI";
+import {
+  mapMarkerKind,
+  mapMarkerSvg,
+  type MapMarkerKind,
+} from "../lib/mapMarkers";
 import { MapMarkerIcon } from "./MapMarkerIcon";
 import {
   mapFilters,
   matchesMapFilters,
   toggleMapFilter,
+  type MapFilter,
   type MapFilterSelection,
 } from "../lib/mapFilters";
-export type PlaceMapExplorer = {
-  selectedId?: string;
-  focusRequest?: { id: string };
-  onSelect: (id: string) => void;
-  onCluster: (ids: string[]) => void;
-  markerFor: (id: string) => { glyph: string; color: string };
-};
-
-type MapStatus = "loading" | "ready" | "fallback";
 
 const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim();
-const markerNames = {
-  en: { food: "Food", stay: "Stay", stop: "Stop", airport: "Airport" },
-  zh: { food: "美食", stay: "住宿", stop: "地点", airport: "机场" },
+const standardIcons: Partial<Record<MapFilter, MapMarkerKind>> = {
+  food: "food",
+  activities: "stop",
+  stays: "stay",
+  airports: "airport",
+};
+const standardFilters = mapFilters.map((option) => ({
+  ...option,
+  kind: standardIcons[option.id],
+}));
+
+export function MapFilterChips<Key extends string>({
+  options,
+  selected,
+  onToggle,
+}: {
+  options: readonly (Localized & { id: Key; kind?: MapMarkerKind })[];
+  selected: readonly Key[];
+  onToggle: (id: Key) => void;
+}) {
+  const { lang, t } = useApp();
+  return (
+    <div
+      className="chips map-filters"
+      role="group"
+      aria-label={t(
+        "Filter by place type (select multiple)",
+        "按地点类型筛选（可多选）",
+      )}
+    >
+      {options.map(({ id, kind, ...label }) => {
+        const active = id === "all" ? !selected.length : selected.includes(id);
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={active}
+            className={active ? "active" : ""}
+            onClick={() => onToggle(id)}
+          >
+            {kind && <MapMarkerIcon kind={kind} />}
+            {label[lang]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+type MapStatus = "loading" | "ready" | "fallback";
+type LocatedPlace = { place: Place; coordinates: MapCoordinates };
+type MarkerEntry = {
+  marker: MapboxMarker;
+  content: HTMLDivElement;
+  pin: MapboxPin;
+  number?: number;
+  group: LocatedPlace[];
+};
+
+const defaultMarkerKind = (place: Place) => mapMarkerKind(place.category);
+const placeCategories: Record<Place["category"], Localized> = {
+  attraction: { en: "Sightseeing", zh: "景点" },
+  restaurant: { en: "Restaurant", zh: "餐厅" },
+  cafe: { en: "Café", zh: "咖啡与甜点" },
+  shopping: { en: "Shopping", zh: "购物" },
+  hotel: { en: "Accommodation", zh: "住宿" },
+  station: { en: "Station", zh: "车站" },
+  transport: { en: "Transport", zh: "交通" },
+  airport: { en: "Airport", zh: "机场" },
+  photo: { en: "Photo stop", zh: "摄影" },
 };
 
 export function PlaceMap({
@@ -40,14 +111,20 @@ export function PlaceMap({
   filters,
   onFiltersChange,
   showFilters = true,
-  explorer,
+  typeFilters,
+  clustered = false,
+  markerKind = defaultMarkerKind,
+  renderDetails,
 }: {
   places: Place[];
   numbered?: boolean;
   filters?: MapFilterSelection;
   onFiltersChange?: (filters: MapFilterSelection) => void;
   showFilters?: boolean;
-  explorer?: PlaceMapExplorer;
+  typeFilters?: ReactNode;
+  clustered?: boolean;
+  markerKind?: (place: Place) => MapMarkerKind;
+  renderDetails?: (place: Place) => ReactNode;
 }) {
   const { lang, t } = useApp();
   const { places: sessionPlaces } = useTripPlaces();
@@ -61,31 +138,27 @@ export function PlaceMap({
     () => places.filter((place) => matchesMapFilters(place, activeFilters)),
     [places, activeFilters],
   );
-  const [selected, setSelected] = useState<string>();
-  const clustered = !!explorer;
-  const { selectedId, focusRequest, onSelect, onCluster, markerFor } =
-    explorer ?? {};
+  const [selection, setSelection] = useState<string[]>([]);
+  const selectedId = selection.length === 1 ? selection[0] : undefined;
+  const current = visiblePlaces.find(({ id }) => id === selectedId);
+  const clusteredPlaces =
+    selection.length > 1
+      ? visiblePlaces.filter(({ id }) => selection.includes(id))
+      : [];
+  const closeCard = useCallback(() => setSelection([]), []);
+
   const [online, setOnline] = useState(navigator.onLine);
   const [mapStatus, setMapStatus] = useState<MapStatus>("loading");
   const status = online && token ? mapStatus : "fallback";
-  const ref = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [initialized, setInitialized] = useState(0);
-  const activeExplorerId = useRef<string | undefined>(undefined);
   const mapRef = useRef<MapboxMap | null>(null);
   const langRef = useRef(lang);
-  const pointsRef = useRef<MapCoordinates[]>([]);
+  const activePlaceRef = useRef<string | undefined>(undefined);
   const viewportKeyRef = useRef<string | undefined>(undefined);
-  const markersRef = useRef(
-    new Map<
-      string,
-      {
-        marker: MapboxMarker;
-        content: HTMLDivElement;
-        pin: MapboxPin;
-        number: number | undefined;
-      }
-    >(),
-  );
+  const markersRef = useRef(new Map<string, MarkerEntry>());
 
   useEffect(() => {
     const connected = () => {
@@ -101,15 +174,14 @@ export function PlaceMap({
     };
   }, []);
 
-  // Keep the existing map and viewport when only the app language changes.
   useEffect(() => {
     langRef.current = lang;
     if (status === "ready") mapRef.current?.setLanguage(lang);
   }, [lang, status]);
 
-  // Initialize the map once per online session and update its pins separately.
+  // Keep the map mounted when opening the larger view or changing filters.
   useEffect(() => {
-    const root = ref.current;
+    const root = rootRef.current;
     if (!root || !online || !token) return;
     let disposed = false;
     let resize: ResizeObserver | undefined;
@@ -125,7 +197,6 @@ export function PlaceMap({
       markers.clear();
       mapRef.current?.remove();
       mapRef.current = null;
-      pointsRef.current = [];
       viewportKeyRef.current = undefined;
     }
 
@@ -147,12 +218,9 @@ export function PlaceMap({
             setMapStatus("ready");
           },
           onError: fail,
+          onBackgroundClick: closeCard,
           initialCenter: clustered ? { lat: 35.68, lng: 139.72 } : undefined,
         });
-        if (disposed) {
-          map.remove();
-          return;
-        }
         mapRef.current = map;
         let width = root.clientWidth;
         let height = root.clientHeight;
@@ -161,357 +229,361 @@ export function PlaceMap({
             return;
           width = root.clientWidth;
           height = root.clientHeight;
-          if (width && height) map.resize(pointsRef.current);
+          if (width && height) map.resize();
         });
         resize.observe(root);
         setInitialized((version) => version + 1);
       })
       .catch(fail);
     return cleanup;
-  }, [online, clustered]);
+  }, [online, clustered, closeCard]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || clustered) return;
-    const order = new Map(places.map((place, i) => [place.id, i + 1]));
-    const remaining = new Set(markersRef.current.keys());
-    const points: MapCoordinates[] = [];
-    const viewport: string[] = [];
-    for (const place of visiblePlaces) {
-      const coordinates = place.coordinates;
-      if (!coordinates) continue;
-      remaining.delete(place.id);
-      points.push(coordinates);
-      viewport.push(`${place.id}:${coordinates.lat},${coordinates.lng}`);
-      const kind = mapMarkerKind(place.category);
-      const number = numbered ? order.get(place.id) : undefined;
-      const name = lang === "en" ? place.nameEn : place.nameZh;
-      const title = `${markerNames[lang][kind]}${number ? ` ${number}` : ""}: ${name}`;
-      const pin = { coordinates, kind, title };
-      const entry = markersRef.current.get(place.id);
-      if (!entry) {
-        const content = document.createElement("div");
-        content.className = `place-marker marker-${kind}`;
-        content.innerHTML = mapMarkerSvg(kind, number);
-        const marker = map.addMarker(pin, content, () => setSelected(place.id));
-        markersRef.current.set(place.id, { marker, content, pin, number });
-        continue;
-      }
-
-      if (
-        entry.pin.title !== title ||
-        entry.pin.kind !== kind ||
-        entry.pin.coordinates.lat !== coordinates.lat ||
-        entry.pin.coordinates.lng !== coordinates.lng
-      ) {
-        entry.marker.update(pin);
-      }
-      if (entry.pin.kind !== kind || entry.number !== number) {
-        entry.content.className = `place-marker marker-${kind}`;
-        entry.content.innerHTML = mapMarkerSvg(kind, number);
-      }
-      entry.pin = pin;
-      entry.number = number;
-    }
-    for (const id of remaining) {
-      markersRef.current.get(id)?.marker.remove();
-      markersRef.current.delete(id);
-    }
-
-    pointsRef.current = points;
-    const viewportKey = viewport.sort().join("|");
-    if (viewportKey !== viewportKeyRef.current) {
-      map.showPoints(points);
-      viewportKeyRef.current = viewportKey;
-    }
-  }, [initialized, places, lang, numbered, visiblePlaces, clustered]);
+    mapRef.current?.setExpanded(expanded);
+  }, [expanded, initialized]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !markerFor || !onSelect || !onCluster) return;
-    const render = () => {
-      const pins = visiblePlaces.flatMap((place) =>
-        place.coordinates ? [{ place, coordinates: place.coordinates }] : [],
-      );
-      const groups: { x: number; y: number; pins: typeof pins }[] = [];
-      for (const pin of pins) {
-        const { x, y } = map.project(pin.coordinates);
-        const group = groups.find(
-          (entry) => Math.hypot(entry.x - x, entry.y - y) < 36,
-        );
-        if (group) group.pins.push(pin);
-        else groups.push({ x, y, pins: [pin] });
-      }
-      const markers = markersRef.current;
-      const remaining = new Set(markers.keys());
-      for (const { pins: group } of groups) {
-        const first = group[0];
-        const ids = group.map(({ place }) => place.id);
-        const cluster = group.length > 1;
-        const id = cluster ? ids.join("|") : first.place.id;
-        const coordinates = first.coordinates;
-        const title = cluster
-          ? t(
-              `${group.length} places · show group`,
-              `${group.length} 个地点 · 展开`,
-            )
-          : lang === "en"
-            ? first.place.nameEn
-            : first.place.nameZh;
-        remaining.delete(id);
-        const entry = markers.get(id);
-        if (entry) {
-          entry.content.dataset.placeIds = id;
-          if (
-            entry.pin.title !== title ||
-            entry.pin.coordinates.lat !== coordinates.lat ||
-            entry.pin.coordinates.lng !== coordinates.lng
-          ) {
-            entry.pin = { coordinates, kind: "stop", title };
-            entry.marker.update(entry.pin);
-          }
-          continue;
-        }
-        const content = document.createElement("div");
-        content.className = cluster
-          ? "tokyo-marker tokyo-cluster"
-          : "tokyo-marker";
-        content.dataset.placeIds = id;
-        if (cluster) {
-          content.textContent = String(group.length);
-        } else {
-          const { glyph, color } = markerFor(id);
-          content.textContent = glyph;
-          content.style.setProperty("--poi-color", color);
-        }
-        const pin = { coordinates, kind: "stop" as const, title };
-        const marker = map.addMarker(pin, content, () => {
-          if (!cluster) onSelect(first.place.id);
-          else {
-            onCluster(ids);
-            map.expandCluster(group.map((pin) => pin.coordinates));
-          }
-        });
-        markers.set(id, { marker, content, pin, number: undefined });
-      }
-      for (const id of remaining) {
-        markers.get(id)?.marker.remove();
-        markers.delete(id);
-      }
-      highlight();
-    };
-
-    function highlight() {
-      for (const [id, { content }] of markersRef.current)
-        content.classList.toggle(
-          "selected-map-marker",
-          !!activeExplorerId.current &&
-            id.split("|").includes(activeExplorerId.current),
-        );
-    }
-
-    pointsRef.current = visiblePlaces.flatMap(
-      (place) => place.coordinates ?? [],
-    );
-    const viewportKey = JSON.stringify(
-      visiblePlaces.map(({ id, coordinates }) => [id, coordinates]),
-    );
-    if (viewportKey !== viewportKeyRef.current) {
-      viewportKeyRef.current = viewportKey;
-      map.showPoints(pointsRef.current);
-    }
-    render();
-    return map.onMoveEnd(render);
-  }, [initialized, visiblePlaces, lang, t, markerFor, onSelect, onCluster]);
-
-  useEffect(() => {
-    const activeId = clustered ? selectedId : selected;
-    activeExplorerId.current = selectedId;
-    for (const [id, { content }] of markersRef.current) {
+    activePlaceRef.current = current?.id;
+    for (const { content, group } of markersRef.current.values()) {
       content.classList.toggle(
         "selected-map-marker",
-        !!activeId && id.split("|").includes(activeId),
+        group.some(({ place }) => place.id === current?.id),
       );
     }
-  }, [
-    initialized,
-    selected,
-    selectedId,
-    clustered,
-    places,
-    lang,
-    numbered,
-    visiblePlaces,
-  ]);
+  }, [current]);
 
   useEffect(() => {
-    const coordinates = visiblePlaces.find(
-      (place) => place.id === focusRequest?.id,
-    )?.coordinates;
-    if (coordinates) mapRef.current?.focusPoint(coordinates);
-  }, [initialized, focusRequest, visiblePlaces]);
-  const current = visiblePlaces.find((p) => p.id === selected);
-  const googleMapsPlace = current ?? visiblePlaces[0];
+    const map = mapRef.current;
+    if (!map) return;
+    const pins = visiblePlaces.flatMap((place) =>
+      place.coordinates ? [{ place, coordinates: place.coordinates }] : [],
+    );
+    const order = new Map(places.map(({ id }, index) => [id, index + 1]));
+    const markers = markersRef.current;
+
+    function render() {
+      if (!map) return;
+      const groups: { x: number; y: number; members: LocatedPlace[] }[] = [];
+      for (const pin of pins) {
+        const { x, y } = map.project(pin.coordinates);
+        const nearby =
+          clustered &&
+          groups.find((group) => Math.hypot(group.x - x, group.y - y) < 36);
+        if (nearby) nearby.members.push(pin);
+        else groups.push({ x, y, members: [pin] });
+      }
+
+      const remaining = new Set(markers.keys());
+      for (const { members } of groups) {
+        const [{ place, coordinates }] = members;
+        const ids = members.map(({ place }) => place.id);
+        const key = ids.join("|");
+        const isCluster = ids.length > 1;
+        const kind = isCluster ? "stop" : markerKind(place);
+        const number = numbered && !isCluster ? order.get(place.id) : undefined;
+        const name = lang === "en" ? place.nameEn : place.nameZh;
+        const title = isCluster
+          ? t(`${ids.length} grouped places`, `${ids.length} 个聚合地点`)
+          : number
+            ? `${number} · ${name}`
+            : name;
+        const pin = { coordinates, kind, title };
+        const entry = markers.get(key);
+        const content = entry?.content ?? document.createElement("div");
+        const selected = members.some(
+          ({ place }) => place.id === activePlaceRef.current,
+        );
+
+        if (!entry || entry.pin.kind !== kind || entry.number !== number) {
+          content.className = isCluster
+            ? "map-cluster"
+            : `place-marker marker-${kind}`;
+          if (isCluster) content.textContent = String(ids.length);
+          else content.innerHTML = mapMarkerSvg(kind, number);
+          content.dataset.placeIds = key;
+        }
+        content.classList.toggle("selected-map-marker", selected);
+        remaining.delete(key);
+
+        if (entry) {
+          if (
+            entry.pin.title !== title ||
+            entry.pin.kind !== kind ||
+            entry.pin.coordinates.lat !== coordinates.lat ||
+            entry.pin.coordinates.lng !== coordinates.lng
+          )
+            entry.marker.update(pin);
+          entry.pin = pin;
+          entry.number = number;
+          entry.group = members;
+          continue;
+        }
+
+        const marker = map.addMarker(pin, content, () => {
+          const group = markers.get(key)?.group ?? members;
+          if (
+            isCluster &&
+            map.expandCluster(group.map(({ coordinates }) => coordinates))
+          ) {
+            closeCard();
+          } else {
+            setSelection(ids);
+          }
+        });
+        markers.set(key, { marker, content, pin, number, group: members });
+      }
+      for (const key of remaining) {
+        markers.get(key)?.marker.remove();
+        markers.delete(key);
+      }
+    }
+
+    const viewportKey = pins
+      .map(
+        ({ place, coordinates }) =>
+          `${place.id}:${coordinates.lat},${coordinates.lng}`,
+      )
+      .join("|");
+    if (viewportKey !== viewportKeyRef.current) {
+      map.showPoints(pins.map(({ coordinates }) => coordinates));
+      viewportKeyRef.current = viewportKey;
+    }
+    render();
+    if (clustered) return map.onMoveEnd(render);
+  }, [
+    initialized,
+    places,
+    visiblePlaces,
+    lang,
+    t,
+    numbered,
+    clustered,
+    markerKind,
+    closeCard,
+  ]);
+
+  function toggleExpanded() {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (stage.open) stage.close();
+    else {
+      stage.showModal();
+      setExpanded(true);
+    }
+  }
+
   return (
     <section className="map-panel" aria-label={t("Places map", "地点地图")}>
-      {showFilters && (
-        <div
-          className="chips map-filters"
-          role="group"
-          aria-label={t(
-            "Filter by place type (select multiple)",
-            "按地点类型筛选（可多选）",
+      <dialog
+        ref={stageRef}
+        className="map-stage"
+        role={expanded ? undefined : "presentation"}
+        aria-label={
+          expanded ? t("Expanded places map", "放大的地点地图") : undefined
+        }
+        onClose={() => setExpanded(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && expanded)
+            event.currentTarget.close();
+        }}
+      >
+        {typeFilters ??
+          (showFilters && (
+            <MapFilterChips
+              options={standardFilters}
+              selected={activeFilters}
+              onToggle={(id) =>
+                (onFiltersChange ?? setLocalFilters)(
+                  toggleMapFilter(activeFilters, id),
+                )
+              }
+            />
+          ))}
+        <div className="map-viewport">
+          <div
+            ref={rootRef}
+            className="embedded-map"
+            role="region"
+            aria-label={t("Interactive places map", "互动地点地图")}
+            hidden={status === "fallback"}
+          />
+          {(status === "ready" || expanded) && (
+            <button
+              type="button"
+              className="map-expand-button"
+              aria-label={
+                expanded
+                  ? t("Close expanded map", "关闭放大地图")
+                  : t("Expand map", "放大地图")
+              }
+              onClick={toggleExpanded}
+            >
+              {expanded ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+              {expanded ? t("Close", "关闭") : t("Expand", "放大")}
+            </button>
           )}
-        >
-          {mapFilters.map((option) => {
-            const active =
-              option.id === "all"
-                ? !activeFilters.length
-                : activeFilters.includes(option.id);
-            return (
-              <button
-                key={option.id}
-                aria-pressed={active}
-                className={active ? "active" : ""}
-                onClick={() =>
-                  (onFiltersChange ?? setLocalFilters)(
-                    toggleMapFilter(activeFilters, option.id),
-                  )
-                }
-              >
-                {t(option.en, option.zh)}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <div className="map-stage">
-        <div
-          ref={ref}
-          className="embedded-map"
-          role="region"
-          aria-label={t("Interactive places map", "互动地点地图")}
-          hidden={status === "fallback"}
-        />
-        {status === "loading" && (
-          <div className="map-loading" role="status">
-            {t("Loading map…", "正在加载地图…")}
-          </div>
-        )}
-      </div>
-      {status === "fallback" && (
-        <div className="map-fallback">
-          <div className="map-pattern" aria-hidden="true" />
-          <div className="map-fallback-title">
-            <div className="map-icon">
-              <MapPin size={22} />
+          {status === "loading" && (
+            <div className="map-loading" role="status">
+              {t("Loading map…", "正在加载地图…")}
             </div>
-            <h3>{t("Your places, all together", "想去的地方，都在这里")}</h3>
-            <p>
-              {t(
-                "Open a stop in Google Maps to explore and get directions.",
-                "在谷歌地图中打开地点，查看地图与路线。",
+          )}
+          {status === "fallback" && (
+            <div className="map-fallback">
+              <div className="map-fallback-title">
+                <MapPin size={22} />
+                <h3>{t("Map unavailable", "地图暂时无法加载")}</h3>
+              </div>
+              {visiblePlaces.length > 0 && (
+                <details className="map-fallback-links">
+                  <summary>
+                    {t(
+                      "Open a place in Google Maps",
+                      "在 Google Maps 中打开地点",
+                    )}
+                  </summary>
+                  <div className="map-stops">
+                    {visiblePlaces.map((place) => (
+                      <a
+                        key={place.id}
+                        href={place.googleMapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {lang === "en" ? place.nameEn : place.nameZh}{" "}
+                        <ArrowUpRight size={13} />
+                      </a>
+                    ))}
+                  </div>
+                </details>
               )}
-            </p>
-          </div>
-          {!clustered && (
-            <div className="map-stops">
-              {visiblePlaces.map((p) => (
-                <button
-                  key={p.id}
-                  className={selected === p.id ? "selected" : ""}
-                  onClick={() => setSelected(p.id)}
-                >
-                  <MapMarkerIcon
-                    kind={mapMarkerKind(p.category)}
-                    number={
-                      numbered
-                        ? places.findIndex((place) => place.id === p.id) + 1
-                        : undefined
-                    }
-                    className="map-list-marker"
-                  />
-                  {lang === "en" ? p.nameEn : p.nameZh}
-                </button>
-              ))}
             </div>
           )}
           {!visiblePlaces.length && (
-            <p>
+            <p className="map-empty" role="status">
               {t("No places match these filters.", "当前筛选条件下没有地点。")}
             </p>
           )}
-        </div>
-      )}
-      {!visiblePlaces.length && status !== "fallback" && (
-        <p className="map-help">
-          {t("No places match these filters.", "当前筛选条件下没有地点。")}
-        </p>
-      )}
-      {current && !clustered && (
-        <div className="map-place-card">
-          <div>
-            <span className="eyebrow">
-              {t(
-                current.category,
-                {
-                  attraction: "景点",
-                  restaurant: "餐厅",
-                  cafe: "咖啡与甜点",
-                  shopping: "购物",
-                  hotel: "住宿",
-                  station: "车站",
-                  transport: "交通",
-                  airport: "机场",
-                  photo: "摄影",
-                }[current.category],
-              )}
-            </span>
-            <PlaceName place={current} />
-            <p>
-              {current.notes?.[lang] ??
-                t("Save this stop for your journey.", "为旅程收藏这个地点。")}
-            </p>
-          </div>
-          <MapsLink place={current} />
-        </div>
-      )}
-      {!clustered && (
-        <div className="map-legend">
-          <span>
-            <MapMarkerIcon kind="stop" className="legend-marker" />
-            {t("Things to do", "景点与游玩")}
-          </span>
-          <span className="food-legend">
-            <MapMarkerIcon kind="food" className="legend-marker" />
-            {t("Food & cafés", "美食与咖啡")}
-          </span>
-          <span className="airport-legend">
-            <MapMarkerIcon kind="airport" className="legend-marker" />
-            {t("Airports", "机场")}
-          </span>
-          <span className="stay-legend">
-            <MapMarkerIcon kind="stay" className="legend-marker" />
-            {t("Accommodation", "住宿")}
-          </span>
-        </div>
-      )}
-      {!clustered && (
-        <div className="map-caption">
-          <span>
-            <MapPin size={13} />
-            {visiblePlaces.length} {t("places", "个地点")}
-          </span>
-          {googleMapsPlace && (
-            <a
-              href={googleMapsPlace.googleMapsUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("Open Google Maps", "打开谷歌地图")}
-              <ArrowUpRight size={13} />
-            </a>
+          {status === "ready" && current && (
+            <MapPlaceCard
+              key={current.id}
+              place={current}
+              kind={markerKind(current)}
+              details={renderDetails}
+              onClose={closeCard}
+            />
           )}
+          {status === "ready" && clusteredPlaces.length > 1 && (
+            <section
+              className="map-info-card"
+              aria-label={t("Nearby pins", "相邻图钉")}
+            >
+              <div className="map-info-heading">
+                <strong>{t("Choose a place", "选择地点")}</strong>
+                <button
+                  type="button"
+                  className="icon-button map-card-close"
+                  aria-label={t("Close place card", "关闭地点卡片")}
+                  onClick={closeCard}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="map-nearby-pins">
+                {clusteredPlaces.map((place) => (
+                  <button
+                    type="button"
+                    key={place.id}
+                    onClick={() => setSelection([place.id])}
+                  >
+                    <MapMarkerIcon kind={markerKind(place)} />
+                    {lang === "en" ? place.nameEn : place.nameZh}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </dialog>
+    </section>
+  );
+}
+
+function MapPlaceCard({
+  place,
+  kind,
+  details,
+  onClose,
+}: {
+  place: Place;
+  kind: MapMarkerKind;
+  details?: (place: Place) => ReactNode;
+  onClose: () => void;
+}) {
+  const { lang, t } = useApp();
+  const [open, setOpen] = useState(false);
+  const detailId = useId();
+  const notes = place.notes?.[lang];
+  const canExpand = Boolean(details || notes || place.website);
+  return (
+    <section className="map-info-card" aria-label={t("Place card", "地点卡片")}>
+      <div className="map-info-heading">
+        <MapMarkerIcon kind={kind} />
+        <div className="map-info-name">
+          <strong>{lang === "en" ? place.nameEn : place.nameZh}</strong>
+          <small>
+            {kind === "camera"
+              ? t("Cameras", "相机")
+              : kind === "outdoor"
+                ? t("Outdoor gear", "户外装备")
+                : placeCategories[place.category][lang]}
+          </small>
+        </div>
+        <button
+          type="button"
+          className="icon-button map-card-close"
+          aria-label={t("Close place card", "关闭地点卡片")}
+          onClick={onClose}
+        >
+          <X size={16} />
+        </button>
+      </div>
+      <div className="map-info-actions">
+        <MapsLink place={place} />
+        {canExpand && (
+          <button
+            type="button"
+            className="text-link"
+            aria-expanded={open}
+            aria-controls={detailId}
+            onClick={() => setOpen(!open)}
+          >
+            {open
+              ? t("Hide details", "收起简介")
+              : t("See details", "查看简介")}
+          </button>
+        )}
+      </div>
+      {canExpand && (
+        <div id={detailId} className="map-info-details" hidden={!open}>
+          {open &&
+            (details ? (
+              details(place)
+            ) : (
+              <>
+                {notes && <p>{notes}</p>}
+                {place.website && (
+                  <a
+                    className="text-link"
+                    href={place.website}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t("Official website", "官方网站")}{" "}
+                    <ArrowUpRight size={14} />
+                  </a>
+                )}
+              </>
+            ))}
         </div>
       )}
     </section>

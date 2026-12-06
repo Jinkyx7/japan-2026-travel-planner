@@ -40,6 +40,26 @@ test("airport transfers surround flights in travel order and carry route instruc
     false,
   );
 });
+test("Tokyo airport legs allow three hours at New Chitose and four hours at Narita", () => {
+  const minutes = (clock: string) => {
+    const [hours, mins] = clock.split(":").map(Number);
+    return hours * 60 + mins;
+  };
+  for (const [dayId, transferId, flightId, bufferMinutes] of [
+    ["dec-25", "airbnb-to-airport", "cts-nrt", 180],
+    ["dec-29", "checkout", "nrt-pvg", 240],
+  ] as const) {
+    const day = itinerary.find(({ id }) => id === dayId)!;
+    const transfer = day.items.find(({ id }) => id === transferId)!;
+    const flight = flights.find(({ id }) => id === flightId)!;
+    const flightStop = day.items.find((item) => item.flightId === flightId)!;
+    const [start, end] = transfer.time!.split("–").map(minutes);
+    assert.equal(flightStop.time, flight.departure.time);
+    assert.ok(day.items.indexOf(transfer) < day.items.indexOf(flightStop));
+    assert.ok(start < end, dayId);
+    assert.ok(minutes(flight.departure.time) - end >= bufferMinutes, dayId);
+  }
+});
 test("every stop detail resolves to a bundled photograph", () => {
   for (const day of itinerary)
     for (const item of day.items) {
