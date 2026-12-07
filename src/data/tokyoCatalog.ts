@@ -29,6 +29,8 @@ export const tokyoAreas = {
   odaiba: { en: "Odaiba", zh: "台场" },
   oi: { en: "Oi / Shinagawa", zh: "大井／品川" },
   harajuku: { en: "Harajuku / Omotesando", zh: "原宿／表参道" },
+  daikanyama: { en: "Daikanyama", zh: "代官山" },
+  aoyama: { en: "Minami-Aoyama / Omotesando", zh: "南青山／表参道" },
   shibuya: { en: "Shibuya", zh: "涩谷" },
   ikebukuro: { en: "Ikebukuro", zh: "池袋" },
   shinjuku: { en: "Shinjuku", zh: "新宿" },
@@ -85,6 +87,109 @@ const groups: {
   dates: readonly TokyoDate[];
   rows: Row[];
 }[] = [
+  {
+    district: "ikebukuro",
+    dates: [tokyoDates[1], tokyoDates[2]],
+    rows: [
+      [
+        "sunshine-city",
+        "Sunshine City · character shops",
+        "太阳城角色周边店",
+        "サンシャインシティ",
+        "anime",
+        "P2",
+      ],
+      [
+        "animate-ikebukuro",
+        "Animate Ikebukuro flagship",
+        "Animate 池袋本店",
+        "アニメイト池袋本店",
+        "anime",
+        "P3",
+      ],
+      [
+        "uniqlo-ikebukuro",
+        "UNIQLO Ikebukuro Tobu",
+        "UNIQLO 池袋东武店",
+        "ユニクロ 池袋東武店",
+        "fashion",
+        "P1",
+      ],
+      [
+        "muji-ikebukuro",
+        "MUJI LUMINE Ikebukuro",
+        "MUJI 池袋 LUMINE 店",
+        "無印良品 ルミネ池袋",
+        "lifestyle",
+        "P2",
+      ],
+      [
+        "diskunion-ikebukuro",
+        "disk union Ikebukuro · used CDs",
+        "disk union 池袋二手 CD",
+        "ディスクユニオン池袋店",
+        "lifestyle",
+        "P3",
+      ],
+    ],
+  },
+  {
+    district: "shinjuku",
+    dates: [tokyoDates[2]],
+    rows: [
+      [
+        "montbell-shinjuku",
+        "Montbell Shinjuku South Exit",
+        "Montbell 新宿南口店",
+        "モンベル 新宿南口店",
+        "outdoor",
+        "P1",
+      ],
+    ],
+  },
+  {
+    district: "daikanyama",
+    dates: [tokyoDates[3]],
+    rows: [
+      [
+        "daikanyama-tsite",
+        "Daikanyama T-SITE / Tsutaya Books",
+        "代官山 T-SITE 蔦屋书店",
+        "代官山 蔦屋書店",
+        "lifestyle",
+        "P1",
+      ],
+    ],
+  },
+  {
+    district: "aoyama",
+    dates: [tokyoDates[3]],
+    rows: [
+      [
+        "minami-aoyama",
+        "Minami-Aoyama streets toward Omotesando",
+        "南青山至表参道街区",
+        "南青山",
+        "sightseeing",
+        "P2",
+      ],
+    ],
+  },
+  {
+    district: "shibuya",
+    dates: [tokyoDates[3]],
+    rows: [
+      [
+        "tennis-846",
+        "Tennis 846 Shibuya · used tennis rackets",
+        "Tennis 846 涩谷二手网球拍",
+        "テニス846シブヤ",
+        "lifestyle",
+        "P2",
+      ],
+    ],
+  },
+
   {
     district: "roppongi",
     dates: [tokyoDates[0]],
@@ -377,7 +482,7 @@ const groups: {
   },
   {
     district: "harajuku",
-    dates: [tokyoDates[2]],
+    dates: [tokyoDates[3]],
     rows: [
       [
         "cosme-tokyo",
@@ -535,7 +640,7 @@ const groups: {
   },
   {
     district: "shibuya",
-    dates: [tokyoDates[2]],
+    dates: [tokyoDates[3]],
     rows: [
       [
         "ragtag-shibuya",
@@ -622,7 +727,7 @@ const groups: {
   },
   {
     district: "ikebukuro",
-    dates: [tokyoDates[0], tokyoDates[4]],
+    dates: [tokyoDates[0], tokyoDates[1], tokyoDates[4]],
     rows: [
       ["ikebukuro", "Ikebukuro Airbnb", "池袋 Airbnb", "池袋", "travel", "P1"],
     ],
@@ -643,7 +748,7 @@ const groups: {
   },
   {
     district: "ikebukuro",
-    dates: [tokyoDates[2]],
+    dates: [tokyoDates[1], tokyoDates[2]],
     rows: [
       [
         "donki",
@@ -673,7 +778,7 @@ const groups: {
   },
   {
     district: "shinjuku",
-    dates: [tokyoDates[3]],
+    dates: [tokyoDates[2]],
     rows: [
       [
         "alpen",
@@ -1203,10 +1308,22 @@ const shoppingTopics: TokyoCategory[] = [
   "anime",
 ];
 
-export const tokyoPois: TokyoPoi[] = groups.flatMap(
-  ({ district, dates, rows }) =>
-    rows.map(
-      ([id, nameEn, nameZh, nameJa, topic, priority, relatedVenueId]) => {
+// Retired areas stay in source history but do not appear as current trip pins.
+const retiredDistricts = new Set<TokyoArea>([
+  "ueno",
+  "akihabara",
+  "oi",
+  "ginza",
+  "marunouchi",
+  "shiba",
+]);
+const retiredPlaces = new Set(["shibuya-sky", "cosme-ikebukuro"]);
+export const tokyoPois: TokyoPoi[] = groups
+  .filter(({ district }) => !retiredDistricts.has(district))
+  .flatMap(({ district, dates, rows }) =>
+    rows
+      .filter(([id]) => !retiredPlaces.has(id))
+      .map(([id, nameEn, nameZh, nameJa, topic, priority, relatedVenueId]) => {
         const existing = places[id];
         const details: TokyoDetails = tokyoDetails[id] ?? {};
         const venue = relatedVenueId ? tokyoDetails[relatedVenueId] : undefined;
@@ -1271,9 +1388,8 @@ export const tokyoPois: TokyoPoi[] = groups.flatMap(
             existing?.googleMapsUrl ??
             `https://www.google.com/maps/search/?${params}`,
         } satisfies TokyoPoi;
-      },
-    ),
-);
+      }),
+  );
 
 export const tokyoPoiById = Object.fromEntries(
   tokyoPois.map((place) => [place.id, place]),

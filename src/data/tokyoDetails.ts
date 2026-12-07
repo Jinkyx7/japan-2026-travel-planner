@@ -91,6 +91,127 @@ function shop(
 }
 
 export const tokyoDetails: Record<string, TokyoDetails> = {
+  "montbell-shinjuku": {
+    address: "東京都渋谷区代々木2-4-9 NMF新宿南口ビル1階",
+    website: "https://store.montbell.jp/search/shopinfo/?shop_no=618937",
+    openingHours: {
+      en: "10:00–21:00; check year-end changes",
+      zh: "10:00–21:00，年末调整以门店为准",
+    },
+    notes: {
+      en: "Camping and hiking equipment. Specific tent stock and erected displays are not confirmed; contact the shop for the target model.",
+      zh: "有露营与登山用品；目标帐篷现货及搭建展示未确认，出发前按型号联系门店。",
+    },
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://store.montbell.jp/search/shopinfo/?shop_no=618937",
+    coordinates: { lat: 35.687435, lng: 139.69928 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E4%BB%A3%E3%80%85%E6%9C%A82-4-9",
+  },
+  "animate-ikebukuro": {
+    address: "東京都豊島区東池袋1-20-7",
+    website: "https://www.animate.co.jp/shop/ikebukuro/",
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://www.animate.co.jp/shop/ikebukuro/",
+    coordinates: { lat: 35.731079, lng: 139.715378 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E6%9D%B1%E6%B1%A0%E8%A2%8B1-20-7",
+  },
+  "daikanyama-tsite": {
+    address: "東京都渋谷区猿楽町17-5",
+    website: "https://store.tsite.jp/daikanyama/english/index.html",
+    notes: {
+      en: "Books, design and cafés. Nearby boutique opening hours vary.",
+      zh: "摄影、艺术书籍与咖啡；周边精品店营业时间各异。",
+    },
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://store.tsite.jp/daikanyama/english/index.html",
+    coordinates: { lat: 35.648823, lng: 139.699509 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E7%8C%BF%E6%A5%BD%E7%94%BA17-5",
+  },
+  "diskunion-ikebukuro": {
+    address: "東京都豊島区東池袋1-1-2",
+    website: "https://diskunion.net/shop/ct/ikebukuro",
+    tags: ["Secondhand"],
+    notes: {
+      en: "New and used CDs and records; optional, depending on shop hours.",
+      zh: "新品与二手 CD、唱片，按门店营业时间选逛。",
+    },
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://diskunion.net/shop/ct/ikebukuro",
+    coordinates: { lat: 35.72979, lng: 139.713379 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E6%9D%B1%E6%B1%A0%E8%A2%8B1-1-2",
+  },
+  "uniqlo-ikebukuro": {
+    address: "東京都豊島区西池袋1-1-25 池袋東武9階・10階",
+    website: "https://map.uniqlo.com/jp/ja/detail/10101436",
+    coordinates: { lat: 35.730378, lng: 139.710589 },
+    mapSourceUrl: "https://www.navitime.co.jp/poi?spot=02301-1400475",
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://map.uniqlo.com/jp/ja/detail/10101436",
+  },
+  "muji-ikebukuro": {
+    address: "東京都豊島区西池袋1-11-1 ルミネ池袋7F",
+    website: "https://www.muji.com/jp/ja/shop/detail/045568",
+    coordinates: { lat: 35.728321, lng: 139.709702 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=東京都豊島区西池袋1-11-1",
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://www.muji.com/jp/ja/shop/detail/045568",
+  },
+  "sunshine-city": {
+    address: "東京都豊島区東池袋3-1",
+    website: "https://sunshinecity.jp/shop/shop_list/field/reg_category/13/",
+    coordinates: { lat: 35.72929, lng: 139.719193 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=東京都豊島区東池袋3-1",
+    notes: {
+      en: "Choose character shops such as KIDDY LAND, Sanrio, Ghibli and Pokémon. This pin marks the complex; shops have individual floors and hours.",
+      zh: "可选 KIDDY LAND、Sanrio、吉卜力、宝可梦等。此定位代表商场，具体门店楼层及营业时间各异。",
+    },
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://sunshinecity.jp/shop/shop_list/field/reg_category/13/",
+  },
+  "minami-aoyama": {
+    address: "東京都港区南青山",
+    website:
+      "https://www.gotokyo.org/en/destinations/western-tokyo/aoyama-and-omotesando/index.html",
+    coordinates: { lat: 35.6646, lng: 139.7155 },
+    mapSourceUrl: "https://www.fallingrain.com/world/JA/40/Minamiaoyama.html",
+    notes: {
+      en: "Approximate neighborhood reference, not a shop entrance. Architecture and street photography toward Omotesando; no museum admission scheduled.",
+      zh: "街区参考定位，不是门店入口。沿南青山至表参道看建筑街拍，不安排美术馆入场。",
+    },
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl:
+      "https://www.gotokyo.org/en/destinations/western-tokyo/aoyama-and-omotesando/index.html",
+  },
+  "tennis-846": {
+    address: "東京都渋谷区道玄坂1-3-8 丸共ビル3階",
+    website: "https://www.tennis846.com/map.html",
+    tags: ["Secondhand"],
+    notes: {
+      en: "Used tennis rackets; check model, grip size, condition, stock and year-end hours.",
+      zh: "二手网球拍；核对型号、握柄尺寸、状况、库存与年末营业。",
+    },
+    lastVerified: "2026-12-07",
+    verificationStatus: "partial",
+    sourceUrl: "https://www.tennis846.com/map.html",
+    coordinates: { lat: 35.658001, lng: 139.699692 },
+    mapSourceUrl:
+      "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E9%81%93%E7%8E%84%E5%9D%821-3-8",
+  },
+
   nact: {
     ...confirmed,
     website: "https://www.nact.jp/english/",

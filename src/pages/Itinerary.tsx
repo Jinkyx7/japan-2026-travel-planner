@@ -32,15 +32,8 @@ import { PaymentBadge, useLinkedExpenses } from "../components/LinkedPayments";
 import { stayExpenseId, stopExpenseTarget } from "../lib/expenseLinks";
 import { accommodationByPlace } from "../data/accommodations";
 import { TokyoExplorer } from "../components/TokyoExplorer";
-import { TokyoTowerSighting } from "../components/TokyoTowerSighting";
 import { tokyoDates, tokyoPoiById } from "../data/tokyoCatalog";
-import {
-  readTowerSighting,
-  tokyoPlan,
-  towerSightingKey,
-  type TokyoPlaceMode,
-  type TowerSighting,
-} from "../lib/tokyoPlan";
+import type { TokyoPlaceMode } from "../lib/tokyoPlan";
 export function Itinerary() {
   const { t, lang } = useApp();
   const [region, setRegion] = useState("all");
@@ -151,15 +144,8 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
   const [tab, setTab] = useState("timeline");
   const [searchParams, setSearchParams] = useSearchParams();
   const tokyoDate = tokyoDates.find((date) => date === day.date);
-  const [sighting, setSighting] = useState(readTowerSighting);
-  const [sightingError, setSightingError] = useState(false);
   const [mapMode, setMapMode] = useState<TokyoPlaceMode>("all");
-  const plan =
-    day.id === "dec-28"
-      ? tokyoPlan(sighting, searchParams.get("plan"))
-      : searchParams.get("plan") === "B"
-        ? "B"
-        : "A";
+  const plan = searchParams.get("plan") === "B" ? "B" : "A";
   const setPlan = (value: string) =>
     setSearchParams(
       (current) => {
@@ -169,26 +155,6 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
       },
       { replace: true },
     );
-
-  function updateSighting(value: TowerSighting) {
-    try {
-      writeStored(towerSightingKey, value);
-      setSighting(value);
-      setSightingError(false);
-      if (day.id === "dec-28" && searchParams.has("plan")) {
-        setSearchParams(
-          (current) => {
-            const next = new URLSearchParams(current);
-            next.delete("plan");
-            return next;
-          },
-          { replace: true },
-        );
-      }
-    } catch {
-      setSightingError(true);
-    }
-  }
 
   function openTokyoMap(mode: TokyoPlaceMode) {
     setMapMode(mode);
@@ -307,36 +273,6 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
           )}
         </nav>
       </div>
-      {(day.id === "dec-25" || day.id === "dec-28") && (
-        <div className="soft-panel tower-panel">
-          <TokyoTowerSighting
-            value={sighting}
-            onChange={updateSighting}
-            error={sightingError}
-          />
-          {day.id === "dec-28" && (
-            <p>
-              {plan === "A"
-                ? t(
-                    "Plan A · Ginza and Marunouchi, or a Shinjuku evening",
-                    "方案 A · 银座与丸之内，或新宿夜游",
-                  )
-                : t(
-                    "Plan B · Shiba Park, Akabanebashi and Tokyo Tower",
-                    "方案 B · 芝公园、赤羽桥与东京铁塔",
-                  )}
-            </p>
-          )}
-          {day.id === "dec-25" && (
-            <p>
-              {t(
-                "The official calendar shows a Christmas light-up tonight. Your sighting sets the suggested evening plan for 28 December.",
-                "官方日历显示当晚有圣诞特别灯光。实际观赏结果将用于推荐 12 月 28 日的晚间方案。",
-              )}
-            </p>
-          )}
-        </div>
-      )}
       <Tabs
         value={tab}
         onChange={(value) => {

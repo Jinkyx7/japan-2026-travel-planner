@@ -8,24 +8,33 @@ import {
   tokyoPlan,
 } from "../src/lib/tokyoPlan";
 
-test("the Tokyo Tower sighting and manual override choose the December 28 plan", () => {
+test("legacy plan preferences cannot restore cancelled Tokyo stops", () => {
   assert.equal(tokyoPlan(""), "B");
   assert.equal(tokyoPlan("not-yet"), "B");
   assert.equal(tokyoPlan("seen"), "A");
   assert.equal(tokyoPlan("seen", "B"), "B");
   assert.equal(tokyoPlan("not-yet", "A"), "A");
   assert.ok(!mainTokyoPlaceIds(itinerary, "A").has("tokyo-tower"));
-  assert.ok(mainTokyoPlaceIds(itinerary, "B").has("tokyo-tower"));
+  assert.ok(!mainTokyoPlaceIds(itinerary, "B").has("tokyo-tower"));
+  for (const plan of ["A", "B"] as const) {
+    const ids = mainTokyoPlaceIds(itinerary, plan);
+    for (const id of [
+      "shibuya-sky",
+      "oi-flea",
+      "montbell-okachimachi",
+      "shiba-park",
+      "uniqlo-ginza",
+      "muji-ginza",
+    ])
+      assert.ok(!ids.has(id), id);
+  }
 });
 
 test("Tokyo event venues, optional shopping and the fireworks cutoff stay distinct", () => {
   assert.equal(new Set(tokyoPois.map(({ id }) => id)).size, tokyoPois.length);
   const day = itinerary.find(({ id }) => id === "dec-26")!;
   const mainIds = mainTokyoPlaceIds([day], "A");
-  assert.equal(
-    tokyoPlaceMode(tokyoPoiById["montbell-okachimachi"], mainIds),
-    "main",
-  );
+  assert.equal(tokyoPlaceMode(tokyoPoiById["sunshine-city"], mainIds), "main");
   const nearbyMontbell = tokyoPoiById["montbell-ikebukuro"];
   assert.equal(nearbyMontbell.dates.length, 0);
   assert.ok(nearbyMontbell.coordinates);
@@ -34,16 +43,13 @@ test("Tokyo event venues, optional shopping and the fireworks cutoff stay distin
     tokyoPlaceMode(tokyoPoiById["montbell-machida"], mainIds),
     "extra",
   );
-  assert.equal(
-    tokyoPlaceMode(tokyoPoiById["radio-kaikan"], mainIds),
-    "optional",
-  );
+  assert.equal(tokyoPoiById["radio-kaikan"], undefined);
   assert.equal(tokyoPlaceMode(tokyoPoiById["fujiya"], mainIds), "extra");
   assert.deepEqual(
     day.items
       .filter(({ emphasis }) => emphasis === "deadline")
       .map(({ time }) => time),
-    ["15:30", "17:00", "18:00"],
+    ["15:00–15:30", "17:00", "18:00"],
   );
   assert.equal(
     day.items.find(({ emphasis }) => emphasis === "must-do")?.time,
@@ -54,4 +60,37 @@ test("Tokyo event venues, optional shopping and the fireworks cutoff stay distin
     tokyoPoiById["odaiba-park"].coordinates,
   );
   assert.equal(tokyoPoiById["odaiba-fireworks"].relatedVenueId, "odaiba-park");
+});
+
+test("shopping dates and the new neighborhood route agree with map pins", () => {
+  const shinjuku = itinerary.find(({ id }) => id === "dec-27")!;
+  assert.equal(shinjuku.items[0].placeId, "montbell-shinjuku");
+  assert.ok(shinjuku.items.some(({ placeId }) => placeId === "alpen"));
+  const walk = itinerary.find(({ id }) => id === "dec-28")!;
+  assert.deepEqual(
+    walk.items.filter(({ placeId }) => placeId).map(({ placeId }) => placeId),
+    [
+      "daikanyama-tsite",
+      "tennis-846",
+      "minami-aoyama",
+      "2nd-street-omote",
+      "cosme-tokyo",
+    ],
+  );
+  for (const day of ["dec-26", "dec-27", "dec-28"]) {
+    const tripDay = itinerary.find(({ id }) => id === day)!;
+    for (const item of tripDay.items) {
+      for (const id of [item.placeId, ...(item.relatedPlaceIds ?? [])].filter(
+        Boolean,
+      ) as string[]) {
+        const poi = tokyoPoiById[id];
+        assert.ok(poi, id);
+        assert.ok(
+          poi.dates.includes(tripDay.date as (typeof poi.dates)[number]),
+          `${day}: ${id}`,
+        );
+        assert.ok(poi.coordinates, id);
+      }
+    }
+  }
 });
