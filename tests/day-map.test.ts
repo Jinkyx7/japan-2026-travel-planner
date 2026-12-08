@@ -31,3 +31,17 @@ test("food suggestions retain timeline numbering and do not duplicate planned me
     1,
   );
 });
+
+test("the confirmed Christmas Eve dinner has a restaurant map pin", () => {
+  const day = itinerary.find((d) => d.id === "dec-24")!;
+  const dinner = day.items.find((item) => item.id === "dinner")!;
+  assert.equal(dinner.time, "19:30");
+  assert.equal(dinner.placeId, "noahs-ark-sapporo");
+  assert.match(dinner.note!.en, /Confirmed for 3/);
+  assert.match(dinner.note!.zh, /已确认 3 人/);
+  for (const plan of ["A", "B"]) {
+    const pins = dayMapPlaces(day, plan).filter((p) => p.id === dinner.placeId);
+    assert.equal(pins.length, 1);
+    assert.equal(pins[0].category, "restaurant");
+  }
+});

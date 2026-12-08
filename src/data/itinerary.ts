@@ -911,8 +911,8 @@ const updatedDays = [
     },
     nameJa: "札幌",
     summary: {
-      en: "Morning at Shiroi Koibito Park · Afternoon underground shopping",
-      zh: "上午白色恋人公园 · 下午地下街购物",
+      en: "Shiroi Koibito Park · Underground shopping · Christmas Eve seafood dinner",
+      zh: "白色恋人公园 · 地下街购物 · 平安夜海鲜晚餐",
     },
     accommodationId: "susukino",
     items: [
@@ -1000,12 +1000,17 @@ const updatedDays = [
       },
       {
         id: "dinner",
-        time: "19:30–20:30",
-        title: {
-          en: "Dinner",
-          zh: "晚餐",
-        },
+        time: "19:30",
+        title: l(
+          "Christmas Eve dinner at Noah’s Ark",
+          "诺亚方舟平安夜晚餐",
+        ),
+        placeId: "noahs-ark-sapporo",
         kind: "food",
+        note: l(
+          "Confirmed for 3 at a non-smoking table. Ushio charcoal-grilled seafood course, ¥6,600 per person (¥19,800 total, tax included); drinks extra. Minami 8-jō Nishi 4-chōme, Chūō-ku, Sapporo, along the Kamokamo River. One minute on foot from Nakajima-Kōen Station Exit 2.",
+          "已确认 3 人禁烟桌席。「潮」炭烤海鲜套餐每人 ¥6,600，合计 ¥19,800（含税），饮料另计。札幌市中央区南8条西4丁目鸭鸭川沿岸，从中岛公园站2号出口步行约1分钟。",
+        ),
       },
     ],
     note: {

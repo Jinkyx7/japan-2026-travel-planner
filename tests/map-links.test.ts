@@ -15,7 +15,7 @@ import {
 import { itinerary } from "../src/data/itinerary";
 
 test("every place link has a specific venue ID or a labelled single coordinate pin", () => {
-  assert.equal(Object.keys(places).length, 40);
+  assert.equal(Object.keys(places).length, 41);
   for (const place of Object.values(places)) {
     const url = new URL(place.googleMapsUrl);
     assert.equal(url.origin, "https://www.google.com");

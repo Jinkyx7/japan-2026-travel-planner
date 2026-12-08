@@ -61,6 +61,15 @@ export const mapLocations: Record<
     googlePlaceId: "ChIJDUy5PZ0pC18REeyVlRZ3GTw",
     mapQuery: "Sapporo Chikagai AURORA TOWN, Sapporo, Hokkaido, Japan",
   },
+  "noahs-ark-sapporo": {
+    coordinates: { lat: 43.0498883, lng: 141.3539443 },
+    mapQuery:
+      "北の海鮮炙り ノアの箱舟, 南8条西4丁目, 札幌市中央区, 北海道",
+    mapReference: {
+      en: "The pin marks the restaurant building on the Kamokamo River.",
+      zh: "地图标记为鸭鸭川沿岸的餐厅建筑。",
+    },
+  },
   "shiroi-koibito": {
     coordinates: {
       lat: 43.0888751,

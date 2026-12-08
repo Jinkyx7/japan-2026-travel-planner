@@ -87,6 +87,17 @@ const rows: Row[] = [
     141.353,
   ],
   [
+    "noahs-ark-sapporo",
+    "Noah’s Ark Sapporo",
+    "札幌诺亚方舟",
+    "北の海鮮炙り ノアの箱舟",
+    "restaurant",
+    "Sapporo",
+    43.0498883,
+    141.3539443,
+    "https://noanoa.owst.jp/map",
+  ],
+  [
     "shiroi-koibito",
     "Shiroi Koibito Park",
     "白色恋人公园",
