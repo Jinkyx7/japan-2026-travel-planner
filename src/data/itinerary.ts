@@ -330,8 +330,8 @@ const updatedDays = [
     },
     nameJa: "札幌",
     summary: {
-      en: "Beer Museum · Factory Christmas tree · Tanukikoji · Susukino",
-      zh: "啤酒博物馆 · Factory圣诞树 · 狸小路 · 薄野",
+      en: "Beer Museum · Factory Christmas tree · Tanukikoji · Jingisukan dinner",
+      zh: "啤酒博物馆 · Factory圣诞树 · 狸小路 · 成吉思汗烤羊肉",
     },
     accommodationId: "susukino",
     items: [
@@ -457,7 +457,7 @@ const updatedDays = [
       },
       {
         id: "shopping",
-        time: "17:15–19:30",
+        time: "17:15–17:45",
         title: l("Tanukikoji shopping", "狸小路购物"),
         placeId: "tanukikoji",
         note: l(
@@ -467,12 +467,15 @@ const updatedDays = [
       },
       {
         id: "dinner",
-        time: "19:30+",
-        title: l("Dinner in Susukino", "薄野晚餐"),
+        time: "18:00",
+        title: l(
+          "Jingisukan dinner at SAPPORO HITSUJIKOJI",
+          "SAPPORO HITSUJIKOJI 成吉思汗烤羊肉晚餐",
+        ),
         kind: "food",
         note: l(
-          "Choose a restaurant near Tanukikoji or in Susukino.",
-          "在狸小路附近或薄野选择餐厅。",
+          "Confirmed for 3 at a non-smoking table. Chef’s choice, food only, ¥4,400 per person (¥13,200 total, tax included). 2F, Tōei Building, 5-2 Minami 2-jō Nishi 8-chōme, Chūō-ku, Sapporo.",
+          "已确认 3 人禁烟桌席。主厨搭配套餐，仅餐食，每人 ¥4,400，合计 ¥13,200（含税）。札幌市中央区南2条西8丁目5-2，藤栄ビル 2 楼。",
         ),
       },
       {
@@ -1256,8 +1259,8 @@ const timelineSummaries: Record<string, Localized> = {
     "提前到中庭，观看约5分钟的音乐灯光秀。",
   ),
   "dec-21/to-tanukikoji": l(
-    "Walk to Tanukikoji for shopping until 19:30.",
-    "步行前往狸小路，购物至19:30。",
+    "Walk to Tanukikoji for shopping before the 18:00 dinner.",
+    "步行前往狸小路，在 18:00 晚餐前购物。",
   ),
   "dec-25/airbnb-to-airport": l(
     "Target JR 06:29, domestic terminal around 07:20. Backup 06:42 train.",
