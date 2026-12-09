@@ -474,8 +474,8 @@ const updatedDays = [
         ),
         kind: "food",
         note: l(
-          "Confirmed for 3 at a non-smoking table. Chef’s choice, food only, ¥4,400 per person (¥13,200 total, tax included). 2F, Tōei Building, 5-2 Minami 2-jō Nishi 8-chōme, Chūō-ku, Sapporo.",
-          "已确认 3 人禁烟桌席。主厨搭配套餐，仅餐食，每人 ¥4,400，合计 ¥13,200（含税）。札幌市中央区南2条西8丁目5-2，藤栄ビル 2 楼。",
+          "Non-smoking table. The restaurant is on the second floor of the Tōei Building, a short walk from Tanukikoji.",
+          "禁烟桌席。餐厅位于藤栄ビル 2 楼，从狸小路步行可到。",
         ),
       },
       {
@@ -1008,8 +1008,8 @@ const updatedDays = [
         placeId: "noahs-ark-sapporo",
         kind: "food",
         note: l(
-          "Confirmed for 3 at a non-smoking table. Ushio charcoal-grilled seafood course, ¥6,600 per person (¥19,800 total, tax included); drinks extra. Minami 8-jō Nishi 4-chōme, Chūō-ku, Sapporo, along the Kamokamo River. One minute on foot from Nakajima-Kōen Station Exit 2.",
-          "已确认 3 人禁烟桌席。「潮」炭烤海鲜套餐每人 ¥6,600，合计 ¥19,800（含税），饮料另计。札幌市中央区南8条西4丁目鸭鸭川沿岸，从中岛公园站2号出口步行约1分钟。",
+          "Confirmed for 3 at a non-smoking table. The restaurant is by the Kamokamo River, a one-minute walk from Nakajima-Kōen Station Exit 2.",
+          "已确认 3 人禁烟桌席。餐厅在鸭鸭川沿岸，从中岛公园站 2 号出口步行约 1 分钟。",
         ),
       },
     ],

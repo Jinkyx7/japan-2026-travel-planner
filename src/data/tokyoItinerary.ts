@@ -29,21 +29,21 @@ export const christmasStops = [
   ),
   stop(
     "roppongi-market",
-    "~18:20–19:20",
+    "~18:20–19:10",
     "Roppongi Hills Christmas Market",
     "六本木 Hills 圣诞市集",
     {
       placeId: "roppongi-market",
       kind: "food",
       note: l(
-        "Allow 15–20 minutes to walk from the museum to O-Yane Plaza. Browse the stalls and have dinner before the market closes at 21:00.",
-        "从美术馆步行到大屋顶广场留 15–20 分钟，逛市集、吃晚餐。市集 21:00 结束。",
+        "Allow 15–20 minutes to walk from the museum to O-Yane Plaza. Browse the stalls or grab a light snack; dinner is booked after the lights. The market closes at 21:00.",
+        "从美术馆步行到大屋顶广场留 15–20 分钟，逛摊位或吃点小食，正式晚餐已订在赏灯之后。市集 21:00 结束。",
       ),
     },
   ),
   stop(
     "keyakizaka",
-    "~19:30–20:00",
+    "~19:15–19:40",
     "Keyakizaka illumination & Tokyo Tower view",
     "榉坂通灯饰与东京铁塔远景",
     {
@@ -51,6 +51,19 @@ export const christmasStops = [
       note: l(
         "The SNOW & BLUE display runs until 22:00. Tokyo Tower lists a Christmas light-up from sunset to midnight. Enjoy the distant tower view from Keyakizaka; there is no separate Tokyo Tower visit planned.",
         "蓝白灯饰持续至 22:00。东京铁塔官方列出日落至午夜的圣诞特别灯光。在榉坂欣赏铁塔远景，不另安排东京铁塔专程拍摄。",
+      ),
+    },
+  ),
+  stop(
+    "futago-dinner",
+    "20:00",
+    "Futago Roppongi · wagyu yakiniku",
+    "六本木 Futago · 和牛烧肉",
+    {
+      kind: "food",
+      note: l(
+        "Dinner is booked at Futago Roppongi, on the second floor near Roppongi Station. Leave Keyakizaka around 19:40 so there is time to walk over.",
+        "晚餐已订六本木 Futago，位于六本木站附近的 2 楼。建议约 19:40 离开榉坂，留出步行时间。",
       ),
     },
   ),
@@ -336,7 +349,7 @@ const dec28: TripDay = {
     ),
     stop(
       "cosme",
-      "~18:15–19:45",
+      "~18:15–19:00",
       "@cosme TOKYO flagship · must-do",
       "@cosme TOKYO 旗舰店 · 必去",
       {
@@ -350,14 +363,14 @@ const dec28: TripDay = {
     ),
     stop(
       "dinner-and-pack",
-      "~19:45 onward",
-      "Dinner, return to Ikebukuro and pack",
-      "晚餐、回池袋整理行李",
+      "19:30",
+      "Ikebukuro Sushi Sora · omakase dinner",
+      "池袋寿司・空 · Omakase 晚餐",
       {
         kind: "food",
         note: l(
-          "Keep enough time to pack for tomorrow's Narita flight. Optional shops may be dropped if the day runs late.",
-          "明天成田出发，今晚留时间收拾行李；时间不够就删减可选店铺。",
+          "Leave @cosme by 19:00 and allow about 20–30 minutes for the train and walk. The restaurant is a one-minute walk from JR Ikebukuro East Exit. Non-smoking counter; seating is 90 minutes. Pack for Narita after dinner.",
+          "最晚 19:00 离开 @cosme，地铁及步行预留约 20–30 分钟。从 JR 池袋站东口步行约 1 分钟。禁烟吧台，用餐限 90 分钟；饭后回去收拾行李。",
         ),
       },
     ),

@@ -3952,3 +3952,12 @@ body:has(.map-stage[open]) { overflow: hidden; }
   font-size: .76rem;
   color: var(--muted);
 }
+
+.dinner-menu {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+  margin-block: 0.5rem 0.75rem;
+}
+.dinner-menu li + li {
+  margin-top: 0.35rem;
+}

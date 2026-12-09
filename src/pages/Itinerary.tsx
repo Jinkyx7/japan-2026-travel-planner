@@ -1,3 +1,4 @@
+import { dinners, formatYen } from "../data/dining";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -295,6 +296,7 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
           <div className="day-columns">
             <section className="timeline">
               {items.map((item) => {
+                const dinner = dinners[`${day.id}/${item.id}`];
                 const Icon = {
                   train: TrainFront,
                   bus: Bus,
@@ -346,6 +348,20 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                         </span>
                       )}
                       {place && <span className="ja">{place.nameJa}</span>}
+                      {dinner && (
+                        <>
+                          <span className="confirmed">
+                            {t("Confirmed · JST", "已确认 · 日本时间")}
+                          </span>
+                          <p>
+                            {dinner.course[lang]} ·{" "}
+                            {t(
+                              `${formatYen(dinner.perPerson)} per person · ${formatYen(dinner.perPerson * dinner.guests)} for ${dinner.guests}`,
+                              `${formatYen(dinner.perPerson)}／人 · ${dinner.guests} 人合计 ${formatYen(dinner.perPerson * dinner.guests)}`,
+                            )}
+                          </p>
+                        </>
+                      )}
                       {(item.summary ?? item.note) && (
                         <p>{(item.summary ?? item.note)![lang]}</p>
                       )}

@@ -1,3 +1,4 @@
+import { dinners, formatYen } from "../data/dining";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -35,6 +36,7 @@ export function StopDetail() {
   const place = item.placeId
     ? (places[item.placeId] ?? tokyoPoiById[item.placeId])
     : undefined;
+  const dinner = dinners[`${day.id}/${item.id}`];
   const transport = item.transport;
   const photo = stopPhoto(day, item);
   const expenseTarget = stopExpenseTarget(day, item);
@@ -72,6 +74,7 @@ export function StopDetail() {
           {item.timeLabel?.[lang] ??
             item.time ??
             t("Flexible timing", "时间灵活安排")}
+          {dinner && ` · ${t("JST", "日本时间")}`}
         </span>
       </div>
       <section className="stop-detail-panel">
@@ -121,12 +124,66 @@ export function StopDetail() {
             </div>
           </>
         ) : (
-          <p>
-            {t(
-              "The exact location has not been added yet.",
-              "具体地点尚未添加。",
-            )}
-          </p>
+          !dinner && (
+            <p>
+              {t(
+                "The exact location has not been added yet.",
+                "具体地点尚未添加。",
+              )}
+            </p>
+          )
+        )}
+        {dinner && (
+          <div className="stop-section">
+            <span className="confirmed">
+              {t("Reservation confirmed", "订位已确认")}
+            </span>
+            <h2>{dinner.course[lang]}</h2>
+            <p>
+              <strong>
+                {t(
+                  `${formatYen(dinner.perPerson)} per person · ${formatYen(dinner.perPerson * dinner.guests)} for ${dinner.guests} guests`,
+                  `${formatYen(dinner.perPerson)}／人 · ${dinner.guests} 人合计 ${formatYen(dinner.perPerson * dinner.guests)}`,
+                )}
+              </strong>
+            </p>
+            <p>{dinner.terms[lang]}</p>
+            <h3>{t("What the course includes", "套餐包含什么")}</h3>
+            <ul className="dinner-menu">
+              {dinner.menu.map((dish) => (
+                <li key={dish.en}>{dish[lang]}</li>
+              ))}
+            </ul>
+            <p>
+              {t(
+                "The menu can change with seasonal supply.",
+                "菜单可能根据当季供货调整。",
+              )}
+            </p>
+            <p>{dinner.address}</p>
+            <div className="restaurant-links">
+              <a
+                className="text-link"
+                href={dinner.courseUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("View the original course menu", "查看套餐原文与价格")}
+                <ArrowUpRight size={14} />
+              </a>
+              {!place && (
+                <a
+                  className="text-link"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dinner.mapQuery + " " + dinner.address)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("Open Google Maps", "打开 Google 地图")}
+                  <ArrowUpRight size={14} />
+                </a>
+              )}
+            </div>
+          </div>
         )}
         {item.relatedPlaceIds && (
           <div className="stop-section">
