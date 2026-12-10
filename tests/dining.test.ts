@@ -5,7 +5,7 @@ import { dinners, formatYen } from "../src/data/dining";
 
 test("confirmed dinner courses match their itinerary stops, group totals and public menus", () => {
   const expected = [
-    ["dec-21", "dinner", "18:00", "¥13,200", "course_cnod09/"],
+    ["dec-21", "dinner", "19:00", "", "menu_honten/"],
     ["dec-24", "dinner", "19:30", "¥19,800", "course_cnod01/"],
     ["dec-25", "futago-dinner", "20:00", "¥21,420", "course_cnod06/"],
     ["dec-28", "dinner-and-pack", "19:30", "¥26,334", "plan11992101"],
@@ -19,7 +19,14 @@ test("confirmed dinner courses match their itinerary stops, group totals and pub
     assert.equal(item?.kind, "food");
     const dinner = dinners[`${dayId}/${itemId}`]!;
     assert.equal(dinner.guests, 3);
-    assert.equal(formatYen(dinner.perPerson * dinner.guests), total);
+    if (dayId === "dec-21") {
+      assert.equal(dinner.perPerson, null);
+      assert.match(dinner.budget?.zh ?? "", /预算约/);
+      assert.match(item?.title.zh ?? "", /ひげのうし/);
+    } else {
+      assert.ok(dinner.perPerson !== null);
+      assert.equal(formatYen(dinner.perPerson * dinner.guests), total);
+    }
     assert.ok(
       dinner.menu.length >= 3 && dinner.menu.every(({ en, zh }) => en && zh),
     );

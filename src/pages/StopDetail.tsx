@@ -141,14 +141,20 @@ export function StopDetail() {
             <h2>{dinner.course[lang]}</h2>
             <p>
               <strong>
-                {t(
-                  `${formatYen(dinner.perPerson)} per person · ${formatYen(dinner.perPerson * dinner.guests)} for ${dinner.guests} guests`,
-                  `${formatYen(dinner.perPerson)}／人 · ${dinner.guests} 人合计 ${formatYen(dinner.perPerson * dinner.guests)}`,
-                )}
+                {dinner.perPerson === null
+                  ? dinner.budget?.[lang]
+                  : t(
+                      `${formatYen(dinner.perPerson)} per person · ${formatYen(dinner.perPerson * dinner.guests)} for ${dinner.guests} guests`,
+                      `${formatYen(dinner.perPerson)}／人 · ${dinner.guests} 人合计 ${formatYen(dinner.perPerson * dinner.guests)}`,
+                    )}
               </strong>
             </p>
             <p>{dinner.terms[lang]}</p>
-            <h3>{t("What the course includes", "套餐包含什么")}</h3>
+            <h3>
+              {dinner.perPerson === null
+                ? t("What you can order", "可以点什么")
+                : t("What the course includes", "套餐包含什么")}
+            </h3>
             <ul className="dinner-menu">
               {dinner.menu.map((dish) => (
                 <li key={dish.en}>{dish[lang]}</li>
@@ -168,7 +174,9 @@ export function StopDetail() {
                 target="_blank"
                 rel="noreferrer"
               >
-                {t("View the original course menu", "查看套餐原文与价格")}
+                {dinner.perPerson === null
+                  ? t("View the restaurant menu", "查看餐厅菜单与价格")
+                  : t("View the original course menu", "查看套餐原文与价格")}
                 <ArrowUpRight size={14} />
               </a>
               {!place && (

@@ -355,10 +355,12 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                           </span>
                           <p>
                             {dinner.course[lang]} ·{" "}
-                            {t(
-                              `${formatYen(dinner.perPerson)} per person · ${formatYen(dinner.perPerson * dinner.guests)} for ${dinner.guests}`,
-                              `${formatYen(dinner.perPerson)}／人 · ${dinner.guests} 人合计 ${formatYen(dinner.perPerson * dinner.guests)}`,
-                            )}
+                            {dinner.perPerson === null
+                              ? dinner.budget?.[lang]
+                              : t(
+                                  `${formatYen(dinner.perPerson)} per person · ${formatYen(dinner.perPerson * dinner.guests)} for ${dinner.guests}`,
+                                  `${formatYen(dinner.perPerson)}／人 · ${dinner.guests} 人合计 ${formatYen(dinner.perPerson * dinner.guests)}`,
+                                )}
                           </p>
                         </>
                       )}

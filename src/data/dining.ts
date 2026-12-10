@@ -4,7 +4,8 @@ const l = (en: string, zh: string): Localized => ({ en, zh });
 
 export type Dinner = {
   course: Localized;
-  perPerson: number;
+  perPerson: number | null;
+  budget?: Localized;
   guests: number;
   terms: Localized;
   menu: Localized[];
@@ -17,32 +18,37 @@ export const formatYen = (yen: number) => `¥${yen.toLocaleString("en-NZ")}`;
 
 export const dinners: Record<string, Dinner | undefined> = {
   "dec-21/dinner": {
-    course: l("Lamb omakase · food only", "主厨羊肉套餐 · 仅餐食"),
-    perPerson: 4400,
+    course: l(
+      "Table only · à la carte Jingisukan",
+      "仅订座 · 单点成吉思汗烤羊肉",
+    ),
+    perPerson: null,
+    budget: l(
+      "Estimated ¥5,000–6,000 per person · ¥15,000–18,000 for 3",
+      "预算约 ¥5,000–6,000／人 · 3 人约 ¥15,000–18,000",
+    ),
     guests: 3,
-    terms: l("Tax included; drinks extra.", "含税，饮料另计。"),
+    terms: l(
+      "No prepaid course. Pay for what you order; the restaurant lists a ¥429 starter charge per guest (tax included). The table is reserved for 90 minutes. Same-day cancellation without notice: ¥3,000 per guest.",
+      "未预付、未订套餐，按实际点单结账。餐厅公布的开胃小菜费为 ¥429／人（含税）。用餐限时 90 分钟；当天取消未通知店家，收 ¥3,000／人。",
+    ),
     menu: [
       l(
-        "Appetiser of the day, lamb yukhoe and a mini lamb burger",
-        "当日前菜、韩式生拌羊肉、迷你羊肉汉堡",
+        "Tabletop Jingisukan lamb grill with the house sauce",
+        "桌上自烤成吉思汗羊肉，配店家秘制酱汁",
       ),
       l(
-        "Salted lamb tongue and Jingisukan grill with two cuts of lamb and vegetables",
-        "盐味羊舌、两种羊肉配蔬菜的成吉思汗烤肉",
+        "Order individual cuts or a lamb assortment",
+        "可单点不同部位，或点羊肉拼盘",
       ),
       l(
-        "Lamb rump with cheese fondue, lamb fillet with Hokkaido wasabi and herb-grilled lamb",
-        "羊臀肉配芝士火锅、羊菲力配北海道山葵、香草烤羊肉",
+        "Vegetables, sides and drinks are ordered separately",
+        "蔬菜、配菜和饮料可另点",
       ),
-      l(
-        "Lamb heart, briefly grilled rolled lamb and sukiyaki-style grilled lamb",
-        "羊心、羊肉卷烤涮、寿喜烧风味烤羊肉",
-      ),
-      l("Baked curry risotto", "焗咖喱炖饭"),
     ],
-    address: "札幌市中央区南2条西8丁目5-2 藤栄ビル 2F",
-    mapQuery: "SAPPORO HITSUJIKOJI",
-    courseUrl: "https://www.hotpepper.jp/strJ004591743/course_cnod09/",
+    address: "札幌市中央区南3条西5丁目35-3",
+    mapQuery: "ジンギスカン ひげのうし 本店",
+    courseUrl: "https://www.higenoushi.com/menu_honten/",
   },
   "dec-24/dinner": {
     course: l(

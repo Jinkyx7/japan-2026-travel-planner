@@ -467,15 +467,15 @@ const updatedDays = [
       },
       {
         id: "dinner",
-        time: "18:00",
+        time: "19:00",
         title: l(
-          "Jingisukan dinner at SAPPORO HITSUJIKOJI",
-          "SAPPORO HITSUJIKOJI 成吉思汗烤羊肉晚餐",
+          "Jingisukan dinner at Hige no Ushi Honten",
+          "ひげのうし 本店 · 成吉思汗烤羊肉晚餐",
         ),
         kind: "food",
         note: l(
-          "Non-smoking table. The restaurant is on the second floor of the Tōei Building, a short walk from Tanukikoji.",
-          "禁烟桌席。餐厅位于藤栄ビル 2 楼，从狸小路步行可到。",
+          "Non-smoking table for three beside Tanukikoji 5-chome. Time shown is Japan local time.",
+          "3 位禁烟桌席，餐厅在狸小路 5 丁目旁。时间为日本当地时间。",
         ),
       },
       {
