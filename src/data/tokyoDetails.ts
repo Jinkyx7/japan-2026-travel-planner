@@ -885,6 +885,17 @@ export const tokyoDetails: Record<string, TokyoDetails> = {
       ),
     ],
   },
+  "pit-inn": {
+    address: "東京都新宿区新宿2-12-4 アコード新宿 B1",
+    mapQuery: "新宿ピットイン 東京都新宿区新宿2-12-4",
+    website: "https://pit-inn.com/artist_live_info/261227yoruotomo/",
+    sourceUrl: "https://pit-inn.com/ticket/",
+    openingHours: l("18:00 ticket collection · 19:00 doors · 19:30 show (JST)", "18:00 取票 · 19:00 开门 · 19:30 开演（日本时间）"),
+    ticketPrice: l("¥5,500 each · ¥16,500 for three, one drink per person", "每人 ¥5,500 · 三人 ¥16,500，每人含一杯饮品"),
+    reservationRequired: true,
+    lastVerified: "2026-12-11",
+    verificationStatus: "verified",
+  },
   "kitamura-shinjuku": {
     website: "https://www.kitamuracamera.jp/",
     address: "東京都新宿区新宿3-26-14",

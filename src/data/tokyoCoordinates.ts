@@ -26,6 +26,7 @@ export const tokyoCoordinates: Record<string, MapRecord> = {
   alpen: [35.693319, 139.700843, navi("00004-13119800011")],
   "lumine-2": [35.689422, 139.701242, navi("02301-1400733")],
   newoman: [35.688855, 139.701834, navi("02301-1400514")],
+  "pit-inn": [35.690456, 139.707474, gsi("東京都新宿区新宿2丁目12-4")],
   "kitamura-shinjuku": [
     35.6917972,
     139.7023733,

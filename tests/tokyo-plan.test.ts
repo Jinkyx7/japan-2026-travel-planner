@@ -66,6 +66,15 @@ test("shopping dates and the new neighborhood route agree with map pins", () => 
   const shinjuku = itinerary.find(({ id }) => id === "dec-27")!;
   assert.equal(shinjuku.items[0].placeId, "montbell-shinjuku");
   assert.ok(shinjuku.items.some(({ placeId }) => placeId === "alpen"));
+  const jazz = shinjuku.items.at(-1)!;
+  assert.equal(jazz.id, "pit-inn");
+  assert.equal(jazz.emphasis, "booking");
+  assert.ok(shinjuku.items.findIndex(({ id }) => id === "compare-cameras") < shinjuku.items.indexOf(jazz));
+  for (const lang of ["en", "zh"] as const) {
+    assert.match(jazz.summary![lang], /18:00.*19:00.*19:30.*¥16,500/);
+    assert.match(jazz.note![lang], /Visa.*Mastercard/);
+  }
+  assert.match(tokyoPoiById["pit-inn"].website!, /pit-inn\.com/);
   const walk = itinerary.find(({ id }) => id === "dec-28")!;
   assert.deepEqual(
     walk.items.filter(({ placeId }) => placeId).map(({ placeId }) => placeId),

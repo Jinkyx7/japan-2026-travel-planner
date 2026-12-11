@@ -145,6 +145,14 @@ const groups: {
         "outdoor",
         "P1",
       ],
+      [
+        "pit-inn",
+        "Shinjuku PIT INN",
+        "新宿 PIT INN 爵士俱乐部",
+        "新宿ピットイン",
+        "seasonal",
+        "P1",
+      ],
     ],
   },
   {
