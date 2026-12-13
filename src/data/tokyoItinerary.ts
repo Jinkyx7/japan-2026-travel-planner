@@ -187,8 +187,8 @@ const dec27: TripDay = {
   accommodationId: "ikebukuro",
   name: l("Shinjuku Gear, Used Cameras & Jazz", "新宿户外装备、二手相机与爵士"),
   summary: l(
-    "Montbell first · Alpen TOKYO · used cameras · Shinjuku PIT INN at 19:30",
-    "先逛 Montbell 新宿南口店 · Alpen TOKYO · 二手相机 · 19:30 新宿 PIT INN",
+    "Montbell first · Alpen TOKYO · used cameras · PIT INN confirmed for 3: collect tickets from 18:00, show at 19:30",
+    "先逛 Montbell 新宿南口店 · Alpen TOKYO · 二手相机 · PIT INN 已确认 3 人：18:00 起取票，19:30 开演",
   ),
   note: l(
     "Outdoor shopping is moved earlier so 28 December remains available for a return visit if needed. Protect time for tent questions and fitting; L-Breath and additional camera shops are optional, not a checklist to complete.",
@@ -263,8 +263,8 @@ const dec27: TripDay = {
           "已确认 3 人。日本时间 18:00 起付款取票，19:00 开门，19:30 开演。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。",
         ),
         note: l(
-          "After camera shopping, head to the B1 counter at Accord Shinjuku (2-12-4 Shinjuku) before doors open. Give the reservation name or show the confirmation email. Tickets are ¥5,500 each (¥16,500 for three, including one drink per person). Pay at the counter, with no booking fee or advance payment; bring ¥16,500 in cash as backup, as Visa and Mastercard are not confirmed for this booking. At 19:00, wait on B1 for staff to call names in booking order. Seating is unassigned, so arrive early if you want to sit together. Take the Fukutoshin Line from Shinjuku-sanchome back to Ikebukuro after the show.",
-          "逛完相机店，开门前到新宿 2-12-4 Accord Shinjuku 大楼 B1 柜台，报订位姓名或出示确认邮件。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。柜台付款，无预付或手续费；这笔订位未核实可刷 Visa 或 Mastercard，建议备好 ¥16,500 日元现金。19:00 在 B1 等工作人员按订位顺序叫名字。座位不指定，想坐一起就早点到。散场后可从新宿三丁目搭副都心线回池袋。",
+          "After camera shopping, head to the B1 counter at Accord Shinjuku (2-12-4 Shinjuku) before doors open. Give the reservation name or show the confirmation email. Tickets are ¥5,500 each (¥16,500 for three, including one drink per person). Pay at the counter, with no booking fee or advance payment; bring ¥16,500 in cash as backup, as Visa and Mastercard are not confirmed for this booking. At 19:00, wait on B1 for staff to call names in booking order. Seating is unassigned, so arrive early if you want to sit together. If your group size changes, contact the venue by 26 December (Japan time). Take the Fukutoshin Line from Shinjuku-sanchome back to Ikebukuro after the show.",
+          "逛完相机店，开门前到新宿 2-12-4 Accord Shinjuku 大楼 B1 柜台，报订位姓名或出示确认邮件。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。柜台付款，无预付或手续费；这笔订位未核实可刷 Visa 或 Mastercard，建议备好 ¥16,500 日元现金。19:00 在 B1 等工作人员按订位顺序叫名字。座位不指定，想坐一起就早点到。若人数有变，请最晚在 12 月 26 日（日本时间）联系场地。散场后可从新宿三丁目搭副都心线回池袋。",
         ),
       },
     ),
