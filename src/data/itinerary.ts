@@ -502,8 +502,8 @@ const updatedDays = [
     },
     nameJa: "小樽 · おたる",
     summary: {
-      en: "Seafood breakfast · Mt. Tengu · Sakaimachi · Canal photography",
-      zh: "海鲜早餐 · 天狗山 · 堺町通 · 运河拍照",
+      en: "Seafood breakfast · Mt. Tengu · Sakaimachi · Canal blue hour · Candle Night",
+      zh: "海鲜早餐 · 天狗山 · 堺町通 · 运河蓝调 · 烛光夜",
     },
     accommodationId: "susukino",
     items: [
@@ -674,8 +674,31 @@ const updatedDays = [
         },
       },
       {
+        id: "otaru-candle-night",
+        time: "16:45–17:05",
+        title: l("Otaru Canal Candle Night", "小樽运河烛光夜"),
+        summary: l(
+          "Free entry · Otaru Port Square · no ticket needed",
+          "免费入场 · 小樽港广场 · 无需预约",
+        ),
+        note: l(
+          "After the blue-hour photos at Asakusa Bridge, walk along the canal towards Chuo Bridge and Otaru Port Square (4-2 Minatomachi). About 1,000 warm lights and a lantern tree; lights run 16:00–20:00 JST and are at their best around 17:00. Weather can change the programme. Keep the 19:00 train as planned.",
+          "在浅草桥拍完蓝调后，沿运河往中央桥和小樽港广场（港町4-2）走。约一千盏暖灯，还有一棵灯笼树。日本时间16:00–20:00点灯，17:00左右最好看；遇恶劣天气可能调整。19:00回札幌的列车不变。",
+        ),
+        transportSources: [
+          {
+            label: "Official event · 活动官网",
+            url: "https://otaru-canal.jp/100th/candle-night-2026/",
+          },
+          {
+            label: "Otaru Port Square · 地图",
+            url: "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%81%9F%E3%82%8B%E3%83%9D%E3%83%BC%E3%83%88%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2",
+          },
+        ],
+      },
+      {
         id: "dinner",
-        time: "17:00–18:35",
+        time: "17:05–18:35",
         title: {
           en: "Dinner in Otaru · restaurant TBD",
           zh: "小樽晚餐 · 餐厅待定",
