@@ -3961,3 +3961,12 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .dinner-menu li + li {
   margin-top: 0.35rem;
 }
+
+.booking-link-panel {
+  border: 1px solid var(--line, #dce4e9);
+  border-radius: 12px;
+  margin: 0.85rem 0;
+  padding: 0.85rem 1rem;
+}
+.booking-link-panel p { margin: 0.45rem 0 0; }
+.booking-link-panel .restaurant-links { flex-wrap: wrap; }

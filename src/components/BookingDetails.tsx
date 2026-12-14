@@ -1,3 +1,4 @@
+import { BookingLinks } from "./BookingLinks";
 import { PrivateStayAddress } from "./PrivateStayAddress";
 import { useApp } from "./AppContext";
 import { dateLabel } from "../lib/trip";
@@ -33,6 +34,7 @@ export function StayDetails({
           "住宿时间均为日本当地时间（JST）。",
         )}
       </p>
+      <BookingLinks bookingKey={`stay:${stay.placeId}`} />
       <PrivateStayAddress placeId={stay.placeId} />
       <dl className="booking-facts">
         {[
@@ -108,6 +110,7 @@ export function FlightCard({ flight }: { flight: Flight }) {
           )}
         </p>
       )}
+      <BookingLinks bookingKey={`flight:${flight.id}`} />
       <details className="flight-more">
         <summary>{t("Baggage & travel notes", "行李与出行提示")}</summary>
         <h3>{t("Baggage", "行李")}</h3>

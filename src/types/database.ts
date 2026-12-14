@@ -14,6 +14,24 @@ export type Database = {
   };
   public: {
     Tables: {
+      trip_private_booking_confirmations: {
+        Row: {
+          booking_key: string;
+          owner_uid: string;
+          gmail_message_id: string;
+        };
+        Insert: {
+          booking_key: string;
+          owner_uid: string;
+          gmail_message_id: string;
+        };
+        Update: {
+          booking_key?: string;
+          owner_uid?: string;
+          gmail_message_id?: string;
+        };
+        Relationships: [];
+      };
       trip_stay_locations: {
         Row: {
           place_id: string;

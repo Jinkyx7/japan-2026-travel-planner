@@ -1,3 +1,4 @@
+import { BookingLinks } from "../components/BookingLinks";
 import { dinners, formatYen } from "../data/dining";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -193,6 +194,7 @@ export function StopDetail() {
             </div>
           </div>
         )}
+        <BookingLinks bookingKey={`stop:${day.id}/${item.id}`} />
         {item.relatedPlaceIds && (
           <div className="stop-section">
             <h2>{t("Along the way", "沿途地点")}</h2>
