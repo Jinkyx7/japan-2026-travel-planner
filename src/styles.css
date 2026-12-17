@@ -3970,3 +3970,30 @@ body:has(.map-stage[open]) { overflow: hidden; }
 }
 .booking-link-panel p { margin: 0.45rem 0 0; }
 .booking-link-panel .restaurant-links { flex-wrap: wrap; }
+
+/* Repayments belong to the split view, not the expense list. */
+.trip-transfers { margin: 2rem 0; }
+.trip-transfer-form { margin: 1rem 0; }
+.trip-transfer-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem;
+}
+.trip-transfer-form label { display: grid; gap: .3rem; font-size: .875rem; font-weight: 600; min-width: 0; }
+.trip-transfer-form input, .trip-transfer-form select {
+  font: inherit; min-width: 0; width: 100%; min-height: 2.75rem; padding: .5rem;
+  color: inherit; background: #fff; border: 1px solid #b9bec2; border-radius: .5rem;
+}
+.trip-transfer-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .85rem; }
+.trip-transfer-list { list-style: none; padding: 0; }
+.trip-transfer-list > li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center; gap: .6rem; padding: .7rem .85rem; overflow-wrap: anywhere;
+}
+.trip-transfer-list > li + li { border-top: 1px solid #e3e5e6; }
+.trip-transfer-list small { display: block; margin-top: .2rem; }
+.trip-transfer-list .delete-confirm { grid-column: 1 / -1; }

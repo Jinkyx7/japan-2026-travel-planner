@@ -14,6 +14,28 @@ export type Database = {
   };
   public: {
     Tables: {
+      trip_transfers: {
+        Row: {
+          id: string;
+          payer_id: string;
+          recipient_id: string;
+          amount: number;
+          currency: string;
+          paid_on: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          payer_id: string;
+          recipient_id: string;
+          amount: number;
+          currency: string;
+          paid_on: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       trip_private_booking_confirmations: {
         Row: {
           booking_key: string;

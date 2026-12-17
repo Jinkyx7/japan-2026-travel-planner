@@ -13,11 +13,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   Plus,
   Wallet,
-  ArrowRight,
   Pencil,
   Trash2,
   X,
-  Check,
   Utensils,
   TrainFront,
   BedDouble,
@@ -39,6 +37,7 @@ import { LocalStorageExpenseRepository } from "../services/storage";
 import { useAuth } from "../components/AuthContext";
 import { SignOut } from "../components/MemberAccess";
 import { MultiFilter } from "../components/MultiFilter";
+import { TripTransfers } from "../components/TripTransfers";
 import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
 import {
   expenseTargets,
@@ -599,44 +598,7 @@ export function Expenses() {
             </>
           )}
           {online && !error && tab === "split" && (
-            <>
-              <div className="section-heading">
-                <h2>{t("A simple way to settle", "轻松结清")}</h2>
-                <span>CNY · {t("Chinese yuan", "人民币")}</span>
-              </div>
-              <div className="panel settlement-list">
-                {summary.settlements.map((s, i) => (
-                  <div className="settlement-row" key={i}>
-                    <span className="avatar">{name(s.from).slice(0, 1)}</span>
-                    <strong>{name(s.from)}</strong>
-                    <ArrowRight size={20} />
-                    <strong>{name(s.to)}</strong>
-                    <b>{money(s.amount, "CNY", lang)}</b>
-                  </div>
-                ))}
-                {!summary.settlements.length && (
-                  <EmptyState
-                    icon={<Check size={28} />}
-                    title={t("All square", "账目已平衡")}
-                  >
-                    <p>
-                      {expenses.length
-                        ? t("No transfers needed.", "无需转账。")
-                        : t(
-                            "Settlement suggestions will appear once you add shared expenses.",
-                            "添加共同支出后，将显示结算建议。",
-                          )}
-                    </p>
-                  </EmptyState>
-                )}
-              </div>
-              <p className="muted small-copy">
-                {t(
-                  "Suggestions only. No payments are sent. Splits use the participants selected for each expense.",
-                  "仅为建议，不会实际转账。结算按照每笔支出选择的参与者计算。",
-                )}
-              </p>
-            </>
+            <TripTransfers expenses={expenses} />
           )}
           {online && !error && (
             <div className="expense-total">

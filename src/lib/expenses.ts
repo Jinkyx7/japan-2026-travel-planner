@@ -1,5 +1,11 @@
 import type { Currency, Expense, Traveller } from "../types";
 import { exchangeRates } from "../data/exchangeRates";
+export type TripTransferInput = {
+  from: string;
+  to: string;
+  amount: number;
+  currency: Currency;
+};
 export const currencyDigits = (c: Currency) => (c === "JPY" ? 0 : 2);
 export function money(n: number, c: Currency = "JPY", lang = "en") {
   return new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-NZ", {
@@ -25,6 +31,7 @@ export function expenseSummary(
   expenses: Expense[],
   travellers: Traveller[],
   currency: Currency = "JPY",
+  transfers: TripTransferInput[] = [],
 ) {
   // Allocate integer minor units (cents for CNY) so transfers balance exactly.
   const scale = 10 ** currencyDigits(currency);
@@ -59,12 +66,26 @@ export function expenseSummary(
     });
   }
   balances.forEach((t) => (t.net = t.paid - t.owed));
-  const creditors = balances
-    .filter((t) => t.net > 0)
-    .map((t) => ({ id: t.id, n: t.net }));
-  const debtors = balances
-    .filter((t) => t.net < 0)
-    .map((t) => ({ id: t.id, n: -t.net }));
+  // Repayments change what's still owed, never what anyone spent on the trip.
+  const remaining = new Map(balances.map((t) => [t.id, t.net]));
+  for (const transfer of transfers) {
+    const from = remaining.get(transfer.from);
+    const to = remaining.get(transfer.to);
+    if (from === undefined || to === undefined || transfer.from === transfer.to)
+      continue;
+    const amount = Math.round(
+      (transfer.amount * exchangeRates.rates[transfer.currency] * scale) /
+        exchangeRates.rates[currency],
+    );
+    remaining.set(transfer.from, from + amount);
+    remaining.set(transfer.to, to - amount);
+  }
+  const creditors = [...remaining]
+    .filter(([, n]) => n > 0)
+    .map(([id, n]) => ({ id, n }));
+  const debtors = [...remaining]
+    .filter(([, n]) => n < 0)
+    .map(([id, n]) => ({ id, n: -n }));
   const settlements: { from: string; to: string; amount: number }[] = [];
   for (const debtor of debtors)
     for (const creditor of creditors) {
