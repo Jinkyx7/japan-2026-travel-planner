@@ -66,7 +66,7 @@ const categories: {
   { id: "activities", en: "Activities", zh: "活动", icon: Ticket },
   { id: "other", en: "Other", zh: "其他", icon: Ellipsis },
 ];
-const currencies: Currency[] = ["JPY", "NZD", "CNY"];
+const currencies: Currency[] = ["JPY", "CNY", "NZD"];
 const currencyOptions = currencies.map((code) => ({ key: code, label: code }));
 
 export function Expenses() {
@@ -459,6 +459,12 @@ export function Expenses() {
                         <span>
                           {t(cat.en, cat.zh)}
                           {e.note && " · " + e.note}
+                        </span>
+                        <span>
+                          {t("Split between: ", "分摊人：")}
+                          {e.participantIds.length
+                            ? e.participantIds.map(name).join(t(", ", "、"))
+                            : t("None", "无")}
                         </span>
                         {getExpenseTarget(e.linkedItemId) && (
                           <Link
