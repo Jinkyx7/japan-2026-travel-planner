@@ -8,12 +8,18 @@ export type TripTransferInput = {
 };
 export const currencyDigits = (c: Currency) => (c === "JPY" ? 0 : 2);
 export function money(n: number, c: Currency = "JPY", lang = "en") {
-  return new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-NZ", {
+  const formatter = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-NZ", {
     style: "currency",
     currencyDisplay: "narrowSymbol",
     currency: c,
     maximumFractionDigits: currencyDigits(c),
-  }).format(n);
+  });
+  if (c === "NZD") return formatter.format(n);
+  const symbol = c === "JPY" ? "JP¥" : "CN¥";
+  return formatter
+    .formatToParts(n)
+    .map((part) => (part.type === "currency" ? symbol : part.value))
+    .join("");
 }
 export function convertedExpenseTotal(expenses: Expense[], currency: Currency) {
   // Convert original amounts directly and round only the final display total.

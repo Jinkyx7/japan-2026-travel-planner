@@ -619,22 +619,20 @@ export function Expenses() {
               </div>
               <div className="expense-total-values">
                 <strong>
-                  {money(convertedExpenseTotal(expenses, "JPY"), "JPY", lang)}{" "}
-                  <small>JPY</small>
+                  {money(convertedExpenseTotal(expenses, "JPY"), "JPY", lang)}
                 </strong>
                 <div className="expense-total-cny">
                   <span>{t("Approx. in Chinese yuan", "折合人民币")}</span>
                   <strong>
-                    {money(convertedExpenseTotal(expenses, "CNY"), "CNY", lang)}{" "}
-                    <small>CNY</small>
+                    {money(convertedExpenseTotal(expenses, "CNY"), "CNY", lang)}
                   </strong>
                 </div>
               </div>
             </div>
           )}
           <p className="fx-note">
-            {t("Manual planning rates", "手动参考汇率")}: 1 NZD = ¥
-            {exchangeRates.rates.NZD} · 1 CNY = ¥{exchangeRates.rates.CNY}.{" "}
+            {t("Manual planning rates", "手动参考汇率")}: 1 NZD = JP¥
+            {exchangeRates.rates.NZD} · 1 CNY = JP¥{exchangeRates.rates.CNY}.{" "}
             {t(
               "Illustrative rates; confirm before settling.",
               "示例汇率，结算前请核实。",

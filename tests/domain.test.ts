@@ -1,7 +1,7 @@
 import { tokyoPoiById } from "../src/data/tokyoCatalog";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { expenseSummary, convertedExpenseTotal } from "../src/lib/expenses";
+import { expenseSummary, convertedExpenseTotal, money } from "../src/lib/expenses";
 import { tripProgress, japanDate } from "../src/lib/trip";
 import { initialTravellers } from "../src/data/travellers";
 import { itinerary } from "../src/data/itinerary";
@@ -211,4 +211,13 @@ test("mixed-currency CNY settlement clears weighted balances with no lost cents"
   assert.deepEqual([...remaining.values()], [0, 0, 0]);
   assert.equal(input[0].currency, "JPY");
   assert.equal(input[1].amount, 100.01);
+});
+
+test("expense amounts distinguish yen and yuan without changing digits or NZD", () => {
+  for (const lang of ["en", "zh"]) {
+    assert.equal(money(3000, "JPY", lang), "JP¥3,000");
+    assert.equal(money(3000, "CNY", lang), "CN¥3,000.00");
+    assert.equal(money(-3000.5, "CNY", lang), "-CN¥3,000.50");
+    assert.equal(money(3000, "NZD", lang), "$3,000.00");
+  }
 });

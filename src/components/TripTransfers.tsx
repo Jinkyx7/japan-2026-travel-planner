@@ -316,7 +316,8 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
                     </small>
                   </div>
                   <strong>
-                    {money(row.amount, row.currency, lang)} {row.currency}
+                    {money(row.amount, row.currency, lang)}
+                    {row.currency === "NZD" ? " NZD" : ""}
                   </strong>
                   <button
                     type="button"

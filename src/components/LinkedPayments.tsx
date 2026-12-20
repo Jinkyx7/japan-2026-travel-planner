@@ -175,7 +175,8 @@ function MemberPaymentDetails({ targetId }: { targetId: string }) {
                 {(Object.entries(summary.totals) as [Currency, number][]).map(
                   ([currency, amount]) => (
                     <strong key={currency}>
-                      {money(amount, currency, lang)} {currency}
+                      {money(amount, currency, lang)}
+                      {currency === "NZD" ? " NZD" : ""}
                     </strong>
                   ),
                 )}
@@ -199,8 +200,8 @@ function MemberPaymentDetails({ targetId }: { targetId: string }) {
                       </small>
                     </div>
                     <strong>
-                      {money(payment.amount, payment.currency, lang)}{" "}
-                      {payment.currency}
+                      {money(payment.amount, payment.currency, lang)}
+                      {payment.currency === "NZD" ? " NZD" : ""}
                     </strong>
                   </li>
                 ))}
