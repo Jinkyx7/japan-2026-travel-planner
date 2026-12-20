@@ -929,13 +929,13 @@ const updatedDays = [
     date: "2026-12-24",
     area: "Sapporo",
     name: {
-      en: "Shiroi Koibito Park & shopping",
-      zh: "白色恋人公园 + 购物",
+      en: "Shiroi Koibito Park & Nakajima Park",
+      zh: "白色恋人公园 + 中岛公园",
     },
     nameJa: "札幌",
     summary: {
-      en: "Shiroi Koibito Park · Underground shopping · Christmas Eve seafood dinner",
-      zh: "白色恋人公园 · 地下街购物 · 平安夜海鲜晚餐",
+      en: "Shiroi Koibito Park · Nakajima Park sunset photos · Christmas Eve seafood dinner",
+      zh: "白色恋人公园 · 中岛公园日落拍照 · 平安夜海鲜晚餐",
     },
     accommodationId: "susukino",
     items: [
@@ -1004,22 +1004,23 @@ const updatedDays = [
         kind: "food",
       },
       {
-        id: "shop",
-        time: "14:00–17:00",
-        title: {
-          en: "Sapporo underground shopping",
-          zh: "札幌地下街购物",
-        },
-        placeId: "underground-shopping",
+        id: "nakajima-park",
+        time: "15:30–16:45",
+        title: l("Nakajima Park snow and sunset photos", "中岛公园雪景与日落拍照"),
+        placeId: "nakajima",
+        note: l(
+          "Photograph Shobu Pond and the Hoheikan exterior before sunset at 16:04. Try blue-hour portraits around 16:10–16:30 and flash photos after 16:40 near a well-lit exit. Paths may be icy.",
+          "先拍菖蒲池和丰平馆雪景，16:04 日落；16:10–16:30 可拍蓝调人像，16:40 后在靠近出口、有照明的路段拍闪光灯照片。留意结冰。",
+        ),
       },
       {
         id: "rest",
-        time: "17:00–18:00",
-        title: {
-          en: "More shopping / drop bags at the Airbnb & rest",
-          zh: "继续购物 / 返回 Airbnb 放东西、休息",
-        },
-        placeId: "susukino",
+        time: "16:45–19:15",
+        title: l("Optional café or rest at the Airbnb", "可选咖啡或回 Airbnb 休息"),
+        note: l(
+          "Warm up at Café Saison on the first floor of Premier Hotel Nakajima Park (last order 19:00; closes 19:30), or go back to the Airbnb. If leaving from the café, head to dinner around 19:15.",
+          "可到中岛公园 Premier Hotel 一楼 Café Saison 喝热饮（19:00 截单、19:30 关门），也可以回 Airbnb 休息。若从咖啡店出发，约 19:15 去餐厅。",
+        ),
       },
       {
         id: "dinner",
@@ -1037,8 +1038,8 @@ const updatedDays = [
       },
     ],
     note: {
-      en: "The park opens at 10:00. Optional experiences depend on session availability.",
-      zh: "公园 10:00 开门。可选体验以当天开放场次及余位为准。",
+      en: "Shiroi Koibito Park opens at 10:00. Optional experiences depend on session availability.",
+      zh: "白色恋人公园 10:00 开门。可选体验以当天开放场次及余位为准。",
     },
   },
   {
