@@ -11,7 +11,9 @@ const stop = (
   note?: Localized,
   kind?: TimelineItem["kind"],
 ): TimelineItem => ({ id, time, title: l(en, zh), placeId, note, kind });
-const updatedDays = [
+const updatedDays: (Omit<TripDay, "items"> & {
+  items: (TimelineItem & { transferKey?: keyof typeof airportTransfers })[];
+})[] = [
   {
     id: "dec-19",
     date: "2026-12-19",

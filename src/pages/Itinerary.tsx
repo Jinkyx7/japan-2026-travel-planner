@@ -6,11 +6,6 @@ import {
   ArrowRight,
   CalendarDays,
   MapPin,
-  TrainFront,
-  Bus,
-  Plane,
-  Footprints,
-  Utensils,
   BedDouble,
   Check,
   NotebookPen,
@@ -28,6 +23,7 @@ import { dateLabel } from "../lib/trip";
 import { readStored, writeStored } from "../services/storage";
 import { directionsUrl } from "../services/mapService";
 import { itineraryPhoto } from "../data/destinationPhotos";
+import { timelineIcon } from "../lib/timelineIcon";
 import { dayMapPlaces } from "../lib/dayMap";
 import { PaymentBadge, useLinkedExpenses } from "../components/LinkedPayments";
 import { stayExpenseId, stopExpenseTarget } from "../lib/expenseLinks";
@@ -297,14 +293,7 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
             <section className="timeline">
               {items.map((item) => {
                 const dinner = dinners[`${day.id}/${item.id}`];
-                const Icon = {
-                  train: TrainFront,
-                  bus: Bus,
-                  flight: Plane,
-                  walk: Footprints,
-                  food: Utensils,
-                  stay: BedDouble,
-                }[item.kind ?? "walk"];
+                const Icon = timelineIcon(item.kind);
                 const place = item.placeId
                   ? (places[item.placeId] ?? tokyoPoiById[item.placeId])
                   : undefined;
