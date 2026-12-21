@@ -223,6 +223,11 @@ export function StopDetail() {
                 <li key={index}>{step[lang]}</li>
               ))}
             </ol>
+          </div>
+        )}
+        {!!item.transportSources?.length && (
+          <div className="stop-section">
+            <h2>{t("Maps & timetables", "地图与时刻表")}</h2>
             <div className="transfer-sources">
               {item.transportSources?.map((source) => (
                 <a

@@ -502,71 +502,89 @@ const updatedDays = [
     },
     nameJa: "小樽 · おたる",
     summary: {
-      en: "Seafood breakfast · Mt. Tengu · Sakaimachi · Canal blue hour · Candle Night",
-      zh: "海鲜早餐 · 天狗山 · 堺町通 · 运河蓝调 · 烛光夜",
+      en: "Mt. Tengu · Sakaimachi · Canal blue hour · Candle Night",
+      zh: "天狗山 · 堺町通 · 运河蓝调 · 烛光夜",
     },
     accommodationId: "susukino",
     items: [
       {
+        id: "lunch",
+        time: "Before 08:50",
+        timeLabel: l("Before 08:50", "08:50前"),
+        title: l("Breakfast at the Airbnb", "在 Airbnb 吃早餐"),
+        kind: "food",
+        note: l(
+          "Have breakfast at the accommodation. Skip Sankaku Market this morning.",
+          "在住宿吃完早餐再出门，上午不去三角市场。",
+        ),
+      },
+      {
         id: "depart",
-        time: "08:00",
-        title: {
-          en: "Leave the Airbnb",
-          zh: "从 Airbnb 出发",
-        },
-        placeId: "susukino",
+        time: "08:50–09:25",
+        title: l("Airbnb → Susukino subway → JR Sapporo", "Airbnb → 薄野地铁 → JR 札幌站"),
         kind: "walk",
         note: l(
-          "Take the Namboku subway from Susukino to Sapporo and follow the signs to the JR station. Aim to reach the JR gates by 08:30.",
-          "从薄野站乘地铁南北线到札幌，按指示步行至 JR 札幌站，尽量在 08:30 前到 JR 闸机。",
+          "Leave at 08:50. Walk to the Susukino subway station, take the Namboku Line toward Asabu, and follow the JR signs at Sapporo. Allow 30–35 minutes door to gate, aiming for the JR gates at 09:20–09:25.",
+          "08:50 出门。步行到薄野地铁站，搭南北线往麻生方向，在札幌站下车后跟着 JR 指示走。从门口到 JR 闸机预留 30–35 分钟，目标 09:20–09:25 到闸机。",
         ),
+        transportSources: [
+          {
+            label: "Walk from your location to Susukino subway · 从当前位置步行到薄野地铁",
+            url: "https://www.google.com/maps/dir/?api=1&destination=%E3%81%99%E3%81%99%E3%81%8D%E3%81%AE%E9%A7%85%20%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%96%B6%E5%9C%B0%E4%B8%8B%E9%89%84&travelmode=walking"
+          },
+          {
+            label: "Susukino → JR Sapporo · 地铁到 JR 札幌站",
+            url: "https://www.google.com/maps/dir/?api=1&origin=%E3%81%99%E3%81%99%E3%81%8D%E3%81%AE%E9%A7%85%20%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%96%B6%E5%9C%B0%E4%B8%8B%E9%89%84&destination=JR%E6%9C%AD%E5%B9%8C%E9%A7%85%20%E8%A5%BF%E6%94%B9%E6%9C%AD%E5%8F%A3&travelmode=transit"
+          }
+        ],
       },
       {
         id: "jr",
-        time: "08:41–09:29",
-        title: {
-          en: "Sapporo → Otaru",
-          zh: "札幌 → 小樽",
-        },
-        transport: {
-          originId: "sapporo-rail",
-          destinationId: "otaru-station",
-        },
+        time: "09:33–10:07",
+        title: l("JR Rapid Airport 31: Sapporo → Otaru", "JR Airport 快速31号：札幌 → 小樽"),
+        transport: { originId: "sapporo-rail", destinationId: "otaru-station" },
         placeId: "otaru-station",
         kind: "train",
         note: l(
-          "Direct local train to Otaru. If you miss it, the 09:10 Rapid Airport train arrives at 09:45, leaving a shorter window for breakfast.",
-          "搭直达小樽的普通列车。如果错过，可搭 09:10 的 Airport 快速列车，09:45 到小樽，早餐时间会短一些。",
+          "Direct train. At 10:07, exit JR Otaru and walk about 100 m (2 minutes) to bay 4 at the station-front bus terminal. If the train is on time, you have about 20 minutes before the bus.",
+          "直达小樽。10:07 抵达后，出站步行约 100 米（2 分钟）到小樽站前巴士总站 4 号乘车处。列车准点的话，走到站牌还剩约 20 分钟。",
         ),
-      },
-      {
-        id: "lunch",
-        time: "09:30–10:20",
-        title: l("Seafood breakfast at Sankaku Market", "三角市场海鲜早餐"),
-        placeId: "sankaku",
-        kind: "food",
-        note: l(
-          "The market is a minute's walk from JR Otaru Station. Try Takinami Shokudo or Ajidokoro Takeda, depending on the queue. Head back to the bus terminal by 10:20.",
-          "从 JR 小樽站步行约 1 分钟到市场。看排队情况，在滝波食堂或味処たけだ吃海鲜早餐，10:20 左右离开市场去搭巴士。",
-        ),
+        transportSources: [
+          {
+            label: "JR Sapporo → JR Otaru · 札幌至小樽",
+            url: "https://www.google.com/maps/dir/?api=1&origin=JR%E6%9C%AD%E5%B9%8C%E9%A7%85&destination=JR%E5%B0%8F%E6%A8%BD%E9%A7%85&travelmode=transit"
+          },
+          {
+            label: "JR Otaru → bus terminal · 步行到小樽站前巴士总站",
+            url: "https://www.google.com/maps/dir/?api=1&origin=JR%E5%B0%8F%E6%A8%BD%E9%A7%85&destination=%E5%B0%8F%E6%A8%BD%E9%A7%85%E5%89%8D%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB&travelmode=walking"
+          }
+        ],
       },
       {
         id: "to-mountain",
         time: "10:30",
-        title: {
-          en: "Direct bus to Mt. Tengu",
-          zh: "搭直达巴士去天狗山",
-        },
-        transport: {
-          originId: "otaru-station",
-          destinationId: "tengu",
-        },
+        title: l("Direct bus to Mt. Tengu", "搭直达巴士去天狗山"),
+        transport: { originId: "otaru-station", destinationId: "tengu" },
         placeId: "tengu",
         kind: "bus",
         note: l(
-          "Take the direct bus 9 from the Otaru Station bus terminal. Look for the sign marked 直行9.",
-          "在小樽站前巴士总站搭 9 路直达班次，认准「直行9」标识。",
+          "Board the 10:30 direct bus marked 直行9 at bay 4. If you miss it, the 10:40 regular route 9 is the next scheduled bus. Check the ropeway's same-day operating status before boarding.",
+          "在小樽站前巴士总站 4 号乘车处搭 10:30 的「直行9」。错过的话，下一班是 10:40 的普通 9 路。上车前先确认缆车当天是否运行。",
         ),
+        transportSources: [
+          {
+            label: "Otaru Station bus terminal · 站前巴士总站地图",
+            url: "https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E6%A8%BD%E9%A7%85%E5%89%8D%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB"
+          },
+          {
+            label: "Bus terminal → ropeway base · 巴士总站到缆车山麓站",
+            url: "https://www.google.com/maps/dir/?api=1&origin=%E5%B0%8F%E6%A8%BD%E9%A7%85%E5%89%8D%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB&destination=%E5%B0%8F%E6%A8%BD%E5%A4%A9%E7%8B%97%E5%B1%B1%E3%83%AD%E3%83%BC%E3%83%97%E3%82%A6%E3%82%A7%E3%82%A4%20%E5%B1%B1%E9%BA%93%E9%A7%85&travelmode=transit"
+          },
+          {
+            label: "Chuo Bus winter timetable · 中央巴士冬季时刻表",
+            url: "https://www.chuo-bus.co.jp/feature/dia-winter2026/pdf/otaru_E.pdf#page=1"
+          }
+        ],
       },
       {
         id: "mountain",
