@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Check, Copy, Share2, X } from "lucide-react";
 import { itineraryShareUrl } from "../lib/itineraryShare";
@@ -13,6 +13,12 @@ export function ItineraryShare({ title }: { title: string }) {
   const headingId = useId();
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
   const url = itineraryShareUrl(pathname, search);
+  useEffect(() => {
+    if (status === "manual") {
+      field.current?.focus();
+      field.current?.select();
+    }
+  }, [status]);
   if (!url) return null;
   const shareUrl = url;
   const data = { title: `${title} · Japan 2026`, url: shareUrl };
@@ -54,43 +60,46 @@ export function ItineraryShare({ title }: { title: string }) {
         type="button"
         className="button itinerary-share-button"
         aria-haspopup="dialog"
+        aria-label={t("Share itinerary", "分享行程")}
         onClick={open}
       >
-        <Share2 size={16} aria-hidden="true" /> {t("Share itinerary", "分享行程")}
+        <Share2 size={16} aria-hidden="true" /> {t("Share", "分享")}
       </button>
       <dialog ref={dialog} className="itinerary-share-dialog"
         aria-labelledby={headingId} onClose={() => trigger.current?.focus()}>
         <div className="itinerary-share-header">
-          <h2 id={headingId}>{t("Share this page", "分享这一页")}</h2>
-          <button type="button" className="button itinerary-share-close"
+          <h2 id={headingId}>{t("Share", "分享")}</h2>
+          <button type="button" className="itinerary-share-close"
             aria-label={t("Close", "关闭")} onClick={() => dialog.current?.close()}>
-            <X size={20} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
-        <p>{title}</p>
-        <input
-          ref={field}
-          aria-label={t("Page link", "页面链接")}
-          value={shareUrl}
-          readOnly
-          onFocus={(event) => event.currentTarget.select()}
-        />
         <div className="itinerary-share-actions">
-          <button type="button" className="button primary" onClick={copyLink}>
+          <button type="button" className="button" onClick={copyLink}>
             {status === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
             {status === "copied" ? t("Copied", "已复制") : t("Copy link", "复制链接")}
           </button>
           {canShare && <button type="button" className="button" onClick={shareLink}>
-            <Share2 size={16} aria-hidden="true" /> {t("Share to apps", "分享到其他应用")}
+            <Share2 size={16} aria-hidden="true" /> {t("More apps", "更多应用")}
           </button>}
         </div>
-        <p className="itinerary-share-status" role="status">
-          {status === "copied"
-            ? t("Paste the link into any chat.", "可以把链接粘贴到任何聊天。")
-            : status === "manual"
-              ? t("Touch and hold the link to copy it.", "可以长按已选中的链接，再点复制。")
-              : t("The link opens directly to this page.", "对方打开链接就会看到这一页。")}
-        </p>
+        <span className="itinerary-share-accessible" role="status">
+          {status === "copied" && t("Link copied", "已复制链接")}
+        </span>
+        {status === "manual" && (
+          <div className="itinerary-share-fallback">
+            <label htmlFor={`${headingId}-link`}>
+              {t("Select and copy this link", "选中链接后复制")}
+            </label>
+            <input
+              id={`${headingId}-link`}
+              ref={field}
+              value={shareUrl}
+              readOnly
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </div>
+        )}
       </dialog>
     </>
   );
