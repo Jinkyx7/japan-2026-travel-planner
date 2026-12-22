@@ -8,6 +8,7 @@ export function ItineraryShare({ title }: { title: string }) {
   const { t } = useApp();
   const { pathname, search } = useLocation();
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const headingId = useId();
@@ -27,6 +28,7 @@ export function ItineraryShare({ title }: { title: string }) {
   function open() {
     setStatus("idle");
     dialog.current?.showModal();
+    heading.current?.focus({ preventScroll: true });
   }
 
   function selectLink() {
@@ -68,7 +70,7 @@ export function ItineraryShare({ title }: { title: string }) {
       <dialog ref={dialog} className="itinerary-share-dialog"
         aria-labelledby={headingId} onClose={() => trigger.current?.focus()}>
         <div className="itinerary-share-header">
-          <h2 id={headingId}>{t("Share", "分享")}</h2>
+          <h2 ref={heading} id={headingId} tabIndex={-1}>{t("Share", "分享")}</h2>
           <button type="button" className="itinerary-share-close"
             aria-label={t("Close", "关闭")} onClick={() => dialog.current?.close()}>
             <X size={16} aria-hidden="true" />

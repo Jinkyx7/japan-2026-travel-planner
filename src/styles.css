@@ -4049,6 +4049,7 @@ body:has(.map-stage[open]) { overflow: hidden; }
 }
 .itinerary-share-dialog::backdrop { background: #152a2566; }
 .itinerary-share-header h2 { margin: 0; font-size: 1.05rem; }
+.itinerary-share-header h2:focus { outline: none; }
 .itinerary-share-close { min-width: 44px; margin-inline-end: -0.35rem; }
 .itinerary-share-actions {
   display: flex;
