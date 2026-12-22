@@ -1,3 +1,4 @@
+import { ItineraryShare } from "../components/ItineraryShare";
 import { BookingLinks } from "../components/BookingLinks";
 import { dinners, formatYen } from "../data/dining";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -44,13 +45,16 @@ export function StopDetail() {
   const stay = place && accommodationByPlace[place.id];
   return (
     <>
-      <Link
-        className="back-link"
-        to={`/itinerary/${day.id}${searchParams.get("plan") === "B" || item.plan === "B" ? "?plan=B" : day.id === "dec-28" && (searchParams.get("plan") === "A" || item.plan === "A") ? "?plan=A" : ""}`}
-      >
-        <ArrowLeft size={16} />
-        {t("Back to the day", "返回当天行程")}
-      </Link>
+      <div className="itinerary-page-actions">
+        <Link
+          className="back-link"
+          to={`/itinerary/${day.id}${searchParams.get("plan") === "B" || item.plan === "B" ? "?plan=B" : day.id === "dec-28" && (searchParams.get("plan") === "A" || item.plan === "A") ? "?plan=A" : ""}`}
+        >
+          <ArrowLeft size={16} />
+          {t("Back to the day", "返回当天行程")}
+        </Link>
+        <ItineraryShare title={item.title[lang]} />
+      </div>
       <header className="page-heading">
         <div>
           <div className="eyebrow">

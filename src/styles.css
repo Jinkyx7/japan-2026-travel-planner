@@ -3997,3 +3997,50 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .trip-transfer-list > li + li { border-top: 1px solid #e3e5e6; }
 .trip-transfer-list small { display: block; margin-top: .2rem; }
 .trip-transfer-list .delete-confirm { grid-column: 1 / -1; }
+
+.itinerary-page-actions,
+.itinerary-share-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.itinerary-page-actions {
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.itinerary-page-actions .back-link { margin: 0; }
+.itinerary-share-button { flex-shrink: 0; }
+.itinerary-share-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 1rem 1.25rem;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  border: 1px solid #d8e2df;
+  border-radius: 1rem;
+  background: white;
+  color: #18372f;
+  box-shadow: 0 12px 60px #122e2840;
+}
+.itinerary-share-dialog::backdrop { background: #152a2580; }
+.itinerary-share-header h2 { font-size: 1.15rem; }
+.itinerary-share-close { min-width: 44px; padding-inline: 0.6rem; }
+.itinerary-share-dialog p { margin: 0.6rem 0; }
+.itinerary-share-dialog input {
+  display: block;
+  width: 100%;
+  border: 1px solid #bfcfc9;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  font-size: 16px;
+}
+.itinerary-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.itinerary-share-status { font-size: 0.9rem; }

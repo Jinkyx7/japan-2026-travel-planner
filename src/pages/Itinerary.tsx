@@ -1,3 +1,4 @@
+import { ItineraryShare } from "../components/ItineraryShare";
 import { dinners, formatYen } from "../data/dining";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -47,6 +48,7 @@ export function Itinerary() {
           "一段旅程，无数美好时刻。",
         )}
         title={t("The itinerary", "行程总览")}
+        action={<ItineraryShare title={t("The itinerary", "行程总览")} />}
         subtitle={t(
           "Hokkaido & Tokyo · 19–29 December · 11 days",
           "北海道与东京 · 12月19–29日 · 11天",
@@ -181,10 +183,13 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
   ]);
   return (
     <>
-      <Link className="back-link" to="/itinerary">
-        <ArrowLeft size={15} />
-        {t("All days", "全部行程")}
-      </Link>
+      <div className="itinerary-page-actions">
+        <Link className="back-link" to="/itinerary">
+          <ArrowLeft size={15} />
+          {t("All days", "全部行程")}
+        </Link>
+        <ItineraryShare title={`${dateLabel(day.date, lang)} · ${day.name[lang]}`} />
+      </div>
 
       <section
         className="day-hero photo"
