@@ -800,14 +800,14 @@ const updatedDays: (Omit<TripDay, "items"> & {
     },
     nameJa: "旭川・美瑛",
     summary: {
-      en: "Booked · Asahiyama Zoo · Shirahige Falls · Blue Pond · Ningle Terrace",
-      zh: "已预订 · 旭山动物园 · 白须瀑布 · 白金青池 · 森林精灵露台",
+      en: "Booked · Asahiyama Zoo · Shirahige Falls · Blue Pond · Ningle Terrace · Yakitori dinner",
+      zh: "已预订 · 旭山动物园 · 白须瀑布 · 白金青池 · 森林精灵露台 · 烧鸟晚餐",
     },
     accommodationId: "susukino",
     items: [
       {
         id: "wake",
-        time: "06:30",
+        time: "06:40",
         title: {
           en: "Wake up",
           zh: "起床",
@@ -815,7 +815,7 @@ const updatedDays: (Omit<TripDay, "items"> & {
       },
       {
         id: "breakfast",
-        time: "06:45–07:05",
+        time: "06:50–07:10",
         title: {
           en: "Breakfast",
           zh: "早餐",
@@ -824,17 +824,22 @@ const updatedDays: (Omit<TripDay, "items"> & {
       },
       {
         id: "to-meeting",
-        time: "07:05–07:30",
+        time: "07:10–07:30",
         title: {
-          en: "Travel to the Sapporo TV Tower meeting point",
-          zh: "前往札幌电视塔集合点",
+          en: "Call a taxi to Sapporo TV Tower",
+          zh: "07:10 叫出租车去札幌电视塔",
         },
         transport: {
           originId: "susukino",
           destinationId: "tv-tower",
+          duration: "~10–15 min + pickup",
         },
         placeId: "tv-tower",
-        kind: "walk",
+        kind: "taxi",
+        note: l(
+          "Allow for pickup and winter traffic; aim to arrive around 07:30. Use the Airbnb address as the pickup point.",
+          "预留叫车等待及雪天路况时间，目标 07:30 抵达。上车地点使用 Airbnb 实际地址。",
+        ),
       },
       {
         id: "meet",
@@ -871,7 +876,10 @@ const updatedDays: (Omit<TripDay, "items"> & {
           en: "Asahiyama Zoo",
           zh: "旭山动物园",
         },
-        note: { en: "90-minute visit.", zh: "停留 90 分钟。" },
+        note: l(
+          "90-minute visit. Ask the guide about the 11:00 penguin walk (subject to the zoo schedule and weather). Lunch is not included; bring snacks, onigiri or sandwiches.",
+          "停留 90 分钟。向导游确认是否赶得上 11:00 企鹅散步（以动物园当天安排和天气为准）。午餐不含，建议提前准备饭团、三明治或零食。",
+        ),
         timeLabel: {
           en: "Morning",
           zh: "上午",
@@ -958,15 +966,34 @@ const updatedDays: (Omit<TripDay, "items"> & {
         id: "return",
         time: "18:40",
         title: {
-          en: "Return to Sapporo TV Tower, then dinner & rest",
-          zh: "返回札幌电视塔，之后晚餐、休息",
+          en: "Return to Sapporo TV Tower",
+          zh: "返回札幌电视塔",
         },
         timeLabel: {
           en: "18:40 approx.",
           zh: "约 18:40",
         },
-        placeId: "susukino",
-        kind: "stay",
+        placeId: "tv-tower",
+        kind: "bus",
+        note: l(
+          "Return time is approximate; go directly to dinner if the tour runs late.",
+          "返回时间为预计；如旅行团晚到，直接前往晚餐。",
+        ),
+      },
+      {
+        id: "dinner",
+        time: "19:30",
+        title: l(
+          "Yakitori dinner at Yakitori Don Susukino",
+          "焼鳥どん · 薄野烧鸟晚餐",
+        ),
+        placeId: "yakitori-don-sapporo",
+        kind: "food",
+        emphasis: "booking",
+        note: l(
+          "Confirmed non-smoking table for 3, à la carte. From the TV Tower, take a taxi if the tour is delayed. Allow time to reach the restaurant on the second floor.",
+          "已确认 3 人禁烟桌席，单点。若旅行团延误，从电视塔打车直达；餐厅在二楼。",
+        ),
       },
     ],
     note: {

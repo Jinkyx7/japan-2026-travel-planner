@@ -21,7 +21,7 @@ test("official links match real booking stops and contain no private booking dat
     assert.equal(url.search + url.hash + url.username + url.password, "");
     assert.notEqual(url.hostname, "mail.google.com");
   }
-  assert.equal(Object.keys(bookingPortals).length, 16);
+  assert.equal(Object.keys(bookingPortals).length, 17);
   assert.equal(bookingPortals["stop:dec-22/otaru-candle-night"], undefined);
 });
 

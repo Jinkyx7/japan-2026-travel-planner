@@ -289,7 +289,11 @@ export function StopDetail() {
                   href={directionsUrl(
                     places[transport.originId],
                     places[transport.destinationId],
-                    item.kind === "walk" ? "walking" : "transit",
+                    item.kind === "taxi"
+                      ? "driving"
+                      : item.kind === "walk"
+                        ? "walking"
+                        : "transit",
                   )}
                   target="_blank"
                   rel="noreferrer"

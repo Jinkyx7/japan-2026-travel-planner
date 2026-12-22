@@ -14,6 +14,17 @@ type Row = [
 ];
 const rows: Row[] = [
   [
+    "yakitori-don-sapporo",
+    "Yakitori Don Sapporo Susukino",
+    "烧鸟どん 札幌薄野店",
+    "焼鳥どん 札幌すすきの店",
+    "restaurant",
+    "Sapporo",
+    43.0524502,
+    141.3534412,
+    "https://www.yakitoridon.jp/shop/sapporosusukino/",
+  ],
+  [
     "beer-museum",
     "Sapporo Beer Museum",
     "札幌啤酒博物馆",

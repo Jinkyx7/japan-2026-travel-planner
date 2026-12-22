@@ -15,7 +15,7 @@ import {
 import { itinerary } from "../src/data/itinerary";
 
 test("every place link has a specific venue ID or a labelled single coordinate pin", () => {
-  assert.equal(Object.keys(places).length, 41);
+  assert.equal(Object.keys(places).length, 42);
   for (const place of Object.values(places)) {
     const url = new URL(place.googleMapsUrl);
     assert.equal(url.origin, "https://www.google.com");
@@ -40,7 +40,11 @@ test("all itinerary direction endpoints use checked identity and coordinate fall
         directionsUrl(
           origin,
           destination,
-          item.kind === "walk" ? "walking" : "transit",
+          item.kind === "taxi"
+            ? "driving"
+            : item.kind === "walk"
+              ? "walking"
+              : "transit",
         ),
       );
       for (const [key, place] of [

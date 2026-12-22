@@ -2,6 +2,7 @@ import {
   BedDouble,
   Bus,
   Camera,
+  Car,
   Footprints,
   Plane,
   TrainFront,
@@ -13,6 +14,7 @@ import type { TimelineItem } from "../types";
 const icons = new Map<NonNullable<TimelineItem["kind"]>, LucideIcon>([
   ["train", TrainFront],
   ["bus", Bus],
+  ["taxi", Car],
   ["flight", Plane],
   ["walk", Footprints],
   ["food", Utensils],

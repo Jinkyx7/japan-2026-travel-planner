@@ -193,7 +193,9 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
           <ArrowLeft size={15} />
           {t("All days", "全部行程")}
         </Link>
-        <ItineraryShare title={`${dateLabel(day.date, lang)} · ${day.name[lang]}`} />
+        <ItineraryShare
+          title={`${dateLabel(day.date, lang)} · ${day.name[lang]}`}
+        />
       </div>
 
       <section
@@ -419,7 +421,11 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                                 href={directionsUrl(
                                   places[item.transport.originId],
                                   places[item.transport.destinationId],
-                                  item.kind === "walk" ? "walking" : "transit",
+                                  item.kind === "taxi"
+                                    ? "driving"
+                                    : item.kind === "walk"
+                                      ? "walking"
+                                      : "transit",
                                 )}
                               >
                                 {t("Directions", "查看路线")}

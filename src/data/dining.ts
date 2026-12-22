@@ -50,6 +50,30 @@ export const dinners: Record<string, Dinner | undefined> = {
     mapQuery: "ジンギスカン ひげのうし 本店",
     courseUrl: "https://www.higenoushi.com/menu_honten/",
   },
+  "dec-23/dinner": {
+    course: l(
+      "Table only · à la carte charcoal-grilled yakitori",
+      "仅订座 · 单点炭火烧鸟",
+    ),
+    perPerson: null,
+    budget: l(
+      "Estimated ¥2,000–3,000 per person · ¥6,000–9,000 for 3",
+      "预算约 ¥2,000–3,000／人 · 3 人约 ¥6,000–9,000",
+    ),
+    guests: 3,
+    terms: l(
+      "No prepaid course; pay for actual orders. Reserved for 100 minutes. Online changes/cancellation until 00:00 on Dec 23 (JST); after that call 011-590-4543.",
+      "未预付、未订套餐，按实际点单结账。用餐限时 100 分钟。日本时间 12/23 00:00 前可网上修改或取消，之后请致电 011-590-4543。",
+    ),
+    menu: [
+      l("Charcoal-grilled chicken skewers", "炭火烤鸡肉串"),
+      l("Tsukune chicken meatballs", "鸡肉丸串"),
+      l("Signature simmered chicken and side dishes", "招牌炖鸡及小菜"),
+    ],
+    address: "札幌市中央区南7条西4丁目 プラザ7.4浅井ビル2階",
+    mapQuery: "焼鳥どん 札幌すすきの店",
+    courseUrl: "https://www.hotpepper.jp/strJ003957000/food/",
+  },
   "dec-24/dinner": {
     course: l(
       "Ushio · nine-course grilled seafood dinner",

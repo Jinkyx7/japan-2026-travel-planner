@@ -10,6 +10,14 @@ export const mapLocations: Record<
     mapReference?: Localized;
   }
 > = {
+  "yakitori-don-sapporo": {
+    coordinates: { lat: 43.0524502, lng: 141.3534412 },
+    mapQuery: "焼鳥どん 札幌すすきの店, 南7条西4丁目 プラザ7.4浅井ビル2階",
+    mapReference: {
+      en: "Restaurant building, second floor.",
+      zh: "餐厅所在建筑，二楼。",
+    },
+  },
   "beer-museum": {
     coordinates: { lat: 43.0714671, lng: 141.3689124 },
     googlePlaceId: "ChIJ0fYsL4QpC18Ry-fF7_rGYBM",
@@ -63,8 +71,7 @@ export const mapLocations: Record<
   },
   "noahs-ark-sapporo": {
     coordinates: { lat: 43.0498883, lng: 141.3539443 },
-    mapQuery:
-      "北の海鮮炙り ノアの箱舟, 南8条西4丁目, 札幌市中央区, 北海道",
+    mapQuery: "北の海鮮炙り ノアの箱舟, 南8条西4丁目, 札幌市中央区, 北海道",
     mapReference: {
       en: "The pin marks the restaurant building on the Kamokamo River.",
       zh: "地图标记为鸭鸭川沿岸的餐厅建筑。",

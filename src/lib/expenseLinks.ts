@@ -58,7 +58,7 @@ export const expenseTargets: ExpenseTarget[] = [
           item.kind === "food"
             ? "food"
             : item.kind &&
-                ["train", "flight", "bus", "walk"].includes(item.kind)
+                ["train", "flight", "bus", "taxi", "walk"].includes(item.kind)
               ? "transport"
               : "activities",
       })),

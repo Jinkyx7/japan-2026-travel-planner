@@ -50,6 +50,11 @@ export const bookingPortals: Readonly<Partial<Record<string, BookingPortal>>> =
       "Klook",
       "https://www.klook.com/en-NZ/bookings/",
     ),
+    "stop:dec-23/dinner": portal(
+      "Hot Pepper",
+      "https://www.hotpepper.jp/strJ003957000/",
+      "provider",
+    ),
     "stop:dec-24/dinner": portal(
       "Hot Pepper",
       "https://www.hotpepper.jp/yoyaku/guide/real/",

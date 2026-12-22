@@ -40,7 +40,8 @@ export type TimelineItem = {
   title: Localized;
   note?: Localized;
   placeId?: string;
-  kind?: "train" | "flight" | "bus" | "walk" | "food" | "stay" | "activity";
+  kind?:
+    "train" | "flight" | "bus" | "taxi" | "walk" | "food" | "stay" | "activity";
   transport?: {
     originId: string;
     destinationId: string;
