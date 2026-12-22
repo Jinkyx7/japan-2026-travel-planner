@@ -43,12 +43,17 @@ export function Itinerary() {
   return (
     <>
       <PageHeading
+        className="itinerary-overview-heading"
         eyebrow={t(
           "ONE TRIP. COUNTLESS LITTLE MOMENTS.",
           "一段旅程，无数美好时刻。",
         )}
         title={t("The itinerary", "行程总览")}
-        action={<ItineraryShare title={t("The itinerary", "行程总览")} />}
+        action={
+          <div className="itinerary-overview-share">
+            <ItineraryShare title={t("The itinerary", "行程总览")} />
+          </div>
+        }
         subtitle={t(
           "Hokkaido & Tokyo · 19–29 December · 11 days",
           "北海道与东京 · 12月19–29日 · 11天",

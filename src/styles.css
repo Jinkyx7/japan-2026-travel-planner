@@ -3998,6 +3998,13 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .trip-transfer-list small { display: block; margin-top: .2rem; }
 .trip-transfer-list .delete-confirm { grid-column: 1 / -1; }
 
+.itinerary-overview-heading { position: relative; }
+.itinerary-overview-heading :is(.eyebrow, h1) { padding-inline-end: 5.25rem; }
+.itinerary-overview-share {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0.5rem;
+}
 .itinerary-page-actions,
 .itinerary-share-header {
   display: flex;
