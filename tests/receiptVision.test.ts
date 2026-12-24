@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateVisionReceipt } from "../src/lib/receiptVisionFields";
+import { validateVisionReceipt } from "../api/receipt";
 import { parseReceipt } from "../src/lib/receipt";
 
 test("Japanese receipt fills actual total rather than item count", () => {
