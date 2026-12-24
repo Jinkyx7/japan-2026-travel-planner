@@ -73,7 +73,7 @@ test("every bundled photo and app asset is available on the first offline visit"
   for (const file of [...files("public"), ...files("dist/assets")]) {
     const url = file.replace(/^(public|dist)\//, "");
     if (
-      /assets\/tesseract-core-lstm\.wasm-.*\.js$|assets\/ocr\/.*\.traineddata\.gz$/.test(
+      /assets\/tesseract-core-lstm\.wasm-.*\.js$|assets\/ocr\/(?:core-.*\/.*\.js|.*\.traineddata\.gz)$/.test(
         url,
       )
     ) {
@@ -115,4 +115,15 @@ test("a new worker waits until the user explicitly accepts the update", () => {
   assert.equal(skips, 0);
   message({ data: { type: "SKIP_WAITING" } });
   assert.equal(skips, 1);
+});
+
+test("OCR supports SIMD and legacy browsers without preloading either core", () => {
+  for (const name of [
+    "tesseract-core-lstm.wasm.js",
+    "tesseract-core-simd-lstm.wasm.js",
+  ]) {
+    const path = `assets/ocr/core-6.1.2/${name}`;
+    assert.ok(read(`dist/${path}`).length > 1000000);
+    assert.ok(!precache.some((entry) => entry.url === path));
+  }
 });

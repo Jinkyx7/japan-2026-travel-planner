@@ -10,3 +10,17 @@ for (const code of ["eng", "jpn", "chi_sim", "chi_tra"]) {
     new URL(`${code}.traineddata.gz`, target),
   );
 }
+
+// Tesseract chooses the SIMD core when the browser supports it; older phones
+// still get the original non-SIMD core. Only the selected core is requested.
+const coreTarget = new URL("core-6.1.2/", target);
+await mkdir(coreTarget, { recursive: true });
+for (const name of [
+  "tesseract-core-lstm.wasm.js",
+  "tesseract-core-simd-lstm.wasm.js",
+]) {
+  await copyFile(
+    new URL(`../node_modules/tesseract.js-core/${name}`, import.meta.url),
+    new URL(name, coreTarget),
+  );
+}

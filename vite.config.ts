@@ -54,6 +54,7 @@ export default defineConfig({
         // OCR is on-demand, not downloaded on every PWA install.
         globIgnores: [
           "**/tesseract-core-lstm.wasm-*.js",
+          "**/ocr/core-*/**",
           "**/*.traineddata.gz",
         ],
         navigateFallback: "/index.html",

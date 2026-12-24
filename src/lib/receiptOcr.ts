@@ -2,10 +2,56 @@
 // browser worker; receipt images and recognised text never leave the device.
 import { createWorker, OEM, PSM, type Worker } from "tesseract.js";
 import workerPath from "tesseract.js/dist/worker.min.js?url";
-import corePath from "tesseract.js-core/tesseract-core-lstm.wasm.js?url";
 import { parseReceipt, type ReceiptLanguage } from "./receipt";
 
 const localModels = new Set(["jpn", "eng", "chi_sim", "chi_tra"]);
+
+// Keep exactly one recently used OCR worker in page memory, so consecutive
+// receipts don't repeatedly initialize the same language models. Only public
+// traineddata files are cached persistently; no receipt image or text is saved.
+type WorkerCallbacks = {
+  progress?: (progress: number | null) => void;
+  error?: () => void;
+};
+type WorkerHandle = {
+  worker: Worker;
+  language: ReceiptLanguage;
+  callbacks: WorkerCallbacks;
+};
+let idle:
+  { handle: WorkerHandle; timer: ReturnType<typeof setTimeout> } | undefined;
+function disposeIdle() {
+  if (!idle) return;
+  const { handle, timer } = idle;
+  idle = undefined;
+  clearTimeout(timer);
+  void handle.worker.terminate().catch(() => {});
+}
+function takeIdle(language: ReceiptLanguage) {
+  if (!idle) return undefined;
+  if (idle.handle.language !== language) {
+    disposeIdle();
+    return undefined;
+  }
+  const { handle, timer } = idle;
+  clearTimeout(timer);
+  idle = undefined;
+  return handle;
+}
+function release(handle: WorkerHandle) {
+  disposeIdle();
+  handle.callbacks.progress = undefined;
+  handle.callbacks.error = () => {
+    if (idle?.handle === handle) disposeIdle();
+  };
+  idle = { handle, timer: setTimeout(disposeIdle, 45000) };
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", disposeIdle);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") disposeIdle();
+  });
+}
 
 async function prepareImage(file: File) {
   const url = URL.createObjectURL(file);
@@ -50,6 +96,8 @@ export async function recogniseReceipt(
   onProgress: (progress: number | null) => void,
 ) {
   let worker: Worker | undefined;
+  let handle: WorkerHandle | undefined;
+  let succeeded = false;
   let stage: "decode" | "startup" | "recognition" = "decode";
   let timedOut = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -89,23 +137,35 @@ export async function recogniseReceipt(
         .split("+")
         .every((code) => localModels.has(code));
       stage = "startup";
-      worker = await createWorker(language, OEM.LSTM_ONLY, {
-        workerPath,
-        corePath,
-        workerBlobURL: false,
-        cacheMethod: "none",
-        ...(useLocal
-          ? { langPath: new URL("/assets/ocr/", location.href).href }
-          : {}),
-        errorHandler: () => controller.abort(),
-        logger: (message) => {
-          if (
-            !controller.signal.aborted &&
-            message.status === "recognizing text"
-          )
-            onProgress(Math.round(message.progress * 100));
-        },
-      });
+      handle = takeIdle(language);
+      const callbacks = handle?.callbacks ?? {};
+      callbacks.error = interrupt;
+      callbacks.progress = (p) => {
+        if (!controller.signal.aborted) onProgress(p);
+      };
+      if (handle) {
+        worker = handle.worker;
+      } else {
+        worker = await createWorker(language, OEM.LSTM_ONLY, {
+          workerPath,
+          // Directory rather than a fixed core file lets Tesseract auto-select SIMD.
+          corePath: new URL("/assets/ocr/core-6.1.2/", location.href).href,
+          workerBlobURL: false,
+          // Tesseract stores only public language models in IndexedDB. A storage
+          // failure falls back to fetching from the model URL.
+          cacheMethod: "write",
+          cachePath: "receipt-best-int-v1",
+          ...(useLocal
+            ? { langPath: new URL("/assets/ocr/", location.href).href }
+            : {}),
+          errorHandler: () => callbacks.error?.(),
+          logger: (message) => {
+            if (message.status === "recognizing text")
+              callbacks.progress?.(Math.round(message.progress * 100));
+          },
+        });
+        handle = { worker, language, callbacks };
+      }
       if (controller.signal.aborted) {
         stop();
         check();
@@ -114,16 +174,18 @@ export async function recogniseReceipt(
       // Automatic page segmentation handles screenshots with maps, large total
       // cards and multiple sections. Fall back to receipt-style single block
       // only when key fields weren't recovered.
-      async function pass(mode: PSM) {
+      async function pass(mode: PSM, rotateAuto: boolean) {
         await worker!.setParameters({
           tessedit_pageseg_mode: mode,
           preserve_interword_spaces: "1",
         });
-        const { data } = await worker!.recognize(canvas, { rotateAuto: true });
+        const { data } = await worker!.recognize(canvas, { rotateAuto });
         check();
         return { text: data.text, confidence: data.confidence };
       }
-      const first = await pass(PSM.AUTO);
+      // PNG screenshots are already upright. Avoid the extra image/angle pass.
+      // If the result is incomplete, the fallback still includes auto rotation.
+      const first = await pass(PSM.AUTO, file.type !== "image/png");
       const fields = parseReceipt(first.text, language);
       if (
         fields.amount &&
@@ -132,7 +194,7 @@ export async function recogniseReceipt(
         first.confidence >= 65
       )
         return first;
-      const second = await pass(PSM.SINGLE_BLOCK);
+      const second = await pass(PSM.SINGLE_BLOCK, true);
       const alternative = parseReceipt(second.text, language);
       // Don't replace a confidently parsed total with a contradictory number.
       if (
@@ -151,13 +213,22 @@ export async function recogniseReceipt(
         ? second
         : first;
     };
-    return await Promise.race([task(), interrupted]);
+    const result = await Promise.race([task(), interrupted]);
+    succeeded = true;
+    return result;
   } catch {
     throw new ReceiptOcrError(timedOut ? "timeout" : stage);
   } finally {
     clearTimeout(timeout);
     signal.removeEventListener("abort", interrupt);
     controller.signal.removeEventListener("abort", stop);
-    stop();
+    if (
+      succeeded &&
+      handle &&
+      !controller.signal.aborted &&
+      document.visibilityState === "visible"
+    )
+      release(handle);
+    else stop();
   }
 }
