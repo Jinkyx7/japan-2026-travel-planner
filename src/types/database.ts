@@ -14,6 +14,24 @@ export type Database = {
   };
   public: {
     Tables: {
+      trip_personal_expenses: {
+        Row: {
+          id: string; owner_uid: string; description: string; category: string;
+          amount: number; currency: string; date: string; note: string;
+          version: number; created_at: string; updated_at: string;
+        };
+        Insert: {
+          id: string; owner_uid?: string; description: string; category: string;
+          amount: number; currency: string; date: string; note?: string;
+          version?: number; created_at?: string; updated_at?: string;
+        };
+        Update: {
+          id?: string; owner_uid?: string; description?: string; category?: string;
+          amount?: number; currency?: string; date?: string; note?: string;
+          version?: number; created_at?: string; updated_at?: string;
+        };
+        Relationships: [];
+      };
       trip_transfers: {
         Row: {
           id: string;

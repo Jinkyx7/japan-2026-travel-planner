@@ -27,6 +27,9 @@ import {
   Upload,
   ArrowRight,
   AlertTriangle,
+  Users,
+  UserRound,
+  LockKeyhole,
 } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, EmptyState } from "../components/UI";
@@ -35,6 +38,7 @@ import {
   expenseBackup,
   ExpenseConflictError,
 } from "../services/expenses";
+import { personalExpenseRepository, type LedgerScope } from "../services/personalExpenses";
 import { LocalStorageExpenseRepository } from "../services/storage";
 import { useAuth } from "../components/AuthContext";
 import { SignOut } from "../components/MemberAccess";
@@ -75,7 +79,32 @@ const categories: {
 const currencies: Currency[] = ["JPY", "CNY", "NZD"];
 const currencyOptions = currencies.map((code) => ({ key: code, label: code }));
 
+function LedgerScopeControl({ scope, onChange, disabled = false }: { scope: LedgerScope; onChange: (s: LedgerScope) => void; disabled?: boolean }) {
+  const { t } = useApp();
+  return <div className="ledger-scope" role="group" aria-label={t("Expense type", "支出类型")}>
+    <button type="button" aria-pressed={scope === "shared"} disabled={disabled} onClick={() => onChange("shared")}><Users size={17} />{t("Shared expenses", "共同支出")}</button>
+    <button type="button" aria-pressed={scope === "personal"} disabled={disabled} onClick={() => onChange("personal")}><UserRound size={17} />{t("Personal expenses", "个人支出")}</button>
+  </div>;
+}
+function PersonalPrivacy() {
+  const { t } = useApp();
+  return <p className="personal-privacy"><LockKeyhole size={13} />{t("Only visible to you · not split", "仅自己可见 · 不参与分账")}</p>;
+}
 export function Expenses() {
+  const { session, member } = useAuth();
+  return <ExpenseLedgerRouter key={session?.user.id ?? "signed-out"} travellerId={member?.traveller_id ?? ""} />;
+}
+function ExpenseLedgerRouter({ travellerId }: { travellerId: string }) {
+  const [params] = useSearchParams();
+  const [scope, setScope] = useState<LedgerScope>("shared");
+  const linked = params.has("add") || params.has("linked");
+  useEffect(() => { if (linked) setScope("shared"); }, [linked]);
+  const activeScope = linked ? "shared" : scope;
+  return <ExpenseLedger key={activeScope} scope={activeScope} onScope={setScope} travellerId={travellerId} />;
+}
+function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; onScope: (s: LedgerScope) => void; travellerId: string }) {
+  const personal = scope === "personal";
+  const repository = useMemo(() => personal ? personalExpenseRepository(travellerId) : expenseRepository, [personal, travellerId]);
   const {
     t,
     lang,
@@ -126,20 +155,20 @@ export function Expenses() {
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      setExpenses(await expenseRepository.getExpenses());
+      setExpenses(await repository.getExpenses());
       setError("");
     } catch {
       setExpenses([]);
       setError(
         lang === "zh"
-          ? "无法读取共享账目，请检查网络或成员权限后重试。"
-          : "Couldn't load shared expenses. Check your connection or membership, then retry.",
+          ? "无法读取账目，请检查网络或成员权限后重试。"
+          : "Could not load expenses. Check your connection or membership, then retry.",
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [lang]);
+  }, [lang, repository]);
   useEffect(() => {
     void refresh();
     const focus = () => {
@@ -165,6 +194,7 @@ export function Expenses() {
     };
   }, [refresh]);
   useEffect(() => {
+    if (personal) return;
     let active = true;
     void new LocalStorageExpenseRepository()
       .getExpenses()
@@ -177,11 +207,22 @@ export function Expenses() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [personal]);
   useEffect(() => {
-    if (requestedTarget && !loading && !error && online && travellersReady)
+    if (!personal && requestedTarget && !loading && !error && online && travellersReady)
       setEditing(null);
-  }, [requestedTarget, loading, error, online, travellersReady]);
+  }, [requestedTarget, loading, error, online, travellersReady, personal]);
+  function switchScope(next: LedgerScope) {
+    if (next === "personal") {
+      setSearchParams(params => {
+        const updated = new URLSearchParams(params);
+        updated.delete("linked");
+        updated.delete("add");
+        return updated;
+      }, { replace: true });
+    }
+    onScope(next);
+  }
   function closeForm() {
     setEditing(undefined);
     if (searchParams.has("add"))
@@ -225,7 +266,7 @@ export function Expenses() {
     if (deleting) return;
     setDeleting(true);
     try {
-      await expenseRepository.deleteExpense(
+      await repository.deleteExpense(
         id,
         expenses.find((e) => e.id === id)?.version,
       );
@@ -249,13 +290,13 @@ export function Expenses() {
   }
   function downloadBackup() {
     const url = URL.createObjectURL(
-      new Blob([expenseBackup(expenses, travellers)], {
+      new Blob([personal ? JSON.stringify({ schemaVersion: 1, scope: "personal", exportedAt: new Date().toISOString(), expenses: expenses.map(({id, description, amount, currency, category, date, note}) => ({id, description, amount, currency, category, date, note})) }, null, 2) : expenseBackup(expenses, travellers)], {
         type: "application/json",
       }),
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `japan-2026-expenses-${japanDate()}.json`;
+    link.download = `japan-2026-${personal ? "personal-" : ""}expenses-${japanDate()}.json`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -303,10 +344,12 @@ export function Expenses() {
           </button>
         }
       />
+      <LedgerScopeControl scope={scope} onChange={switchScope} disabled={editing !== undefined || deleting || importing} />
+      {personal && <PersonalPrivacy />}
       <div className="ledger-toolbar">
         <div>
           <span className="confirmed">
-            {t("Private shared ledger", "成员共享账本")}
+            {personal ? t("Personal ledger", "个人账本") : t("Private shared ledger", "成员共享账本")}
           </span>
           <p className="auth-email muted">{session?.user.email}</p>
         </div>
@@ -348,7 +391,7 @@ export function Expenses() {
           )}
         </p>
       )}
-      {pendingLegacy.length > 0 && !loading && !error && (
+      {!personal && pendingLegacy.length > 0 && !loading && !error && (
         <section className="soft-panel ledger-notice">
           <p>
             {t(
@@ -366,7 +409,7 @@ export function Expenses() {
           </button>
         </section>
       )}
-      {legacyError && (
+      {!personal && legacyError && (
         <p className="muted small-copy">
           {t(
             "Earlier device records couldn't be read; they haven't been removed.",
@@ -375,6 +418,14 @@ export function Expenses() {
         </p>
       )}
       {status && <p role="status">{status}</p>}
+      {personal && online && !error && !loading && (
+        <div className="personal-expense-total">
+          <div><span>{t("Personal spending", "个人支出合计")}</span>
+            <strong>{money(convertedExpenseTotal(expenses, "JPY"), "JPY", lang)}</strong>
+            {(summary.totals.NZD > 0 || summary.totals.CNY > 0) && <small>{t("Reference conversion", "参考折算")} · {money(convertedExpenseTotal(expenses, "CNY"), "CNY", lang)}</small>}
+          </div><span>{expenses.length} {t("expenses", "笔支出")}</span>
+        </div>
+      )}
       <Tabs
         value={tab}
         onChange={setTab}
@@ -382,7 +433,7 @@ export function Expenses() {
           ["list", "List", "列表"],
           ["summary", "Summary", "汇总"],
           ["split", "Split", "结算"],
-        ].map(([id, en, zh]) => ({ id, label: t(en, zh) }))}
+        ].filter(([id]) => !personal || id !== "split").map(([id, en, zh]) => ({ id, label: t(en, zh) }))}
       />
       {error && (
         <p role="alert" className="error">
@@ -408,7 +459,7 @@ export function Expenses() {
                       label: t(en, zh),
                     }))}
                   />
-                  <MultiFilter
+                  {!personal && <MultiFilter
                     group={filterGroup}
                     label={t("Paid by", "付款人")}
                     allLabel={t("All people", "所有人")}
@@ -418,7 +469,7 @@ export function Expenses() {
                       key: id,
                       label: displayName,
                     }))}
-                  />
+                  />}
                   <MultiFilter
                     group={filterGroup}
                     label={t("Currency", "币种")}
@@ -427,7 +478,7 @@ export function Expenses() {
                     onChange={setCurrencyFilter}
                     options={currencyOptions}
                   />
-                  <MultiFilter
+                  {!personal && <MultiFilter
                     group={filterGroup}
                     label={t("Linked item", "关联项目")}
                     allLabel={t("All itinerary items", "全部关联项目")}
@@ -440,7 +491,7 @@ export function Expenses() {
                       },
                       ...linkedOptions,
                     ]}
-                  />
+                  />}
                 </div>
                 <span className="muted" role="status">
                   {filtered.length} {t("expenses", "笔支出")}
@@ -450,7 +501,7 @@ export function Expenses() {
                 {filtered.map((e) => {
                   const cat = categories.find((c) => c.id === e.category)!;
                   return (
-                    <article className="expense-row" key={e.id}>
+                    <article className={`expense-row${personal ? " personal-expense-row" : ""}`} key={e.id}>
                       <time>
                         {dateLabel(e.date, lang, {
                           month: "short",
@@ -466,12 +517,12 @@ export function Expenses() {
                           {t(cat.en, cat.zh)}
                           {e.note && " · " + e.note}
                         </span>
-                        <span>
+                        {!personal && <span>
                           {t("Split between: ", "分摊人：")}
                           {e.participantIds.length
                             ? e.participantIds.map(name).join(t(", ", "、"))
                             : t("None", "无")}
-                        </span>
+                        </span>}
                         {getExpenseTarget(e.linkedItemId) && (
                           <Link
                             className="expense-link"
@@ -484,7 +535,7 @@ export function Expenses() {
                           </Link>
                         )}
                       </div>
-                      <span
+                      {!personal && <span
                         className="person-badge"
                         style={{
                           background: travellers.find((p) => p.id === e.paidBy)
@@ -492,10 +543,10 @@ export function Expenses() {
                         }}
                       >
                         {name(e.paidBy)}
-                      </span>
+                      </span>}
                       <div className="expense-amount">
                         <strong>{money(e.amount, e.currency, lang)}</strong>
-                        <small>{e.currency}</small>
+                        {!personal && <small>{e.currency}</small>}
                       </div>
                       <div className="expense-actions">
                         <button
@@ -550,8 +601,8 @@ export function Expenses() {
                   >
                     <p>
                       {t(
-                        "Record actual spending as you go. Your first expense will appear here.",
-                        "随手记录实际花费，你的第一笔支出会出现在这里。",
+                        personal ? "Record your own spending here. It will not be included in the shared ledger." : "Record actual spending as you go. Your first expense will appear here.",
+                        personal ? "在这里记录自己的消费，不会计入共同账本。" : "随手记录实际花费，你的第一笔支出会出现在这里。",
                       )}
                     </p>
                     {!expenses.length && (
@@ -581,6 +632,7 @@ export function Expenses() {
                   </div>
                 ))}
               </div>
+              {!personal && <>
               <h2 className="section-title">{t("By traveller", "按旅行者")}</h2>
               <div className="balance-table">
                 <div className="balance-head">
@@ -606,13 +658,13 @@ export function Expenses() {
                   "Positive balances receive money; negative balances pay. All figures above are in CNY.",
                   "正数表示应收，负数表示应付。以上金额均为人民币。",
                 )}
-              </p>
+              </p></>}
             </>
           )}
-          {online && !error && tab === "split" && (
+          {!personal && online && !error && tab === "split" && (
             <TripTransfers expenses={expenses} />
           )}
-          {online && !error && (
+          {!personal && online && !error && (
             <div className="expense-total">
               <div>
                 <span>{t("Total trip spending", "旅行总支出")}</span>
@@ -650,11 +702,13 @@ export function Expenses() {
         <ExpenseForm
           key={editing?.id ?? requestedTarget?.id ?? "new"}
           expense={editing}
-          initialTarget={requestedTarget}
+          initialScope={scope}
+          initialTarget={personal ? undefined : requestedTarget}
           onClose={closeForm}
-          onSaved={async () => {
+          onSaved={async (savedScope) => {
             closeForm();
-            await refresh();
+            if (savedScope !== scope) switchScope(savedScope);
+            else await refresh();
           }}
         />
       )}
@@ -663,17 +717,21 @@ export function Expenses() {
 }
 function ExpenseForm({
   expense,
+  initialScope,
   initialTarget,
   onClose,
   onSaved,
 }: {
   expense: Expense | null;
+  initialScope: LedgerScope;
   initialTarget?: ExpenseTarget;
   onClose: () => void;
-  onSaved: () => Promise<void>;
+  onSaved: (scope: LedgerScope) => Promise<void>;
 }) {
   const { t, lang, travellers } = useApp();
   const { member } = useAuth();
+  const [formScope, setFormScope] = useState<LedgerScope>(initialScope);
+  const personal = formScope === "personal";
   const [linkedItemId, setLinkedItemId] = useState(
     expense?.linkedItemId ?? initialTarget?.id ?? "",
   );
@@ -730,7 +788,7 @@ function ExpenseForm({
     if (fields.date) setDate(fields.date);
     if (fields.category && !initialTarget) setCategory(fields.category);
     setReceiptFields(fields);
-    if (!initialTarget && !linkTouched.current) {
+    if (!personal && !initialTarget && !linkTouched.current) {
       const suggestion = suggestReceiptTarget(fields);
       if (suggestion) {
         setReceiptLinkSuggestion(suggestion);
@@ -769,7 +827,7 @@ function ExpenseForm({
     if (scanning || saving) return;
     const f = new FormData(event.currentTarget);
     const amount = Number(f.get("amount"));
-    if (!participants.length) {
+    if (!personal && !participants.length) {
       setError(t("Select at least one participant.", "请至少选择一位参与者。"));
       return;
     }
@@ -782,6 +840,11 @@ function ExpenseForm({
       );
       return;
     }
+    if (!member?.traveller_id) {
+      setError(t("Sign in again before saving.", "请重新登录后保存。"));
+      return;
+    }
+    const repository = personal ? personalExpenseRepository(member.traveller_id) : expenseRepository;
     setSaving(true);
     setError("");
     const data: Expense = {
@@ -790,20 +853,20 @@ function ExpenseForm({
       description: String(f.get("description")).trim(),
       amount,
       currency,
-      paidBy: String(f.get("paidBy")),
+      paidBy: personal ? member.traveller_id : String(f.get("paidBy")),
       date: String(f.get("date")),
-      participantIds: participants,
+      participantIds: personal ? [member.traveller_id] : participants,
       note: String(f.get("note")).trim(),
-      linkedItemId: linkedItemId || undefined,
+      linkedItemId: personal ? undefined : linkedItemId || undefined,
       // Keep any historical paid-in-full mark when editing the same linked item;
       // a new expense or a different link never creates a new completion mark.
       itemPaidInFull:
-        !!linkedItemId &&
+        !personal && !!linkedItemId &&
         linkedItemId === expense?.linkedItemId &&
         !!expense.itemPaidInFull,
       version: expense?.version,
       shares:
-        expense?.shares &&
+        !personal && expense?.shares &&
         Object.keys(expense.shares).every((id) => participants.includes(id))
           ? expense.shares
           : undefined,
@@ -821,7 +884,7 @@ function ExpenseForm({
         expense.date !== data.date || expense.description !== data.description ||
         expense.paidBy !== data.paidBy || expense.linkedItemId !== data.linkedItemId;
       if (mayBeDuplicate) {
-        const matches = possibleDuplicateExpenses(data, await expenseRepository.getExpenses());
+        const matches = possibleDuplicateExpenses(data, await repository.getExpenses());
         const key = JSON.stringify([
           data.date, data.currency, data.amount, data.description, data.paidBy, data.linkedItemId,
           matches.map((e) => [e.id, e.version, e.date, e.description, e.paidBy]),
@@ -833,9 +896,9 @@ function ExpenseForm({
         }
       }
       await (expense
-        ? expenseRepository.updateExpense(data)
-        : expenseRepository.addExpense(data));
-      await onSaved();
+        ? repository.updateExpense(data)
+        : repository.addExpense(data));
+      await onSaved(formScope);
     } catch (err) {
       setError(
         err instanceof ExpenseConflictError
@@ -881,6 +944,15 @@ function ExpenseForm({
             <X size={22} />
           </button>
         </div>
+        {!expense && !initialTarget && <LedgerScopeControl scope={formScope} disabled={saving || scanning} onChange={next => {
+          setFormScope(next);
+          setError("");
+          setDuplicateWarning(undefined);
+          clearAutoLink();
+          setLinkedItemId("");
+          linkTouched.current = false;
+        }} />}
+        {personal && <PersonalPrivacy />}
         {!expense && (
           <ReceiptScanner
             onResult={fillReceipt}
@@ -981,6 +1053,7 @@ function ExpenseForm({
             />
           </label>
         </div>
+        {!personal && <>
         <label>
           {t(
             "Link to itinerary / accommodation (optional)",
@@ -1071,10 +1144,12 @@ function ExpenseForm({
             ))}
           </div>
         </fieldset>
+        </>}
         <label>
           {t("Note (optional)", "备注（可选）")}
           <input name="note" maxLength={300} defaultValue={expense?.note} />
         </label>
+        {personal && <p className="personal-privacy"><UserRound size={15} />{t("Paid by: yourself", "付款人：自己")}</p>}
         {error && (
           <p className="error" role="alert">
             {error}

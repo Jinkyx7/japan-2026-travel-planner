@@ -4131,3 +4131,23 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .expense-duplicate-warning li > div > strong:first-child { min-width: 0; overflow-wrap: anywhere; }
 .expense-duplicate-warning li > div > strong:last-child { flex-shrink: 0; }
 .expense-duplicate-warning small { color: #886e49; font-size: 11px; }
+
+/* Separate personal ledger; keep the original shared settlement view intact. */
+.ledger-scope { display:flex; gap:4px; border:1px solid #e6ebe4; background:#eef2ed; border-radius:11px; padding:4px; margin:16px 0 12px; }
+.ledger-scope > button { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; min-height:40px; border-radius:8px; color:#6b776d; font-size:14px; font-weight:500; }
+.ledger-scope > button[aria-pressed="true"] { background:white; color:var(--green); box-shadow:0 1px 4px #223e2920; font-weight:600; }
+.personal-privacy { display:flex; align-items:center; gap:6px; color:#687668; font-size:12px; margin:0 0 14px; }
+.personal-expense-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px; margin:16px 0; background:#eef4ef; border:1px solid #dfe9df; border-radius:12px; color:#657263; font-size:12px; }
+.personal-expense-total > div { display:flex; flex-direction:column; gap:4px; }
+.personal-expense-total strong { font-size:clamp(22px, 6vw, 29px); color:#2c5e4e; font-weight:650; letter-spacing:-.6px; overflow-wrap:anywhere; }
+.personal-expense-total small { font-size:11px; }
+.expense-dialog .ledger-scope { margin:0 0 10px; }
+.expense-row.personal-expense-row { display:grid; grid-template-columns: 70px 34px minmax(0,1fr) auto 80px; }
+.personal-expense-row .delete-confirm { grid-column:1 / -1; }
+.personal-expense-row .expense-description { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:700px) {
+  .expense-row.personal-expense-row { grid-template-columns: 33px 25px minmax(0,1fr) auto; }
+  .personal-expense-row .expense-actions { grid-column: 3 / -1; justify-self:end; }
+  .personal-expense-row .expense-amount { grid-column:4; }
+  .personal-expense-row .expense-description { grid-column:3; }
+}
