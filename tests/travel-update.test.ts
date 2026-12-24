@@ -40,13 +40,13 @@ test("airport transfers surround flights in travel order and carry route instruc
     false,
   );
 });
-test("Tokyo airport legs allow three hours at New Chitose and four hours at Narita", () => {
+test("Tokyo airport legs allow the approved 2.5 hours at New Chitose and four hours at Narita", () => {
   const minutes = (clock: string) => {
     const [hours, mins] = clock.split(":").map(Number);
     return hours * 60 + mins;
   };
   for (const [dayId, transferId, flightId, bufferMinutes] of [
-    ["dec-25", "airbnb-to-airport", "cts-nrt", 180],
+    ["dec-25", "airbnb-to-airport", "cts-nrt", 150],
     ["dec-29", "checkout", "nrt-pvg", 240],
   ] as const) {
     const day = itinerary.find(({ id }) => id === dayId)!;

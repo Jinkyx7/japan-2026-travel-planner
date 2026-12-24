@@ -45,27 +45,27 @@ export const airportTransfers: Record<string, TimelineItem> = {
   },
   sapporo: {
     id: "airbnb-to-airport",
-    time: "06:29–07:20",
+    time: "07:07–07:47",
     kind: "train",
     placeId: "cts",
     title: l("Sapporo → New Chitose Airport", "札幌 → 新千岁机场"),
     note: l(
-      "Aim for the 06:29 JR Airport train and reach the domestic terminal around 07:20, three hours before GK124. Train times are planning references.",
-      "目标搭乘 06:29 的 JR 机场列车，约 07:20 到国内航站楼，距 GK124 起飞约 3 小时。列车时间为行程参考。",
+      "Take Rapid Airport 22 at 07:07, arriving at New Chitose Airport Station at 07:47. Allow another 5–10 minutes to reach domestic departures. Backup: 07:21–08:01 Airport 24. Check winter service before leaving.",
+      "首选快速 Airport 22 号，07:07 出发，07:47 抵达新千岁机场站。再预留 5–10 分钟上楼至国内出发大厅。备选 Airport 24 号 07:21–08:01。出门前查看冬季运行状态。",
     ),
     transport: { originId: "sapporo-rail", destinationId: "cts" },
     transferSteps: [
       l(
-        "Leave the Susukino Airbnb at 05:50 by taxi with luggage. Aim to reach JR Sapporo Station by 06:15 so there is time to find the platform. Check snow and JR service before leaving.",
-        "05:50 从薄野 Airbnb 带行李打车，目标 06:15 前到 JR 札幌站，留时间找站台。出发前查看降雪和 JR 运行状态。",
+        "Leave the Susukino Airbnb at 06:30 by taxi with luggage. Aim to reach JR Sapporo Station by 06:55 so there is time to find the platform. Check snow and JR service before leaving.",
+        "06:30 从薄野 Airbnb 带行李打车，目标 06:55 前到 JR 札幌站，留时间找站台。出发前查看降雪和 JR 运行状态。",
       ),
       l(
-        "The regular timetable shows a 06:29 Rapid Airport departure. If you miss it, check the 06:42 service. If JR is disrupted, compare an airport taxi with the bus and allow for snow on the roads.",
-        "常规时刻表首选 06:29 的快速 Airport，错过可查 06:42 班次。若 JR 停运，比较机场出租车和巴士，并留足雪天道路时间。",
+        "Aim for Rapid Airport 22, 07:07–07:47. Backup: Rapid Airport 24, 07:21–08:01. If JR is disrupted, use an airport taxi or the airport bus with a snow buffer.",
+        "首选快速 Airport 22 号 07:07–07:47，备选快速 Airport 24 号 07:21–08:01。若 JR 停运，尽快改搭机场出租车或巴士，留足雪天道路时间。",
       ),
       l(
-        "Follow Domestic Departures signs to Jetstar on 2F. For the 10:20 departure, the published domestic counter window is 08:20–09:50. Plan to clear security by 09:20 and reach the gate by 09:40. The published gate closing time works out to 10:05.",
-        "按国内出发指示去 2 楼捷星柜台。10:20 航班按航司公布规则为 08:20–09:50 办理值机及托运。计划 09:20 前过安检、09:40 前到登机口。按规定换算登机口 10:05 截止。",
+        "Follow Domestic Departures signs to Jetstar on 2F. For the 10:20 departure, the published domestic counter window is 08:20–09:50. Drop bags first, shop and have breakfast on 2F, then enter security around 09:15 and reach the gate by 09:50. The published gate closing time works out to 10:05.",
+        "按国内出发指示去 2 楼捷星柜台。10:20 航班按航司公布规则为 08:20–09:50 办理值机及托运。先托运，再在 2 楼买零食和吃早餐，09:15 左右进入安检、09:50 前到登机口。按规定换算登机口 10:05 截止。",
       ),
     ],
     transportSources: [
@@ -97,8 +97,8 @@ export const airportTransfers: Record<string, TimelineItem> = {
         "在 T3 取行李并吃完午餐后，约 13:15 离开餐饮区，按指示走至机场第 2·3 航站楼站。机场指引说明从 T3 到达问讯处步行至车站闸机约 13 分钟。",
       ),
       l(
-        "Target reserved-seat Skyliner 32 at 13:42 → Nippori 14:18. If missed, take the next available train. Allow 25–35 minutes for the JR transfer, Yamanote Line to Ikebukuro and final walk.",
-        "首选 Skyliner 32 号，13:42 出发，14:18 到日暮里。错过则搭下一班有座列车。再留 25–35 分钟换乘 JR 山手线到池袋并步行至民宿。",
+        "Target reserved-seat Skyliner 32 at 13:42 → Nippori 14:18. If missed, take the next available train. At Nippori, take the lift to the 2F transfer concourse, follow JR Line Transfer to gate B, then take the lift down to platform 11 (Yamanote Line counterclockwise for Ikebukuro/Shinjuku). No street exit needed. With a paper Keisei ticket and Suica, insert the ticket and tap Suica. Allow 10–15 minutes for the luggage-friendly transfer, roughly 13 minutes on JR and 9 minutes for the final walk.",
+        "首选 Skyliner 32 号，13:42 出发，14:18 到日暮里。错过则搭下一班有座列车。到日暮里乘电梯上 2 楼，沿「JR線のりかえ／JR Line Transfer」到 B 换乘闸口；纸质京成票插入闸机后刷 Suica。再坐电梯下 11 号站台（山手线内回り，池袋・新宿方面），不用出到街上。带行李换乘留 10–15 分钟，JR 约 13 分钟，池袋站至民宿步行约 9 分钟。",
       ),
       l(
         "Go straight to the Airbnb for the confirmed 14:00–15:00 bag-drop window. If you will arrive after 15:00, message the host while in transit. Check-in opens at 16:00.",
@@ -112,6 +112,8 @@ export const airportTransfers: Record<string, TimelineItem> = {
         url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/us/traffic/skyliner_1213.php",
       },
       terminal,
+      { label: "Nippori JR transfer · 日暮里官方换乘指南", url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/us/traffic/nippori_transfer.php" },
+      { label: "Nippori station map · 中文站内地图", url: "https://www.keisei.co.jp/keisei/tetudou/stationmap/pdf/ch/103.pdf" },
     ],
   },
   tokyoDeparture: {

@@ -1136,7 +1136,7 @@ const updatedDays: (Omit<TripDay, "items"> & {
     items: [
       {
         id: "wake",
-        time: "05:20–05:50",
+        time: "06:00–06:30",
         title: {
           en: "Wake up & pack",
           zh: "起床、整理行李",
@@ -1144,7 +1144,7 @@ const updatedDays: (Omit<TripDay, "items"> & {
       },
       {
         id: "checkout",
-        time: "05:50–06:15",
+        time: "06:30–06:55",
         emphasis: "deadline",
         title: {
           en: "Check out & take a taxi to JR Sapporo Station",
@@ -1157,8 +1157,8 @@ const updatedDays: (Omit<TripDay, "items"> & {
         placeId: "sapporo-rail",
         kind: "walk",
         note: l(
-          "Allow 25 minutes to load luggage and reach JR Sapporo. Aim to leave at 05:50 in case of snow and to retain 14 minutes before the target 06:29 train.",
-          "05:50 出门，留 25 分钟上车、放行李和到达 JR 札幌站。目标 06:15 到站，距首选 06:29 班次还有 14 分钟。",
+          "Allow 25 minutes to load luggage and reach JR Sapporo. Leave at 06:30 and aim to arrive at 06:55, 12 minutes before the 07:07 train.",
+          "06:30 出门，留 25 分钟上车、放行李和到达 JR 札幌站。目标 06:55 到站，距首选 07:07 班次还有 12 分钟。",
         ),
       },
       {
@@ -1173,16 +1173,22 @@ const updatedDays: (Omit<TripDay, "items"> & {
       },
       {
         id: "checkin",
-        time: "08:20–09:40",
+        time: "08:20–09:50",
         title: {
-          en: "Check-in, baggage drop & security",
-          zh: "值机、托运、安检",
+          en: "Bag drop, breakfast, snacks & security",
+          zh: "托运行李、早餐购物与安检",
         },
         placeId: "cts",
         note: l(
-          "Use the time before the counter opens for breakfast or queueing. Drop checked bags from 08:20, clear security by about 09:20 and aim for the gate by 09:40.",
-          "柜台开放前可吃早餐或先排队。08:20 起托运，目标 09:20 前过安检、09:40 前到登机口。",
+          "08:20–08:40 · Drop checked bags at Jetstar on domestic departures 2F (kiosks open 07:20, bag drop closes 09:50). 08:40–09:15 · Shop for Hokkaido snacks: Hokkaido Honpo opens 07:30, Tokyu (Rokkatei) and Kinotoya at 08:00. Breakfast at Hokkaido Soup Stand or Boren coffee. Purchases count toward carry-on allowance; shorten shopping if bag drop is late. 09:15–09:50 · Security and walk to the gate. Boarding closes 10:05.",
+          "08:20–08:40 · 国内线 2F 捷星柜台托运行李（自助值机机 07:20 开放，托运 09:50 截止）。08:40–09:15 · 买北海道零食：北海道本铺 07:30 开门、东急百货（六花亭）与 Kinotoya 08:00 开门；早餐可选北海道 Soup Stand 或 Boren 咖啡。购物计入随身行李额度；托运排队久就缩短购物。09:15–09:50 · 安检、前往登机口，10:05 登机截止。",
         ),
+        transportSources: [
+          {label: "Jetstar 托运规则", url: "https://www.jetstar.com/jp/ja/help/when-do-i-need-to-get-to-the-airport"},
+          {label: "北海道本铺 · Hokkaido Honpo", url: "https://www.hokkaido-airports.com/en/new-chitose/spend/shop/42/"},
+          {label: "东急百货 · Tokyu", url: "https://www.hokkaido-airports.com/ja/new-chitose/spend/shop/26/"},
+          {label: "Hokkaido Soup Stand", url: "https://www.hokkaido-airports.com/en/new-chitose/spend/shop/91/"},
+        ],
       },
       {
         id: "flight",
@@ -1252,8 +1258,8 @@ const updatedDays: (Omit<TripDay, "items"> & {
       },
     ],
     note: {
-      en: "Aim to reach New Chitose by 07:20 for the 10:20 flight. After Narita, keep the 16:30 museum visit as the first priority. If the flight or baggage runs late, buy a quick lunch and move the exhibition slightly later within its last-entry time. Protect the 20:00 dinner; Midtown is optional after dinner if the queues are too long beforehand.",
-      zh: "为 10:20 航班预留约 3 小时，目标 07:20 到新千岁。抵达成田后优先保证 16:30 看展。遇航班或行李延误就缩短机场午餐，展览可顺延但要赶上最晚入场。保留20:00晚餐；若 Midtown 排队太长，可饭后再看。",
+      en: "For the 10:20 flight, aim for the 07:07 JR train arriving 07:47 (backup 07:21–08:01). The booking recommends three hours at the airport; check the snow and JR status before leaving. Bag drop opens 08:20; buy snacks and breakfast after dropping bags, then enter security around 09:15. After Narita, keep the 16:30 museum visit as the first priority. If the flight or baggage runs late, buy a quick lunch and move the exhibition slightly later within its last-entry time. Protect the 20:00 dinner; Midtown is optional after dinner if the queues are too long beforehand.",
+      zh: "10:20 航班首选 07:07 JR，07:47 到新千岁机场站（备用 07:21–08:01）。预订单建议提前 3 小时，出门前务必查看雪情和 JR 运行状态。08:20 起托运，之后买零食、早餐，09:15 左右进入安检。抵达成田后优先保证 16:30 看展。遇航班或行李延误就缩短机场午餐，展览可顺延但要赶上最晚入场。保留20:00晚餐；若 Midtown 排队太长，可饭后再看。",
     },
   },
 ] as (Omit<TripDay, "items"> & {
@@ -1363,8 +1369,8 @@ const timelineSummaries: Record<string, Localized> = {
     "步行前往狸小路，在 18:00 晚餐前购物。",
   ),
   "dec-25/airbnb-to-airport": l(
-    "Target JR 06:29, domestic terminal around 07:20. Backup 06:42 train.",
-    "首选 06:29 JR，约 07:20 到国内航站楼。备用 06:42 班次。",
+    "Target JR Airport 22 at 07:07–07:47; backup Airport 24 at 07:21–08:01.",
+    "首选快速 Airport 22 号 07:07–07:47，备用 Airport 24 号 07:21–08:01。",
   ),
   "dec-25/narita-to-airbnb": l(
     "Allow 30–50 minutes to get off the plane and collect bags. Then take Skyliner to Nippori and JR to Ikebukuro.",

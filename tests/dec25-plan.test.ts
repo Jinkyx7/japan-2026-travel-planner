@@ -37,3 +37,15 @@ test("Dec 25 lunch is at the arrival airport, no Airbnb stroll, lights precede b
     ),
   );
 });
+
+test("Dec 25 morning uses the later JR, bag drop before shopping, and accessible Nippori transfer", () => {
+  const day = itinerary.find(d => d.id === "dec-25")!;
+  const stop = (id: string) => day.items.find(i => i.id === id)!;
+  assert.equal(stop("wake").time, "06:00–06:30");
+  assert.equal(stop("checkout").time, "06:30–06:55");
+  assert.equal(stop("airbnb-to-airport").time, "07:07–07:47");
+  assert.match(stop("airbnb-to-airport").note!.zh, /07:21–08:01/);
+  assert.equal(stop("checkin").time, "08:20–09:50");
+  assert.match(stop("checkin").note!.zh, /08:20–08:40.*08:40–09:15.*09:15–09:50/);
+  assert.match(stop("narita-to-airbnb").transferSteps![1].zh, /B 换乘闸口.*11 号站台.*不用出到街上/);
+});
