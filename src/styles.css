@@ -4126,3 +4126,9 @@ body:has(.map-stage[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .receipt-spin { animation: none; } }
 
 .receipt-options .receipt-option-link + .receipt-option-link { margin-left: 14px; }
+
+.receipt-mode { display: flex; gap: 4px; margin-bottom: 4px; }
+.receipt-mode-button { border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 9px; font-weight: 500; }
+.receipt-mode-button[aria-pressed="true"] { color: var(--green); background: #e8f0eb; }
+.receipt-mode-button:disabled { opacity: .65; }
+.receipt-privacy { font-size: 11px; color: var(--muted); margin: 3px 0 7px; line-height: 1.4; }

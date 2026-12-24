@@ -105,6 +105,7 @@ test("deep links use the app shell; API/Google responses are not runtime cached"
     "/manifest.webmanifest",
     "/icons/icon-192.png",
     "/workbox-example.js",
+    "/api/receipt",
   ])
     assert.ok(!rewrite.test(path), `${path} must be served directly`);
 });

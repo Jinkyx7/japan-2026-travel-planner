@@ -40,7 +40,7 @@ const totals: [number, RegExp][] = [
   ],
 ];
 const notTotal =
-  /subtotal|sub\s*total|小計|小计|税額|税额|税金|消費税|内税|外税|税込対象|課税対象|対象額|税率|tax\b|GST\b|VAT\b|お預り|お預かり|預り|お釣り|釣銭|找零|找赎|折扣|discount|change\b|cash\s*tender|tendered|payment\s*method|pickup\s*fee|app\s*charge|account\s*balance|available\s*balance|账户余额|帳戶餘額|余额|餘額/i;
+  /合計点数|合計個数|合計数量|商品点数|合计件数|合計件數|item\s*count|subtotal|sub\s*total|小計|小计|税額|税额|税金|消費税|内税|外税|税込対象|課税対象|対象額|税率|tax\b|GST\b|VAT\b|お預り|お預かり|預り|お釣り|釣銭|找零|找赎|折扣|discount|change\b|cash\s*tender|tendered|payment\s*method|pickup\s*fee|app\s*charge|account\s*balance|available\s*balance|账户余额|帳戶餘額|余额|餘額/i;
 const merchantNoise =
   /^(?:history\s*details|transaction\s*details|payment\s*details|order\s*details|payment\s*successful|payment\s*success|payment\s*completed|支付成功|付款成功|交易詳情|交易详情|付款详情|付款詳情|receipt|tax invoice|invoice|sales receipt|レシート|領収書|领收据|收据|发票|發票|收銀|收银|合計|合计|total|thank you|ありがとうございます|ご来店|お買上|お買い上げ|welcome|tel\b|電話|地址|住所|〒|[\d\s\-:/.]+$)|(?:\bGST\b|\bVAT\b|\bABN\b|\bNZBN\b|登録番号|税号|税號|端末|カード番号|会員番号|\d{4}[-/.年]\d{1,2})/i;
 
