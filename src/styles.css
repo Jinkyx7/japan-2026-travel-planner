@@ -4105,4 +4105,9 @@ body:has(.map-stage[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .receipt-spin { animation: none; } }
 
 .receipt-link-note { display: block; color: var(--green); font-size: 11px; margin-top: 3px; }
-.receipt-link-suggestion { border: 0; background: #e8f0eb; color: var(--green); padding: 8px 10px; font-size: 12px; border-radius: 6px; text-align: left; margin: -6px 0 12px; width: 100%; }
+.receipt-link-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 9px; border: 1px solid #bbd3c6; background: #f2f7f4; color: var(--green); padding: 9px 10px; font-size: 12px; border-radius: 8px; text-align: left; margin: -6px 0 12px; width: 100%; cursor: pointer; }
+.receipt-suggestion-copy { display: flex; flex-direction: column; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
+.receipt-suggestion-copy small { color: var(--muted); font-size: 11px; }
+.receipt-suggestion-action { display: flex; flex: none; align-items: center; gap: 3px; background: var(--green); color: white; border-radius: 5px; padding: 7px 9px; font-weight: 600; white-space: nowrap; }
+.receipt-link-suggestion:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.receipt-link-suggestion:hover { background: #e8f0eb; }

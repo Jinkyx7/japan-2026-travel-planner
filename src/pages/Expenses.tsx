@@ -25,6 +25,7 @@ import {
   Download,
   RefreshCw,
   Upload,
+  ArrowRight,
 } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, EmptyState } from "../components/UI";
@@ -725,7 +726,7 @@ function ExpenseForm({
       const suggestion = suggestReceiptTarget(fields);
       if (suggestion) {
         setReceiptLinkSuggestion(suggestion);
-        if (suggestion.dateMatches) {
+        if (suggestion.autoSelect) {
           setLinkedItemId(suggestion.target.id);
           setAutoLinked(true);
         }
@@ -979,7 +980,7 @@ function ExpenseForm({
         </label>
         {!linkedItemId &&
           receiptLinkSuggestion &&
-          !receiptLinkSuggestion.dateMatches && (
+          !receiptLinkSuggestion.autoSelect && (
             <button
               type="button"
               className="receipt-link-suggestion"
@@ -989,15 +990,22 @@ function ExpenseForm({
                 setReceiptLinkSuggestion(undefined);
               }}
             >
-              {t(
-                "Suggested (different plan date):",
-                "建议关联（计划日期不同）：",
-              )}{" "}
-              {dateLabel(receiptLinkSuggestion.target.date, lang, {
-                month: "short",
-                day: "numeric",
-              })}{" "}
-              · {receiptLinkSuggestion.target.title[lang]}
+              <span className="receipt-suggestion-copy">
+                <small>
+                  {t("AI suggestion", "AI 建议")} ·{" "}
+                  {receiptLinkSuggestion.dateMatches
+                    ? ""
+                    : t("Planned ", "原计划 ")}
+                  {dateLabel(receiptLinkSuggestion.target.date, lang, {
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </small>
+                <span>{receiptLinkSuggestion.target.title[lang]}</span>
+              </span>
+              <span className="receipt-suggestion-action">
+                {t("Link", "关联")} <ArrowRight size={14} aria-hidden />
+              </span>
             </button>
           )}
         <label>

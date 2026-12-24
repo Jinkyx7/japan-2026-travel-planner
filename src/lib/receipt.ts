@@ -22,6 +22,10 @@ export type ReceiptFields = {
   currencyWarning?: boolean;
   routeFrom?: string;
   routeTo?: string;
+  time?: string;
+  location?: string;
+  merchantAddress?: string;
+  transportMode?: "taxi" | "train" | "metro" | "bus" | "flight";
 };
 
 const unsupported =
