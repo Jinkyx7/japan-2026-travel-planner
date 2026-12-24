@@ -4118,17 +4118,7 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .receipt-message { font-size: 12px; line-height: 1.5; margin: 6px 0 0; color: #876025; }
 .receipt-options { margin-top: 3px; }
 .receipt-option-link { border: 0; background: transparent; color: var(--muted); padding: 6px 0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
-.receipt-language { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.receipt-language select { flex: 1; min-width: 0; }
 .expense-dialog [data-receipt-filled="true"] { border-color: #bbd3c6; background: #f8fbf9; }
 .receipt-spin { animation: receipt-spin .9s linear infinite; }
 @keyframes receipt-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .receipt-spin { animation: none; } }
-
-.receipt-options .receipt-option-link + .receipt-option-link { margin-left: 14px; }
-
-.receipt-mode { display: flex; gap: 4px; margin-bottom: 4px; }
-.receipt-mode-button { border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 9px; font-weight: 500; }
-.receipt-mode-button[aria-pressed="true"] { color: var(--green); background: #e8f0eb; }
-.receipt-mode-button:disabled { opacity: .65; }
-.receipt-privacy { font-size: 11px; color: var(--muted); margin: 3px 0 7px; line-height: 1.4; }
