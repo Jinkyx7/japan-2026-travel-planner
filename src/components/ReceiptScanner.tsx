@@ -132,13 +132,14 @@ export function ReceiptScanner({
             type="button"
             onClick={() => camera.current?.click()}
             disabled={disabled}
+            title={t(
+              "Images are sent for AI recognition",
+              "图片将上传至 AI 服务识别",
+            )}
           >
             <Camera size={20} strokeWidth={1.6} aria-hidden />
             <span>
               <strong>{t("AI receipt scan", "AI 拍小票")}</strong>
-              <small>
-                {t("Images sent to DeepSeek", "图片将发送至 DeepSeek")}
-              </small>
             </span>
           </button>
         ) : (
@@ -174,7 +175,7 @@ export function ReceiptScanner({
               </strong>
               <small>
                 {busy
-                  ? t("DeepSeek AI", "DeepSeek AI")
+                  ? t("AI recognition", "智能识别")
                   : t("Review before saving", "核对后保存")}
               </small>
             </span>
@@ -201,6 +202,10 @@ export function ReceiptScanner({
                 : undefined
             }
             onClick={() => gallery.current?.click()}
+            title={t(
+              "Images are sent for AI recognition",
+              "图片将上传至 AI 服务识别",
+            )}
           >
             {phase === "idle" ? (
               t("Choose photo", "从相册选择")

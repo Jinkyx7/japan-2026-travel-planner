@@ -82,30 +82,37 @@ export const airportTransfers: Record<string, TimelineItem> = {
   },
   tokyoArrival: {
     id: "narita-to-airbnb",
-    time: "~13:10–14:45",
+    time: "~13:15–14:55",
     kind: "train",
     placeId: "ikebukuro",
     title: l("Narita T3 → Ikebukuro Airbnb", "成田 T3 → 池袋民宿"),
     note: l(
-      "After the 12:10 domestic arrival, allow 30–50 minutes to get off the aircraft and collect bags, then about 90 minutes for the transfer to the Airbnb.",
-      "12:10 国内线落地后，预留 30–50 分钟下机、取行李，再留约 90 分钟前往池袋民宿。",
+      "After the 12:10 arrival and a quick Terminal 3 lunch, aim for the 13:42 Skyliner from Terminal 2/3 to Nippori, then JR to Ikebukuro and the Airbnb around 14:45–15:00.",
+      "12:10 抵达、取行李并在 T3 简单午餐后，目标乘 13:42 Skyliner 至日暮里，转 JR 到池袋，约 14:45–15:00 到民宿。",
     ),
     transport: { originId: "nrt", destinationId: "ikebukuro" },
     transferSteps: [
       l(
-        "Collect baggage in Terminal 3. Follow signs to Airport Terminal 2·3 Station. The airport quotes about 13 minutes from the T3 arrivals information counter to the station gates.",
-        "在 T3 取行李后，按指示走至机场第 2·3 航站楼站。机场指引说明从 T3 到达问讯处步行至车站闸机约 13 分钟。",
+        "After collecting bags and eating lunch, leave the Terminal 3 food court around 13:15. Follow signs to Airport Terminal 2·3 Station. The airport quotes about 13 minutes from the T3 arrivals information counter to the station gates.",
+        "在 T3 取行李并吃完午餐后，约 13:15 离开餐饮区，按指示走至机场第 2·3 航站楼站。机场指引说明从 T3 到达问讯处步行至车站闸机约 13 分钟。",
       ),
       l(
-        "Take the next available reserved-seat Skyliner to Nippori. Allow around 40 minutes on the train and another 25–35 minutes for the JR transfer, the Yamanote Line to Ikebukuro and the final walk.",
-        "搭乘下一班有座的 Skyliner 到日暮里，京成车程预留约 40 分钟，再留 25–35 分钟换乘 JR 山手线到池袋并步行至民宿。",
+        "Target reserved-seat Skyliner 32 at 13:42 → Nippori 14:18. If missed, take the next available train. Allow 25–35 minutes for the JR transfer, Yamanote Line to Ikebukuro and final walk.",
+        "首选 Skyliner 32 号，13:42 出发，14:18 到日暮里。错过则搭下一班有座列车。再留 25–35 分钟换乘 JR 山手线到池袋并步行至民宿。",
       ),
       l(
         "Go straight to the Airbnb for the confirmed 14:00–15:00 bag-drop window. If you will arrive after 15:00, message the host while in transit. Check-in opens at 16:00.",
         "直接去民宿，房东已确认 14:00–15:00 左右可寄存行李。若预计 15:00 后才到，路上先联系房东。正式入住从 16:00 开始。",
       ),
     ],
-    transportSources: [keisei, keiseiTimetable, terminal],
+    transportSources: [
+      keisei,
+      {
+        label: "Skyliner Dec 13 onward timetable · 京成时刻表",
+        url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/us/traffic/skyliner_1213.php",
+      },
+      terminal,
+    ],
   },
   tokyoDeparture: {
     id: "checkout",

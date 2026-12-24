@@ -11,15 +11,15 @@ const stop = (
 export const christmasStops = [
   stop(
     "shojo-manga",
-    "16:30–18:00",
+    "16:30–17:45",
     "Shojo Manga Infinity",
     "国立新美术馆少女漫画展",
     {
       placeId: "shojo-manga",
       relatedPlaceIds: ["nact"],
       summary: l(
-        "Leave Ikebukuro around 15:35. Allow 35–45 minutes for the Metro and transfer, then arrive before the 16:30 visit.",
-        "约 15:35 从池袋出发，地铁及换乘预留 35–45 分钟，争取 16:30 前到馆。",
+        "Go directly to the museum after dropping the bags. Aim to arrive before the 16:30 visit.",
+        "放下行李后直接去美术馆，地铁及换乘预留 35–45 分钟，争取 16:30 前到馆。",
       ),
       note: l(
         "Take the Fukutoshin Line to Meiji-jingumae, then the Chiyoda Line to Nogizaka. Exit 6 leads to the museum. The exhibition is in Gallery 2E and closes at 20:00 on Friday, with last entry at 19:30.",
@@ -29,29 +29,44 @@ export const christmasStops = [
   ),
   stop(
     "roppongi-market",
-    "~18:20–19:10",
+    "18:05–18:30",
     "Roppongi Hills Christmas Market",
     "六本木 Hills 圣诞市集",
     {
       placeId: "roppongi-market",
       kind: "food",
       note: l(
-        "Allow 15–20 minutes to walk from the museum to O-Yane Plaza. Browse the stalls or grab a light snack; dinner is booked after the lights. The market closes at 21:00.",
-        "从美术馆步行到大屋顶广场留 15–20 分钟，逛摊位或吃点小食，正式晚餐已订在赏灯之后。市集 21:00 结束。",
+        "Allow 15–20 minutes to walk from the museum to O-Yane Plaza. A short stroll is enough; leave by 18:30 for the lights. The market closes at 21:00.",
+        "从美术馆步行到大屋顶广场留 15–20 分钟，简单逛摊位即可，18:30 离开去赏灯。市集 21:00 结束。",
       ),
     },
   ),
   stop(
     "keyakizaka",
-    "~19:15–19:40",
-    "Keyakizaka illumination & Tokyo Tower view",
-    "榉坂通灯饰与东京铁塔远景",
+    "18:30–19:40",
+    "Keyakizaka & Tokyo Midtown Garden lights",
+    "榉坂通与 Tokyo Midtown Garden 灯光",
     {
       placeId: "keyakizaka",
+      relatedPlaceIds: ["tokyo-midtown"],
       note: l(
-        "The SNOW & BLUE display runs until 22:00. Tokyo Tower lists a Christmas light-up from sunset to midnight. Enjoy the distant tower view from Keyakizaka; there is no separate Tokyo Tower visit planned.",
-        "蓝白灯饰持续至 22:00。东京铁塔官方列出日落至午夜的圣诞特别灯光。在榉坂欣赏铁塔远景，不另安排东京铁塔专程拍摄。",
+        "18:30–18:50 Keyakizaka blue-white lights and Tokyo Tower photos. 18:50–19:10 walk to Tokyo Midtown Garden. 19:10–19:40 free MIDWINTER LIGHTS (snow forest, aurora) and Dreaming Tree; Dec 25 is the last day, 17:00–23:00, with crowd controls. No reservation. Leave by 19:40 for the 20:00 dinner; if the queue runs long, skip or visit briefly after dinner instead.",
+        "18:30–18:50 榉坂通蓝白灯与东京塔拍照；18:50–19:10 步行至 Tokyo Midtown Garden；19:10–19:40 看免费 MIDWINTER LIGHTS 雪林、极光灯光及金色圣诞树。12月25日为最后一天，17:00–23:00，无需预约，现场有客流管制。19:40 最晚离开去吃20:00晚餐；排队过长就跳过或饭后再看。",
       ),
+      transportSources: [
+        {
+          label: "Keyakizaka → Midtown Garden · 榉坂通至灯光秀",
+          url: "https://www.google.com/maps/dir/?api=1&origin=Roppongi+Keyakizaka+Dori&destination=Tokyo+Midtown+Garden&travelmode=walking",
+        },
+        {
+          label: "Midtown Christmas · 官方灯光秀",
+          url: "https://www.tokyo-midtown.com/jp/event/8187/",
+        },
+        {
+          label: "Midtown Garden → Futago · 灯光秀至餐厅",
+          url: "https://www.google.com/maps/dir/?api=1&origin=Tokyo+Midtown+Garden&destination=%E5%A4%A7%E9%98%AA%E7%84%BC%E8%82%89%E3%83%9B%E3%83%AB%E3%83%A2%E3%83%B3%E3%81%B5%E3%81%9F%E3%81%94%E5%85%AD%E6%9C%AC%E6%9C%A8%E5%BA%97&travelmode=walking",
+        },
+      ],
     },
   ),
   stop(
@@ -62,8 +77,8 @@ export const christmasStops = [
     {
       kind: "food",
       note: l(
-        "Dinner is booked at Futago Roppongi, on the second floor near Roppongi Station. Leave Keyakizaka around 19:40 so there is time to walk over.",
-        "晚餐已订六本木 Futago，位于六本木站附近的 2 楼。建议约 19:40 离开榉坂，留出步行时间。",
+        "Dinner is booked at Futago Roppongi, on the second floor near Roppongi Station. Leave Midtown Garden by 19:40; aim to reach the restaurant by 19:55.",
+        "晚餐已订六本木 Futago，位于六本木站附近的 2 楼。19:40 前离开 Midtown Garden，目标 19:55 到餐厅。",
       ),
     },
   ),

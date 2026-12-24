@@ -246,11 +246,11 @@ const groups: {
       ],
       [
         "tokyo-midtown",
-        "Tokyo Midtown",
-        "东京 Midtown",
-        "東京ミッドタウン",
-        "lifestyle",
-        "P3",
+        "Tokyo Midtown Garden · Christmas lights",
+        "Tokyo Midtown Garden 圣诞灯饰",
+        "東京ミッドタウン・ガーデン",
+        "seasonal",
+        "P2",
       ],
       ["mori", "Mori Art Museum", "森美术馆", "森美術館", "art", "P3"],
       [

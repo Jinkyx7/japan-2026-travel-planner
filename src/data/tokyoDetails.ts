@@ -292,11 +292,23 @@ export const tokyoDetails: Record<string, TokyoDetails> = {
     ),
   },
   "tokyo-midtown": {
-    ...partial,
-    website: "https://www.tokyo-midtown.com/en/",
-    address: "東京都港区赤坂9-7-1",
+    ...confirmed,
+    website: "https://www.tokyo-midtown.com/jp/event/8187/",
+    address: "東京都港区赤坂9-7-1 東京ミッドタウン・ガーデン",
+    mapName: "Tokyo Midtown Garden",
     coordinates: { lat: 35.6658408, lng: 139.7309232 },
     mapSourceUrl: osm("way", 568692883),
+    specialHolidayHours: l(
+      "Dec 25: 17:00–23:00 · final night",
+      "12月25日 17:00–23:00 · 最后一天",
+    ),
+    ticketPrice: free,
+    reservationRequired: false,
+    estimatedDurationMinutes: 30,
+    notes: l(
+      "Free MIDWINTER LIGHTS show and golden Dreaming Tree. Christmas crowds and access controls are expected.",
+      "免费极光灯光秀与金色圣诞树。圣诞夜可能排队和实行客流管制。",
+    ),
   },
   mori: {
     ...confirmed,

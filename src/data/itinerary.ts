@@ -1129,8 +1129,8 @@ const updatedDays: (Omit<TripDay, "items"> & {
     },
     nameJa: "東京",
     summary: {
-      en: "Narita T3 · Ikebukuro luggage drop · Shojo Manga Infinity · Christmas lights",
-      zh: "成田 T3 · 池袋寄存行李 · 少女漫画展 · 圣诞灯饰",
+      en: "Narita T3 lunch · Ikebukuro luggage drop · Shojo Manga Infinity · Keyakizaka & Midtown lights",
+      zh: "成田 T3 午餐 · 池袋寄存行李 · 少女漫画展 · 榉坂通与 Midtown 灯饰",
     },
     accommodationId: "ikebukuro",
     items: [
@@ -1205,49 +1205,43 @@ const updatedDays: (Omit<TripDay, "items"> & {
         placeId: "nrt",
       },
       {
+        id: "late-lunch",
+        time: "~12:45–13:15",
+        title: l("Lunch at Narita Terminal 3 food court", "成田机场 T3 二楼美食广场午餐"),
+        placeId: "nrt",
+        kind: "food",
+        note: l(
+          "After collecting bags, use the public Terminal 3 2F food court: Miyatake Sanuki Udon, TATSU SUSHI, Matsuya or Hakata Ittenmon ramen. Choose a quick meal or takeaway if baggage is delayed. Aim to leave the food court by 13:15 for the Skyliner.",
+          "取完行李后在 T3 二楼公共美食广场吃午餐；可选宫武赞岐乌冬、TATSU 寿司、松屋牛肉饭或博多一天门拉面。取行李较晚就买快餐或外带，争取 13:15 离开前往 Skyliner。",
+        ),
+        transportSources: [
+          { label: "Narita T3 restaurants · 成田T3餐厅", url: "https://www.narita-airport.jp/en/shop/shop-search/?areas=BSC&terminals=T3" },
+          { label: "Narita T3 · Google Maps", url: "https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+3+Food+Court" },
+        ],
+      },
+      {
         id: "narita-to-airbnb",
-        title: {
-          en: "Narita T3 → Ikebukuro Airbnb",
-          zh: "成田T3 → 池袋民宿",
-        },
+        title: { en: "Narita T3 → Ikebukuro Airbnb", zh: "成田T3 → 池袋民宿" },
         placeId: "ikebukuro",
         kind: "train",
         transferKey: "tokyoArrival",
       },
       {
         id: "luggage-drop",
-        time: "~14:45–15:05",
-        title: l(
-          "Drop luggage at the Ikebukuro Airbnb",
-          "在池袋 Airbnb 寄存行李",
-        ),
+        time: "~14:45–15:00",
+        title: l("Drop luggage at the Ikebukuro Airbnb", "在池袋 Airbnb 寄存行李"),
         placeId: "ikebukuro",
         kind: "stay",
         note: l(
-          "Aim to arrive around 14:45 within the host’s confirmed 14:00–15:00 bag-drop window. Message the host if delayed past 15:00. Check-in starts at 16:00.",
-          "争取 14:45 左右抵达，赶上房东已确认的 14:00–15:00 寄存时段。预计 15:00 后到就先联系房东。16:00 起正式入住。",
-        ),
-      },
-      {
-        id: "late-lunch",
-        time: "~15:05–15:30",
-        title: l("Late lunch near the Airbnb", "民宿附近吃晚午餐"),
-        kind: "food",
-      },
-      {
-        id: "explore-ikebukuro",
-        timeLabel: l("If there is time", "时间允许时"),
-        title: l("A short walk near the Airbnb", "民宿附近短暂走走"),
-        placeId: "ikebukuro",
-        note: l(
-          "Leave Ikebukuro around 15:35 for the museum. If the airport transfer runs late, get a quick bite and go straight to the exhibition after dropping bags.",
-          "约 15:35 从池袋出发去美术馆。机场交通较迟就简单吃点东西，寄存后直接去看展。",
+          "Aim for the host's confirmed 14:00–15:00 luggage-drop window. Contact the host yourself through Airbnb if you expect to arrive later. Confirm evening key pickup and then head directly to the museum. Check-in starts at 16:00.",
+          "争取赶上房东已确认的 14:00–15:00 寄存时段。预计迟到请自行通过 Airbnb 联系房东。寄存时确认晚上取钥匙方式，之后直接出发去美术馆；16:00 起正式入住。",
         ),
       },
       ...christmasStops,
       {
         id: "stay",
-        time: "~20:00–20:50",
+        time: "After dinner",
+        timeLabel: l("After dinner", "晚饭后"),
         title: l("Return to Ikebukuro & check in", "返回池袋并入住民宿"),
         note: l(
           "Allow 35–50 minutes for the return to Ikebukuro. Agree on the evening key pickup with the host when dropping bags.",
@@ -1258,8 +1252,8 @@ const updatedDays: (Omit<TripDay, "items"> & {
       },
     ],
     note: {
-      en: "Aim to reach New Chitose by 07:20 for the 10:20 flight. After Narita, keep the 16:30 museum visit as the first priority. If the flight or baggage runs late, shorten lunch and move the exhibition slightly later within its last-entry time.",
-      zh: "为 10:20 航班预留约 3 小时，目标 07:20 到新千岁。抵达成田后优先保证 16:30 看展。遇航班或行李延误就缩短午餐，展览可顺延，但要赶上最晚入场时间。",
+      en: "Aim to reach New Chitose by 07:20 for the 10:20 flight. After Narita, keep the 16:30 museum visit as the first priority. If the flight or baggage runs late, buy a quick lunch and move the exhibition slightly later within its last-entry time. Protect the 20:00 dinner; Midtown is optional after dinner if the queues are too long beforehand.",
+      zh: "为 10:20 航班预留约 3 小时，目标 07:20 到新千岁。抵达成田后优先保证 16:30 看展。遇航班或行李延误就缩短机场午餐，展览可顺延但要赶上最晚入场。保留20:00晚餐；若 Midtown 排队太长，可饭后再看。",
     },
   },
 ] as (Omit<TripDay, "items"> & {

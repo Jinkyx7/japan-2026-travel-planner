@@ -20,6 +20,8 @@ export type ReceiptFields = {
   date?: string;
   category?: ExpenseCategory;
   currencyWarning?: boolean;
+  routeFrom?: string;
+  routeTo?: string;
 };
 
 const unsupported =

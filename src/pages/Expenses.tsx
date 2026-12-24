@@ -40,6 +40,7 @@ import { MultiFilter } from "../components/MultiFilter";
 import { TripTransfers } from "../components/TripTransfers";
 import { ReceiptScanner } from "../components/ReceiptScanner";
 import type { ReceiptFields } from "../lib/receipt";
+import { suggestReceiptTarget } from "../lib/receiptLink";
 import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
 import {
   expenseTargets,
@@ -692,9 +693,22 @@ function ExpenseForm({
   const [date, setDate] = useState(expense?.date ?? japanDate());
   const [scanning, setScanning] = useState(false);
   const [receiptFields, setReceiptFields] = useState<ReceiptFields>({});
+  const [receiptLinkSuggestion, setReceiptLinkSuggestion] =
+    useState<ReturnType<typeof suggestReceiptTarget>>();
+  const [autoLinked, setAutoLinked] = useState(false);
+  const linkTouched = useRef(false);
+  function clearAutoLink() {
+    setReceiptLinkSuggestion(undefined);
+    if (autoLinked) {
+      setLinkedItemId("");
+      setItemPaidInFull(false);
+      setAutoLinked(false);
+    }
+  }
   function startReceiptScan(active: boolean) {
     setScanning(active);
     if (!active) return;
+    clearAutoLink();
     // A new receipt must not retain stale values recognised from the previous one.
     if (receiptFields.description)
       setDescription(initialTarget?.title[lang] ?? "");
@@ -711,9 +725,22 @@ function ExpenseForm({
     if (fields.date) setDate(fields.date);
     if (fields.category && !initialTarget) setCategory(fields.category);
     setReceiptFields(fields);
+    if (!initialTarget && !linkTouched.current) {
+      const suggestion = suggestReceiptTarget(fields);
+      if (suggestion) {
+        setReceiptLinkSuggestion(suggestion);
+        if (suggestion.dateMatches) {
+          setLinkedItemId(suggestion.target.id);
+          setItemPaidInFull(false);
+          setAutoLinked(true);
+        }
+      }
+    }
   }
   function clearReceiptField(field: keyof ReceiptFields) {
     setReceiptFields((previous) => ({ ...previous, [field]: undefined }));
+    if (field === "description" || field === "date" || field === "category")
+      clearAutoLink();
   }
   const [participants, setParticipants] = useState(
     expense?.participantIds ?? travellers.map((t) => t.id),
@@ -933,7 +960,11 @@ function ExpenseForm({
           )}
           <select
             value={linkedItemId}
+            data-receipt-filled={autoLinked ? "true" : undefined}
             onChange={(e) => {
+              linkTouched.current = true;
+              setAutoLinked(false);
+              setReceiptLinkSuggestion(undefined);
               setLinkedItemId(e.target.value);
               setItemPaidInFull(false);
             }}
@@ -941,7 +972,36 @@ function ExpenseForm({
             <option value="">{t("No linked item", "不关联项目")}</option>
             <ExpenseTargetOptions />
           </select>
+          {autoLinked && (
+            <small className="receipt-link-note">
+              {t("AI matched · editable", "AI 已关联 · 可修改")}
+            </small>
+          )}
         </label>
+        {!linkedItemId &&
+          receiptLinkSuggestion &&
+          !receiptLinkSuggestion.dateMatches && (
+            <button
+              type="button"
+              className="receipt-link-suggestion"
+              onClick={() => {
+                linkTouched.current = true;
+                setLinkedItemId(receiptLinkSuggestion.target.id);
+                setItemPaidInFull(false);
+                setReceiptLinkSuggestion(undefined);
+              }}
+            >
+              {t(
+                "Suggested (different plan date):",
+                "建议关联（计划日期不同）：",
+              )}{" "}
+              {dateLabel(receiptLinkSuggestion.target.date, lang, {
+                month: "short",
+                day: "numeric",
+              })}{" "}
+              · {receiptLinkSuggestion.target.title[lang]}
+            </button>
+          )}
         {!!linkedItemId && (
           <label className="paid-in-full-choice">
             <input
