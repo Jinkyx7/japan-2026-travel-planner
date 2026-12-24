@@ -721,6 +721,11 @@ function ExpenseForm({
   useEffect(() => {
     const el = dialog.current;
     el?.showModal();
+    // Focus the heading rather than the close button when opening a new expense.
+    if (!expense)
+      el?.querySelector<HTMLElement>("#expense-title")?.focus({
+        preventScroll: true,
+      });
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -805,7 +810,7 @@ function ExpenseForm({
         <div className="dialog-header">
           <div>
             <span className="eyebrow">JAPAN 2026</span>
-            <h2 id="expense-title">
+            <h2 id="expense-title" tabIndex={-1}>
               {expense
                 ? t("Edit expense", "编辑支出")
                 : t("Add an expense", "添加支出")}
@@ -814,7 +819,7 @@ function ExpenseForm({
           <button
             type="button"
             disabled={saving}
-            className="icon-button"
+            className="icon-button expense-close"
             aria-label={t("Close", "关闭")}
             onClick={onClose}
           >

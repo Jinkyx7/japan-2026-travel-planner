@@ -1553,6 +1553,22 @@ textarea:focus {
   font-size: 24px;
   margin-top: 6px;
 }
+.expense-dialog #expense-title:focus { outline: none; }
+.expense-dialog .expense-close {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Keep a subtle keyboard indicator, without the large green outline. */
+.expense-dialog .expense-close:focus-visible {
+  outline: none;
+  background: #f0f4ef;
+}
+@media (pointer: coarse) {
+  .expense-dialog .expense-close:focus-visible { background: transparent; }
+}
 .expense-dialog label,
 .traveller-form label {
   display: block;
@@ -4108,3 +4124,5 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .receipt-spin { animation: receipt-spin .9s linear infinite; }
 @keyframes receipt-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .receipt-spin { animation: none; } }
+
+.receipt-options .receipt-option-link + .receipt-option-link { margin-left: 14px; }

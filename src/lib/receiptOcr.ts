@@ -1,4 +1,4 @@
-// This module is only imported when a person selects a photo. OCR runs in a
+// The worker is initialized only after an image is selected. OCR runs in a
 // browser worker; receipt images and recognised text never leave the device.
 import { createWorker, OEM, PSM, type Worker } from "tesseract.js";
 import workerPath from "tesseract.js/dist/worker.min.js?url";
@@ -38,6 +38,11 @@ async function prepareImage(file: File) {
   }
 }
 
+export class ReceiptOcrError extends Error {
+  constructor(public kind: "decode" | "startup" | "timeout" | "recognition") {
+    super(kind);
+  }
+}
 export async function recogniseReceipt(
   file: File,
   language: ReceiptLanguage,
@@ -45,12 +50,17 @@ export async function recogniseReceipt(
   onProgress: (progress: number | null) => void,
 ) {
   let worker: Worker | undefined;
+  let stage: "decode" | "startup" | "recognition" = "decode";
+  let timedOut = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
   const controller = new AbortController();
   const interrupt = () => controller.abort();
   if (signal.aborted) interrupt();
   signal.addEventListener("abort", interrupt, { once: true });
-  timeout = setTimeout(interrupt, 120_000);
+  timeout = setTimeout(() => {
+    timedOut = true;
+    interrupt();
+  }, 120_000);
   const stop = () => {
     void worker?.terminate().catch(() => {});
   };
@@ -78,6 +88,7 @@ export async function recogniseReceipt(
       const useLocal = language
         .split("+")
         .every((code) => localModels.has(code));
+      stage = "startup";
       worker = await createWorker(language, OEM.LSTM_ONLY, {
         workerPath,
         corePath,
@@ -99,6 +110,7 @@ export async function recogniseReceipt(
         stop();
         check();
       }
+      stage = "recognition";
       // Automatic page segmentation handles screenshots with maps, large total
       // cards and multiple sections. Fall back to receipt-style single block
       // only when key fields weren't recovered.
@@ -140,6 +152,8 @@ export async function recogniseReceipt(
         : first;
     };
     return await Promise.race([task(), interrupted]);
+  } catch {
+    throw new ReceiptOcrError(timedOut ? "timeout" : stage);
   } finally {
     clearTimeout(timeout);
     signal.removeEventListener("abort", interrupt);

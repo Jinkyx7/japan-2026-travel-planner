@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Check, LoaderCircle } from "lucide-react";
 import { useApp } from "./AppContext";
+import { recogniseReceipt, ReceiptOcrError } from "../lib/receiptOcr";
 import {
   parseReceipt,
   type ReceiptFields,
@@ -52,7 +53,15 @@ export function ReceiptScanner({
   );
   const [progress, setProgress] = useState<number | null>(null);
   const [notice, setNotice] = useState<
-    "partial" | "currency" | "image" | "failed" | "lowConfidence" | ""
+    | "partial"
+    | "currency"
+    | "image"
+    | "failed"
+    | "lowConfidence"
+    | "decode"
+    | "startup"
+    | "timeout"
+    | ""
   >("");
   useEffect(
     () => () => {
@@ -85,7 +94,6 @@ export function ReceiptScanner({
     setPhase("scanning");
     setProgress(null);
     try {
-      const { recogniseReceipt } = await import("../lib/receiptOcr");
       if (controller.signal.aborted) return;
       const { text, confidence } = await recogniseReceipt(
         file,
@@ -116,10 +124,12 @@ export function ReceiptScanner({
                 : "",
         );
       }
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
         setPhase("error");
-        setNotice("failed");
+        const kind =
+          error instanceof ReceiptOcrError ? error.kind : "recognition";
+        setNotice(kind === "recognition" ? "failed" : kind);
       }
     } finally {
       if (scan.current === controller && !controller.signal.aborted)
@@ -133,29 +143,44 @@ export function ReceiptScanner({
   }
   const busy = phase === "scanning";
   const errorText =
-    notice === "currency"
+    notice === "startup"
       ? t(
-          "Currency uncertain or unsupported. Enter the amount and currency yourself.",
-          "币种不明或暂不支持，请手动填写金额与币种。",
+          "Couldn't start recognition. Check the connection or refresh to the latest version, then retry.",
+          "识别模块启动失败。请检查网络或更新到最新版后重试。",
         )
-      : notice === "partial"
+      : notice === "decode"
         ? t(
-            "Some details were not found. Complete the missing fields.",
-            "部分信息未识别，请补全空白字段。",
+            "Couldn't open this image. Try a JPG or PNG screenshot.",
+            "无法打开图片，请尝试 JPG 或 PNG 截图。",
           )
-        : notice === "lowConfidence"
+        : notice === "timeout"
           ? t(
-              "The image was difficult to read. Check all suggested values.",
-              "部分文字识别置信度较低，请核对填写结果。",
+              "Recognition timed out. Please retry when the connection is stable.",
+              "识别超时，请在网络稳定时重试。",
             )
-          : notice === "image"
-            ? t("Choose an image under 25 MB.", "请选择小于25MB的图片。")
-            : notice === "failed"
+          : notice === "currency"
+            ? t(
+                "Currency uncertain or unsupported. Enter the amount and currency yourself.",
+                "币种不明或暂不支持，请手动填写金额与币种。",
+              )
+            : notice === "partial"
               ? t(
-                  "Couldn't read this image. Try another photo or change language.",
-                  "未能识别图片，可重拍或切换语言。",
+                  "Some details were not found. Complete the missing fields.",
+                  "部分信息未识别，请补全空白字段。",
                 )
-              : "";
+              : notice === "lowConfidence"
+                ? t(
+                    "The image was difficult to read. Check all suggested values.",
+                    "部分文字识别置信度较低，请核对填写结果。",
+                  )
+                : notice === "image"
+                  ? t("Choose an image under 25 MB.", "请选择小于25MB的图片。")
+                  : notice === "failed"
+                    ? t(
+                        "Couldn't read this image. Try another photo or change language.",
+                        "未能识别图片，可重拍或切换语言。",
+                      )
+                    : "";
   return (
     <div className="receipt-scanner">
       <input
@@ -271,6 +296,18 @@ export function ReceiptScanner({
       )}
       {phase !== "idle" && !busy && (
         <div className="receipt-options">
+          {phase === "error" && source.current && (
+            <button
+              type="button"
+              className="receipt-option-link"
+              onClick={() => {
+                if (source.current) void read(source.current);
+              }}
+              disabled={disabled}
+            >
+              {t("Retry recognition", "重试识别")}
+            </button>
+          )}
           <button
             type="button"
             className="receipt-option-link"
