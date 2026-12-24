@@ -143,7 +143,7 @@ const groups: {
         "Montbell 新宿南口店",
         "モンベル 新宿南口店",
         "outdoor",
-        "P1",
+        "P2",
       ],
       [
         "pit-inn",
@@ -794,7 +794,7 @@ const groups: {
         "Alpen TOKYO 新宿旗舰店",
         "Alpen TOKYO",
         "outdoor",
-        "P1",
+        "P2",
       ],
       [
         "l-breath",

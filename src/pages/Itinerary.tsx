@@ -348,6 +348,11 @@ function DayContent({ day }: { day: (typeof itinerary)[number] }) {
                           {t("Pending Booking", "待购票")}
                         </span>
                       )}
+                      {item.emphasis === "confirmed-booking" && (
+                        <span className="confirmed">
+                          {t("Confirmed · pay at venue", "已确认 · 现场付款")}
+                        </span>
+                      )}
                       {place && <span className="ja">{place.nameJa}</span>}
                       {dinner && (
                         <>

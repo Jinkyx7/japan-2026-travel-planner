@@ -51,7 +51,7 @@ export type TimelineItem = {
     passengers?: number;
   };
   plan?: "A" | "B";
-  emphasis?: "must-do" | "deadline" | "booking";
+  emphasis?: "must-do" | "deadline" | "booking" | "confirmed-booking";
 };
 export type TripDay = {
   id: string;

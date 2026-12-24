@@ -217,7 +217,6 @@ const dec27: TripDay = {
       "Montbell 新宿南口店 · 先看帐篷",
       {
         placeId: "montbell-shinjuku",
-        emphasis: "must-do",
         note: l(
           "Start here before other outdoor shops. Ask about lightweight solo hiking tents, packed weight and space. Stock and erected tent displays have not been confirmed; check the specific model with the shop before visiting.",
           "先逛这家，再比较其他户外店。重点询问轻量单人徒步帐篷、完整携带重量和内部空间。现货及搭建展示尚未确认，出发前按目标型号向门店核实。",
@@ -231,7 +230,6 @@ const dec27: TripDay = {
       "Alpen TOKYO 新宿本店与午餐",
       {
         placeId: "alpen",
-        emphasis: "must-do",
         note: l(
           "Allow a proper visit to the outdoor floors and a lunch break. This is the Shinjuku main store, not the separate Shinjuku-sanchome store. Compare target items rather than visiting every floor.",
           "留足时间逛户外楼层并吃午餐。认准新宿本店，不是另开的新宿三丁目店。集中比较目标装备，不必每层都逛。",
@@ -272,7 +270,7 @@ const dec27: TripDay = {
       "新宿 PIT INN · 大友良英＋三田村管打団？即兴爵士",
       {
         placeId: "pit-inn",
-        emphasis: "booking",
+        emphasis: "confirmed-booking",
         summary: l(
           "Confirmed for 3. Collect and pay from 18:00, doors at 19:00, show at 19:30 JST. ¥5,500 each, ¥16,500 total, including one drink each.",
           "已确认 3 人。日本时间 18:00 起付款取票，19:00 开门，19:30 开演。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。",
