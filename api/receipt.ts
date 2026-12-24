@@ -177,17 +177,24 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(20_000),
       redirect: "error",
     });
-    if (!response.ok) return json(502, { error: "provider" });
+    if (!response.ok) {
+      console.warn("receipt provider HTTP", response.status);
+      return json(502, { error: "provider" });
+    }
     const result = await response.json();
     const choice = result?.choices?.[0];
     if (
       choice?.finish_reason !== "stop" ||
       typeof choice.message?.content !== "string"
-    )
+    ) {
+      console.warn("receipt provider response incomplete");
       return json(502, { error: "provider" });
+    }
     const fields = validateVisionReceipt(JSON.parse(choice.message.content));
     return json(200, { fields });
   } catch {
+    // Only coarse failure metadata, no image, auth, provider content or user identity.
+    console.warn("receipt processing failed");
     return json(502, { error: "unavailable" });
   }
 }

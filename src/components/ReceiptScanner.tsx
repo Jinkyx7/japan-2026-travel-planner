@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Check, LoaderCircle } from "lucide-react";
 import { useApp } from "./AppContext";
-import { recogniseWithVision } from "../lib/receiptVision";
+import { recogniseWithVision, ReceiptScanError, type ReceiptScanFailure } from "../lib/receiptVision";
 import type { ReceiptFields } from "../lib/receipt";
 
 export function ReceiptScanner({
@@ -24,7 +24,7 @@ export function ReceiptScanner({
     "idle",
   );
   const [notice, setNotice] = useState<
-    "cloud" | "partial" | "currency" | "image" | "failed" | ""
+    ReceiptScanFailure | "partial" | "currency" | "failed" | ""
   >("");
   useEffect(
     () => () => {
@@ -72,10 +72,10 @@ export function ReceiptScanner({
               : "",
         );
       }
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
         setPhase("error");
-        setNotice("cloud");
+        setNotice(error instanceof ReceiptScanError ? error.code : "cloud");
       }
     } finally {
       if (scan.current === controller && !controller.signal.aborted)
@@ -91,6 +91,14 @@ export function ReceiptScanner({
   const errorText =
     notice === "cloud"
       ? t("AI scan unavailable. Try again.", "AI 识别暂时不可用，请重试。")
+      : notice === "auth"
+        ? t("Sign in again before scanning.", "登录状态已失效，请重新登录后识别。")
+      : notice === "network"
+        ? t("Upload failed. Check your connection and retry.", "图片上传失败，请检查网络后重试。")
+      : notice === "timeout"
+        ? t("AI scan timed out. Try again.", "AI 识别超时，请重试。")
+      : notice === "limit"
+        ? t("Scan limit reached. Try again later.", "识别次数已达上限，请稍后重试。")
       : notice === "currency"
         ? t(
             "Check the amount and currency.",
@@ -99,7 +107,7 @@ export function ReceiptScanner({
         : notice === "partial"
           ? t("Complete the missing fields.", "请补全未识别的信息。")
           : notice === "image"
-            ? t("Choose an image under 25 MB.", "请选择小于25MB的图片。")
+            ? t("Choose a readable photo under 25 MB.", "照片无法读取，请换一张小于25MB的图片。")
             : notice === "failed"
               ? t(
                   "Couldn't read this image. Try another photo.",
