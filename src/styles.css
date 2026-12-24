@@ -4095,6 +4095,10 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .receipt-actions { flex: none; display: flex; align-items: center; gap: 6px; border-left: 1px solid var(--line); padding-left: 10px; }
 .receipt-link { display: inline-flex; align-items: center; justify-content: center; padding: 8px 2px; min-height: 44px; border: 0; color: var(--green); background: none; font-size: 12px; white-space: nowrap; }
 .receipt-link:disabled { opacity: .5; }
+.receipt-toolbar-preview { flex-wrap: wrap; }
+.receipt-toolbar-preview .receipt-status { flex: 1 0 100%; }
+.receipt-toolbar-preview .receipt-actions { width: 100%; border-left: 0; border-top: 1px solid var(--line); padding-left: 0; justify-content: flex-end; gap: 16px; }
+.receipt-toolbar-preview .receipt-link { min-height: 40px; }
 .receipt-thumbnail { width: 37px; height: 46px; border-radius: 3px; border: 1px solid var(--line); object-fit: cover; background: var(--surface); flex: none; }
 .receipt-message { font-size: 12px; line-height: 1.5; margin: 6px 0 0; color: #876025; }
 .receipt-options { margin-top: 3px; }

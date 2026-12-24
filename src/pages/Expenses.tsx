@@ -180,7 +180,7 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
     };
     const disconnected = () => {
       setOnline(false);
-      setEditing(undefined);
+      // Keep an open unsaved expense while the network reconnects.
       setDeleteId(undefined);
       setExpenses([]);
     };
@@ -825,6 +825,10 @@ function ExpenseForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (scanning || saving) return;
+    if (!navigator.onLine) {
+      setError(t("You're offline. Reconnect and try saving again.", "目前没有网络，请联网后再保存。"));
+      return;
+    }
     const f = new FormData(event.currentTarget);
     const amount = Number(f.get("amount"));
     if (!personal && !participants.length) {
@@ -919,10 +923,10 @@ function ExpenseForm({
       ref={dialog}
       className="expense-dialog"
       aria-labelledby="expense-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!saving) onClose();
-      }}
+      // A native camera/file-picker cancellation can bubble to this dialog
+      // (or be delivered to it on mobile). Only the explicit close/cancel
+      // buttons may discard an unsaved expense.
+      onCancel={(e) => e.preventDefault()}
     >
       <form onSubmit={submit} onChange={() => setDuplicateWarning(undefined)}>
         <div className="dialog-header">

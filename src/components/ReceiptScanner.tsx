@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Camera, ImagePlus, Check, LoaderCircle } from "lucide-react";
+import { Camera, Check, LoaderCircle } from "lucide-react";
 import { useApp } from "./AppContext";
 import { recogniseWithVision, ReceiptScanError, type ReceiptScanFailure } from "../lib/receiptVision";
 import type { ReceiptFields } from "../lib/receipt";
@@ -33,6 +33,17 @@ export function ReceiptScanner({
     },
     [],
   );
+
+  useEffect(() => {
+    // File-input cancel bubbles in browsers that implement the picker cancel
+    // event. It is not a request to dismiss the enclosing expense dialog.
+    const inputs = [camera.current, gallery.current];
+    const ignorePickerCancel = (event: Event) => event.stopPropagation();
+    inputs.forEach((input) => input?.addEventListener("cancel", ignorePickerCancel));
+    return () => inputs.forEach((input) =>
+      input?.removeEventListener("cancel", ignorePickerCancel),
+    );
+  }, []);
 
   async function read(file: File) {
     scan.current?.abort();
@@ -133,7 +144,7 @@ export function ReceiptScanner({
         onChange={select}
         aria-label={t("Choose receipt image", "从相册选择小票")}
       />
-      <div className="receipt-toolbar">
+      <div className={`receipt-toolbar${phase !== "idle" ? " receipt-toolbar-preview" : ""}`}>
         {phase === "idle" ? (
           <button
             className="receipt-camera"
@@ -197,7 +208,7 @@ export function ReceiptScanner({
               disabled={disabled}
               onClick={() => camera.current?.click()}
             >
-              {t("Retake", "重拍")}
+              {t("Retake photo", "重新拍照")}
             </button>
           )}
           <button
@@ -215,14 +226,7 @@ export function ReceiptScanner({
               "图片将上传至 AI 服务识别",
             )}
           >
-            {phase === "idle" ? (
-              t("Choose photo", "从相册选择")
-            ) : (
-              <ImagePlus
-                size={17}
-                aria-label={t("Choose another photo", "更换相册照片")}
-              />
-            )}
+            {t("Choose photo", "从相册选择")}
           </button>
         </div>
       </div>
