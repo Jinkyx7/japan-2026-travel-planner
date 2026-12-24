@@ -146,14 +146,14 @@ export function ReceiptScanner({
         : notice === "lowConfidence"
           ? t(
               "The image was difficult to read. Check all suggested values.",
-              "小票不太清晰，请仔细核对识别结果。",
+              "部分文字识别置信度较低，请核对填写结果。",
             )
           : notice === "image"
             ? t("Choose an image under 25 MB.", "请选择小于25MB的图片。")
             : notice === "failed"
               ? t(
-                  "Couldn't read this receipt. Try another photo or change language.",
-                  "未能识别小票，可重拍或切换语言。",
+                  "Couldn't read this image. Try another photo or change language.",
+                  "未能识别图片，可重拍或切换语言。",
                 )
               : "";
   return (
@@ -186,7 +186,9 @@ export function ReceiptScanner({
             <Camera size={20} strokeWidth={1.6} aria-hidden />
             <span>
               <strong>{t("Scan receipt", "拍小票")}</strong>
-              <small>{t("Auto-fill expense", "自动填写支出")}</small>
+              <small>
+                {t("Receipt or payment screenshot", "支持小票和付款截图")}
+              </small>
             </span>
           </button>
         ) : (
@@ -207,13 +209,15 @@ export function ReceiptScanner({
                       size={15}
                       aria-hidden
                     />
-                    {t("Reading receipt…", "识别小票中…")}
+                    {t("Reading image…", "识别图片中…")}
                     {progress !== null && ` ${progress}%`}
                   </>
                 ) : phase === "done" ? (
                   <>
                     <Check size={15} aria-hidden />
-                    {t("Auto-filled", "已自动填写")}
+                    {notice
+                      ? t("Partially filled", "已填写部分信息")
+                      : t("Auto-filled", "已自动填写")}
                   </>
                 ) : (
                   t("Check receipt", "检查小票")

@@ -3,7 +3,7 @@
 import { createWorker, OEM, PSM, type Worker } from "tesseract.js";
 import workerPath from "tesseract.js/dist/worker.min.js?url";
 import corePath from "tesseract.js-core/tesseract-core-lstm.wasm.js?url";
-import type { ReceiptLanguage } from "./receipt";
+import { parseReceipt, type ReceiptLanguage } from "./receipt";
 
 const localModels = new Set(["jpn", "eng", "chi_sim", "chi_tra"]);
 
@@ -99,13 +99,45 @@ export async function recogniseReceipt(
         stop();
         check();
       }
-      await worker.setParameters({
-        tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
-        preserve_interword_spaces: "1",
-      });
-      const { data } = await worker.recognize(canvas, { rotateAuto: true });
-      check();
-      return { text: data.text, confidence: data.confidence };
+      // Automatic page segmentation handles screenshots with maps, large total
+      // cards and multiple sections. Fall back to receipt-style single block
+      // only when key fields weren't recovered.
+      async function pass(mode: PSM) {
+        await worker!.setParameters({
+          tessedit_pageseg_mode: mode,
+          preserve_interword_spaces: "1",
+        });
+        const { data } = await worker!.recognize(canvas, { rotateAuto: true });
+        check();
+        return { text: data.text, confidence: data.confidence };
+      }
+      const first = await pass(PSM.AUTO);
+      const fields = parseReceipt(first.text, language);
+      if (
+        fields.amount &&
+        fields.description &&
+        fields.date &&
+        first.confidence >= 65
+      )
+        return first;
+      const second = await pass(PSM.SINGLE_BLOCK);
+      const alternative = parseReceipt(second.text, language);
+      // Don't replace a confidently parsed total with a contradictory number.
+      if (
+        fields.amount &&
+        alternative.amount &&
+        fields.amount !== alternative.amount
+      )
+        return first;
+      const score = (f: ReturnType<typeof parseReceipt>, confidence: number) =>
+        (f.amount ? 5 : 0) +
+        (f.description ? 2 : 0) +
+        (f.date ? 2 : 0) +
+        confidence / 100;
+      return score(alternative, second.confidence) >
+        score(fields, first.confidence)
+        ? second
+        : first;
     };
     return await Promise.race([task(), interrupted]);
   } finally {

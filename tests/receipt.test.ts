@@ -64,3 +64,39 @@ test("does not use item prices when total is absent", () => {
     undefined,
   );
 });
+
+test("ride payment screenshot prioritizes total fare over line-item charges and screenshot header", () => {
+  const r = parseReceipt(
+    "9:00\n4 History Details\nSome map label\nFare Details\n¥2,100\nAdd a tip\nFare ¥1,700\nPickup fee ¥300\nGO App charge ¥100\nDate and time of use Tue, Nov 17, 2026 18:12\nPayment Method GO Pay\nMeter Fare",
+  );
+  assert.equal(r.description, "GO Taxi");
+  assert.equal(r.currency, "JPY");
+  assert.equal(r.amount, 2100);
+  assert.equal(r.date, "2026-11-17");
+  assert.equal(r.category, "transport");
+});
+
+test("generic successful payment screenshot uses explicit merchant, amount and date", () => {
+  const r = parseReceipt(
+    "交易详情\n支付成功\n¥58.80\n收款方：上海咖啡\n2026-11-17\n余额 100.00",
+    "chi_sim+eng",
+  );
+  assert.equal(r.description, "上海咖啡");
+  assert.equal(r.amount, 58.8);
+  assert.equal(r.currency, "CNY");
+  assert.equal(r.date, "2026-11-17");
+});
+
+test("payment screenshots do not treat app header or balance as merchant or amount", () => {
+  const r = parseReceipt(
+    "Transaction Details\nPayment successful\nNZD\nAvailable balance NZ$1,234.50\n17 November 2026",
+    "eng",
+  );
+  assert.equal(r.description, undefined);
+  assert.equal(r.amount, undefined);
+  assert.equal(r.date, "2026-11-17");
+  assert.equal(
+    parseReceipt("Payment successful\n¥100\n退款", "chi_sim+eng").amount,
+    undefined,
+  );
+});

@@ -32,7 +32,7 @@ const supported: [Currency, RegExp][] = [
 const totals: [number, RegExp][] = [
   [
     4,
-    /(?:総合計|お支払(?:い)?(?:金額|合計)|ご請求額|請求金額|实付(?:金额|合计)?|實付(?:金額|合計)?|应付金额|應付金額|实收金额|實收金額|支付金额|付款金额|grand\s*total|total\s*(?:paid|amount|due|ttc|a pagar)|amount\s*(?:paid|due)|montant\s*total|gesamtbetrag|importe\s*total|합계금액|결제금액|총\s*합계|ยอดรวม|tổng\s*cộng)/i,
+    /(?:総合計|お支払(?:い)?(?:金額|合計)|ご請求額|請求金額|实付(?:金额|合计)?|實付(?:金額|合計)?|应付金额|應付金額|实收金额|實收金額|支付金额|付款金额|grand\s*total|payment\s*amount|paid\s*amount|transaction\s*amount|amount\s*charged|fare\s*details|total\s*(?:paid|amount|due|ttc|a pagar)|amount\s*(?:paid|due)|montant\s*total|gesamtbetrag|importe\s*total|합계금액|결제금액|총\s*합계|ยอดรวม|tổng\s*cộng)/i,
   ],
   [
     3,
@@ -40,14 +40,14 @@ const totals: [number, RegExp][] = [
   ],
 ];
 const notTotal =
-  /subtotal|sub\s*total|小計|小计|税額|税额|税金|消費税|内税|外税|税込対象|課税対象|対象額|税率|tax\b|GST\b|VAT\b|お預り|お預かり|預り|お釣り|釣銭|找零|找赎|折扣|discount|change\b|cash\s*tender|tendered|payment\s*method/i;
+  /subtotal|sub\s*total|小計|小计|税額|税额|税金|消費税|内税|外税|税込対象|課税対象|対象額|税率|tax\b|GST\b|VAT\b|お預り|お預かり|預り|お釣り|釣銭|找零|找赎|折扣|discount|change\b|cash\s*tender|tendered|payment\s*method|pickup\s*fee|app\s*charge|account\s*balance|available\s*balance|账户余额|帳戶餘額|余额|餘額/i;
 const merchantNoise =
-  /^(?:receipt|tax invoice|invoice|sales receipt|レシート|領収書|领收据|收据|发票|發票|收銀|收银|合計|合计|total|thank you|ありがとうございます|ご来店|お買上|お買い上げ|welcome|tel\b|電話|地址|住所|〒|[\d\s\-:/.]+$)|(?:\bGST\b|\bVAT\b|\bABN\b|\bNZBN\b|登録番号|税号|税號|端末|カード番号|会員番号|\d{4}[-/.年]\d{1,2})/i;
+  /^(?:history\s*details|transaction\s*details|payment\s*details|order\s*details|payment\s*successful|payment\s*success|payment\s*completed|支付成功|付款成功|交易詳情|交易详情|付款详情|付款詳情|receipt|tax invoice|invoice|sales receipt|レシート|領収書|领收据|收据|发票|發票|收銀|收银|合計|合计|total|thank you|ありがとうございます|ご来店|お買上|お買い上げ|welcome|tel\b|電話|地址|住所|〒|[\d\s\-:/.]+$)|(?:\bGST\b|\bVAT\b|\bABN\b|\bNZBN\b|登録番号|税号|税號|端末|カード番号|会員番号|\d{4}[-/.年]\d{1,2})/i;
 
 const categoryPatterns: [ExpenseCategory, RegExp][] = [
   [
     "transport",
-    /タクシー|乗車券|運賃|鉄道|交通费|交通費|车票|車票|\btaxi\b|\btrain fare\b|\bparking\b|\bmetro\b|\bbus fare\b/i,
+    /タクシー|乗車券|運賃|鉄道|交通费|交通費|车票|車票|\btaxi\b|fare\s*details|meter\s*fare|\btrain fare\b|\bparking\b|\bmetro\b|\bbus fare\b/i,
   ],
   [
     "accommodation",
@@ -82,6 +82,42 @@ function detectDate(text: string) {
     /\b(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?:日|\b)/g,
   )) {
     const date = validDate(+m[1], +m[2], +m[3]);
+    if (date) dates.add(date);
+  }
+  const months = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+  ];
+  const month =
+    "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+  for (const m of text.matchAll(
+    new RegExp("\\b" + month + "\\s+(\\d{1,2}),?\\s+(20\\d{2})\\b", "gi"),
+  )) {
+    const date = validDate(
+      +m[3],
+      months.indexOf(m[1].slice(0, 3).toLowerCase()) + 1,
+      +m[2],
+    );
+    if (date) dates.add(date);
+  }
+  for (const m of text.matchAll(
+    new RegExp("\\b(\\d{1,2})\\s+" + month + ",?\\s+(20\\d{2})\\b", "gi"),
+  )) {
+    const date = validDate(
+      +m[3],
+      months.indexOf(m[2].slice(0, 3).toLowerCase()) + 1,
+      +m[1],
+    );
     if (date) dates.add(date);
   }
   if (dates.size === 1) return [...dates][0];
@@ -173,7 +209,28 @@ function detectAmount(lines: string[], currency?: Currency) {
       break;
     }
   }
-  if (!candidates.length) return undefined;
+  if (!candidates.length) {
+    // App screenshots often show a prominent, standalone amount under the
+    // payment-success heading, rather than a printed "total" line.
+    const success =
+      /payment\s*(?:successful|success|completed)|paid\s*successfully|transaction\s*successful|支付成功|付款成功|交易成功|支払い完了|決済完了/i;
+    const unsafe =
+      /refund(?:ed)?|reversal|payment\s*(?:failed|pending)|取消|退款|退钱|返金|決済失敗|支付失败|付款失败/i;
+    if (
+      !lines.some((line) => success.test(line)) ||
+      lines.some((line) => unsafe.test(line))
+    )
+      return undefined;
+    const standalone = lines.filter((line) =>
+      /^(?:[+]?\s*(?:JP|CN|NZ)?[¥$]\s*[\d,. ]+|[\d,. ]+\s*(?:円|元|JPY|CNY|NZD))$/i.test(
+        line,
+      ),
+    );
+    const unique = new Set(
+      standalone.flatMap((line) => values(line, currency)),
+    );
+    return unique.size === 1 ? [...unique][0] : undefined;
+  }
   const score = Math.max(...candidates.map((c) => c.score));
   const unique = new Set(
     candidates.filter((c) => c.score === score).map((c) => c.value),
@@ -192,21 +249,43 @@ export function parseReceipt(
     .filter(Boolean);
   const normal = lines.join("\n");
   const currency = detectCurrency(normal, language);
-  const description = lines
-    .slice(0, 8)
-    .find(
-      (line) =>
-        line.length >= 3 &&
-        line.length <= 100 &&
-        /\p{L}/u.test(line) &&
-        !merchantNoise.test(line) &&
-        !notTotal.test(line) &&
-        !totals.some(([, re]) => re.test(line)) &&
-        !/\d{6,}|\d{2,4}-\d{2,4}-\d{3,4}|[¥$€]\s*\d|\d{1,2}:\d{2}/.test(line),
+  // Require payment-provider-specific evidence rather than guessing from the map.
+  const goRide =
+    /\b(?:GO\s*App\s*charge|GO\s*Pay)\b/i.test(normal) &&
+    /fare\s*details|meter\s*fare|pickup\s*fee/i.test(normal);
+  const appScreenshot =
+    goRide ||
+    /history\s*details|transaction\s*details|payment\s*details|order\s*details|支付成功|付款成功|交易详情|交易詳情/i.test(
+      normal,
     );
-  const category = categoryPatterns.find(([, pattern]) =>
-    pattern.test(normal),
-  )?.[0];
+  const merchantLabel = lines.find((line) =>
+    /^(?:merchant(?:\s*name)?|payee|收款方|商户|商戶|交易对象|交易對象|加盟店)\s*[:：]\s*\S/i.test(
+      line,
+    ),
+  );
+  const description = goRide
+    ? "GO Taxi"
+    : merchantLabel
+      ? merchantLabel.replace(/^[^:：]+[:：]\s*/, "")
+      : appScreenshot
+        ? undefined
+        : lines
+            .slice(0, 8)
+            .find(
+              (line) =>
+                line.length >= 3 &&
+                line.length <= 100 &&
+                /\p{L}/u.test(line) &&
+                !merchantNoise.test(line) &&
+                !notTotal.test(line) &&
+                !totals.some(([, re]) => re.test(line)) &&
+                !/\d{6,}|\d{2,4}-\d{2,4}-\d{3,4}|[¥$€]\s*\d|\d{1,2}:\d{2}/.test(
+                  line,
+                ),
+            );
+  const category = goRide
+    ? "transport"
+    : categoryPatterns.find(([, pattern]) => pattern.test(normal))?.[0];
   return {
     ...(description ? { description: description.slice(0, 120) } : {}),
     ...currency,
