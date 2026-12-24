@@ -1183,25 +1183,6 @@ textarea:focus {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.expense-dialog .paid-in-full-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0 0 10px;
-}
-.paid-in-full-choice input {
-  flex: 0 0 17px;
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  accent-color: var(--green);
-}
-.paid-in-full-choice span {
-  line-height: 1.6;
-}
-.expense-dialog .paid-in-full-choice + p {
-  margin: 0 0 20px;
-}
 .payment-badge {
   display: inline-flex;
   align-items: center;

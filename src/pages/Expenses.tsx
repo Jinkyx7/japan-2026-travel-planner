@@ -674,9 +674,6 @@ function ExpenseForm({
   const [linkedItemId, setLinkedItemId] = useState(
     expense?.linkedItemId ?? initialTarget?.id ?? "",
   );
-  const [itemPaidInFull, setItemPaidInFull] = useState(
-    expense?.itemPaidInFull ?? false,
-  );
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -701,7 +698,6 @@ function ExpenseForm({
     setReceiptLinkSuggestion(undefined);
     if (autoLinked) {
       setLinkedItemId("");
-      setItemPaidInFull(false);
       setAutoLinked(false);
     }
   }
@@ -731,7 +727,6 @@ function ExpenseForm({
         setReceiptLinkSuggestion(suggestion);
         if (suggestion.dateMatches) {
           setLinkedItemId(suggestion.target.id);
-          setItemPaidInFull(false);
           setAutoLinked(true);
         }
       }
@@ -790,7 +785,12 @@ function ExpenseForm({
       participantIds: participants,
       note: String(f.get("note")).trim(),
       linkedItemId: linkedItemId || undefined,
-      itemPaidInFull: !!linkedItemId && itemPaidInFull,
+      // Keep any historical paid-in-full mark when editing the same linked item;
+      // a new expense or a different link never creates a new completion mark.
+      itemPaidInFull:
+        !!linkedItemId &&
+        linkedItemId === expense?.linkedItemId &&
+        !!expense.itemPaidInFull,
       version: expense?.version,
       shares:
         expense?.shares &&
@@ -966,7 +966,6 @@ function ExpenseForm({
               setAutoLinked(false);
               setReceiptLinkSuggestion(undefined);
               setLinkedItemId(e.target.value);
-              setItemPaidInFull(false);
             }}
           >
             <option value="">{t("No linked item", "不关联项目")}</option>
@@ -987,7 +986,6 @@ function ExpenseForm({
               onClick={() => {
                 linkTouched.current = true;
                 setLinkedItemId(receiptLinkSuggestion.target.id);
-                setItemPaidInFull(false);
                 setReceiptLinkSuggestion(undefined);
               }}
             >
@@ -1002,29 +1000,6 @@ function ExpenseForm({
               · {receiptLinkSuggestion.target.title[lang]}
             </button>
           )}
-        {!!linkedItemId && (
-          <label className="paid-in-full-choice">
-            <input
-              type="checkbox"
-              checked={itemPaidInFull}
-              onChange={(e) => setItemPaidInFull(e.target.checked)}
-            />
-            <span>
-              {t(
-                "This payment completes the item's bill",
-                "此笔付款后，该项目已全部付清",
-              )}
-            </span>
-          </label>
-        )}
-        {!!linkedItemId && (
-          <p className="muted small-copy">
-            {t(
-              "Leave unchecked for a deposit or partial payment. Only record money already paid.",
-              "订金或部分付款请勿勾选。这里只记录实际已支付的金额。",
-            )}
-          </p>
-        )}
         <label>
           {t("Paid by", "付款人")}
           <select
