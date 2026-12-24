@@ -26,6 +26,7 @@ import {
   RefreshCw,
   Upload,
   ArrowRight,
+  AlertTriangle,
 } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, EmptyState } from "../components/UI";
@@ -53,6 +54,7 @@ import {
   money,
   currencyDigits,
   convertedExpenseTotal,
+  possibleDuplicateExpenses,
 } from "../lib/expenses";
 import { exchangeRates } from "../data/exchangeRates";
 import { japanDate, dateLabel } from "../lib/trip";
@@ -678,6 +680,10 @@ function ExpenseForm({
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState<{ key: string; matches: Expense[] }>();
+  useEffect(() => {
+    if (duplicateWarning) dialog.current?.querySelector(".dialog-footer")?.scrollIntoView({ block: "nearest" });
+  }, [duplicateWarning]);
   const [currency, setCurrency] = useState<Currency>(
     expense?.currency ?? "JPY",
   );
@@ -705,6 +711,7 @@ function ExpenseForm({
   function startReceiptScan(active: boolean) {
     setScanning(active);
     if (!active) return;
+    setDuplicateWarning(undefined);
     clearAutoLink();
     // A new receipt must not retain stale values recognised from the previous one.
     if (receiptFields.description)
@@ -775,6 +782,7 @@ function ExpenseForm({
       return;
     }
     setSaving(true);
+    setError("");
     const data: Expense = {
       id: expense?.id ?? crypto.randomUUID(),
       category: f.get("category") as ExpenseCategory,
@@ -805,6 +813,24 @@ function ExpenseForm({
       return;
     }
     try {
+      // Refresh before checking so expenses entered by another traveller are included.
+      // Unchanged edits (e.g. correcting a note) need no duplicate prompt.
+      const mayBeDuplicate = !expense ||
+        expense.amount !== data.amount || expense.currency !== data.currency ||
+        expense.date !== data.date || expense.description !== data.description ||
+        expense.paidBy !== data.paidBy || expense.linkedItemId !== data.linkedItemId;
+      if (mayBeDuplicate) {
+        const matches = possibleDuplicateExpenses(data, await expenseRepository.getExpenses());
+        const key = JSON.stringify([
+          data.date, data.currency, data.amount, data.description, data.paidBy, data.linkedItemId,
+          matches.map((e) => [e.id, e.version, e.date, e.description, e.paidBy]),
+        ]);
+        if (matches.length && key !== duplicateWarning?.key) {
+          setDuplicateWarning({ key, matches });
+          setSaving(false);
+          return;
+        }
+      }
       await (expense
         ? expenseRepository.updateExpense(data)
         : expenseRepository.addExpense(data));
@@ -834,7 +860,7 @@ function ExpenseForm({
         if (!saving) onClose();
       }}
     >
-      <form onSubmit={submit}>
+      <form onSubmit={submit} onChange={() => setDuplicateWarning(undefined)}>
         <div className="dialog-header">
           <div>
             <span className="eyebrow">JAPAN 2026</span>
@@ -1053,21 +1079,42 @@ function ExpenseForm({
             {error}
           </p>
         )}
+        {duplicateWarning && (
+          <section className="expense-duplicate-warning" role="alert">
+            <div className="expense-duplicate-heading">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <strong>{t("Possible duplicate", "可能重复记账")}</strong>
+            </div>
+            <p>{t("Check whether you've already recorded this expense.", "这笔支出可能已经记过，请再确认一下。")}</p>
+            <ul>
+              {duplicateWarning.matches.slice(0, 3).map((match) => (
+                <li key={match.id}>
+                  <div><strong>{match.description}</strong><strong>{money(match.amount, match.currency, lang)}</strong></div>
+                  <small>{dateLabel(match.date, lang, { month: "short", day: "numeric" })} · {travellers.find((person) => person.id === match.paidBy)?.displayName ?? match.paidBy}</small>
+                </li>
+              ))}
+            </ul>
+            {duplicateWarning.matches.length > 3 && <small>{t("More matching expenses: ", "其他相同金额的记录：")}{duplicateWarning.matches.length - 3}</small>}
+          </section>
+        )}
         <div className="dialog-footer">
           <button
             type="button"
             className="button"
             disabled={saving}
-            onClick={onClose}
+            onClick={duplicateWarning ? () => {
+              setDuplicateWarning(undefined);
+              dialog.current?.querySelector<HTMLInputElement>('input[name="amount"]')?.focus();
+            } : onClose}
           >
-            {t("Cancel", "取消")}
+            {duplicateWarning ? t("Review", "返回检查") : t("Cancel", "取消")}
           </button>
           <button
             className="button primary"
             disabled={saving || scanning}
             type="submit"
           >
-            {saving ? t("Saving…", "保存中…") : t("Save expense", "保存支出")}
+            {saving ? t("Saving…", "保存中…") : duplicateWarning ? t("Save anyway", "仍然保存") : t("Save expense", "保存支出")}
           </button>
         </div>
       </form>

@@ -21,6 +21,30 @@ export function money(n: number, c: Currency = "JPY", lang = "en") {
     .map((part) => (part.type === "currency" ? symbol : part.value))
     .join("");
 }
+/** Match original currency and amount, not exchange-rate conversions.
+ * Expense records have calendar dates, not transaction timestamps.
+ */
+export function possibleDuplicateExpenses(draft: Expense, expenses: Expense[]) {
+  const normalise = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
+  const description = normalise(draft.description);
+  const minorUnits = (e: Expense) => Math.round(e.amount * 10 ** currencyDigits(e.currency));
+  const match = (e: Expense) => {
+    if (e.id === draft.id || e.currency !== draft.currency || minorUnits(e) !== minorUnits(draft)) return false;
+    if (e.date === draft.date) return true;
+    // Also flag a possible one-day date entry mistake, but only with matching context.
+    const nearby = Math.abs(Date.parse(e.date) - Date.parse(draft.date)) <= 86_400_000;
+    return nearby && (
+      (description !== "" && normalise(e.description) === description) ||
+      (!!draft.linkedItemId && draft.linkedItemId === e.linkedItemId)
+    );
+  };
+  const priority = (e: Expense) =>
+    Number(e.date === draft.date) * 4 +
+    Number(description !== "" && normalise(e.description) === description) * 2 +
+    Number(e.paidBy === draft.paidBy);
+  return expenses.filter(match).sort((a, b) => priority(b) - priority(a) || a.id.localeCompare(b.id));
+}
+
 export function convertedExpenseTotal(expenses: Expense[], currency: Currency) {
   // Convert original amounts directly and round only the final display total.
   const total = expenses.reduce(

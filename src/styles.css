@@ -4111,3 +4111,23 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .receipt-suggestion-action { display: flex; flex: none; align-items: center; gap: 3px; background: var(--green); color: white; border-radius: 5px; padding: 7px 9px; font-weight: 600; white-space: nowrap; }
 .receipt-link-suggestion:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .receipt-link-suggestion:hover { background: #e8f0eb; }
+
+
+/* Soft duplicate reminder: only shown when a matching expense exists. */
+.expense-duplicate-warning {
+  background: #fdf8ed;
+  border: 1px solid #eadcbf;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 4px 0 12px;
+  color: #765520;
+  font-size: 12px;
+}
+.expense-duplicate-heading { display: flex; align-items: center; gap: 7px; }
+.expense-duplicate-warning p { margin: 6px 0 10px; line-height: 1.5; }
+.expense-duplicate-warning ul { list-style: none; padding: 0; margin: 0; max-height: 170px; overflow: auto; }
+.expense-duplicate-warning li { border-top: 1px solid #eadcbf; padding: 8px 0 4px; }
+.expense-duplicate-warning li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.expense-duplicate-warning li > div > strong:first-child { min-width: 0; overflow-wrap: anywhere; }
+.expense-duplicate-warning li > div > strong:last-child { flex-shrink: 0; }
+.expense-duplicate-warning small { color: #886e49; font-size: 11px; }
