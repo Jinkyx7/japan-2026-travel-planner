@@ -42,7 +42,7 @@ import { MultiFilter } from "../components/MultiFilter";
 import { TripTransfers } from "../components/TripTransfers";
 import { ReceiptScanner } from "../components/ReceiptScanner";
 import type { ReceiptFields } from "../lib/receipt";
-import { suggestReceiptTarget } from "../lib/receiptLink";
+import { classifyReceipt, suggestReceiptTarget } from "../lib/receiptLink";
 import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
 import {
   expenseTargets,
@@ -722,7 +722,8 @@ function ExpenseForm({
     if (receiptFields.category && !initialTarget) setCategory("food");
     setReceiptFields({});
   }
-  function fillReceipt(fields: ReceiptFields) {
+  function fillReceipt(rawFields: ReceiptFields) {
+    const fields = classifyReceipt(rawFields);
     if (fields.description) setDescription(fields.description);
     if (fields.amount !== undefined) setAmount(String(fields.amount));
     if (fields.currency) setCurrency(fields.currency);

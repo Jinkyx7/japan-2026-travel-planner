@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { suggestReceiptTarget } from "../src/lib/receiptLink";
+import { classifyReceipt, suggestReceiptTarget } from "../src/lib/receiptLink";
 import { validateVisionReceipt } from "../api/receipt";
 
 test("same-date Japanese restaurant receipt auto-selects verified stop", () => {
@@ -232,4 +232,22 @@ test("vision safely extracts time, an approximate public location and a single r
     validateVisionReceipt({ status: "paid", time: "38:90" }).time,
     undefined,
   );
+});
+
+test("recognized Noah's Ark dinner cannot be incorrectly filed as shopping", () => {
+  for (const category of ["shopping", "other", undefined] as const) {
+    const input = { date: "2026-12-24", description: "ノアの箱舟", currency: "JPY" as const, amount: 21890, category };
+    const corrected = classifyReceipt(input);
+    assert.equal(corrected.category, "food");
+    assert.equal(corrected.amount, 21890);
+    assert.equal(suggestReceiptTarget(corrected)?.target.id, "stop:dec-24:dinner");
+    assert.equal(suggestReceiptTarget(corrected)?.autoSelect, true);
+  }
+});
+test("category correction does not treat weak matches, mixed venues or taxi connections as food", () => {
+  for (const input of [
+    { date: "2026-12-25", description: "Gift purchase", category: "shopping" as const, time: "20:15", location: "六本木" },
+    { date: "2026-12-22", description: "白い恋人パーク", category: "shopping" as const, time: "10:24", location: "札幌" },
+    { date: "2026-12-24", description: "Taxi fare", category: "transport" as const, time: "18:08", routeTo: "小樽駅", transportMode: "taxi" as const },
+  ]) assert.equal(classifyReceipt(input).category, input.category);
 });

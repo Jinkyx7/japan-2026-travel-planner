@@ -3,7 +3,7 @@ import { itinerary } from "../data/itinerary";
 import { places } from "../data/places";
 import { tokyoPoiById } from "../data/tokyoCatalog";
 import { dinners } from "../data/dining";
-import type { TimelineItem, Area } from "../types";
+import type { TimelineItem, Area, ExpenseCategory } from "../types";
 import {
   expenseTargets,
   stayExpenseId,
@@ -407,4 +407,36 @@ export function suggestReceiptTarget(
   if (margin < 2) return; // indistinguishable
   const { score: _score, ...match } = best;
   return { ...match, autoSelect: best.autoSelect && margin >= 3 };
+}
+
+/** A confirmed restaurant's identity is stronger evidence than a generic AI
+ * payment category (e.g. a card terminal "shopping" classification).
+ * Never derive category from a weak time/place suggestion or mixed-use venue.
+ */
+export function classifyReceipt(fields: ReceiptFields): ReceiptFields {
+  const description = fields.description ?? "";
+  const explicitTransport = !!fields.transportMode || !!fields.routeFrom || !!fields.routeTo;
+  const dinnerMerchant = Object.keys(dinners).some((key) => {
+    const aliases = merchantAliases[`stop:${key.replace("/", ":")}`] ?? [];
+    return aliases.some((alias) => matches(description, alias) ||
+      (normalize(alias).length >= 3 && normalize(description) === normalize(alias)));
+  });
+  let category: ExpenseCategory | undefined = fields.category;
+  if (dinnerMerchant && !explicitTransport) {
+    category = "food";
+  } else {
+    const suggestion = suggestReceiptTarget(fields);
+    if (suggestion?.autoSelect && !explicitTransport && suggestion.target.category === "food") {
+      const day = itinerary.find(d => d.id === suggestion.target.dayId);
+      const item = day?.items.find(i => suggestion.target.id === `stop:${day.id}:${i.id}`);
+      const place = item?.placeId && (places[item.placeId] ?? tokyoPoiById[item.placeId]);
+      // Mixed shopping/food attractions or a weak association must not change
+      // the receipt's own category. Only a clearly identified dining venue can.
+      const dinner = day && item && dinners[`${day.id}/${item.id}`];
+      const diningVenue = place && ["restaurant", "cafe"].includes(place.category) &&
+        placeNames(item?.placeId).some(name => matches(description, name));
+      if (dinner || diningVenue) category = "food";
+    }
+  }
+  return category === fields.category ? fields : { ...fields, category };
 }
