@@ -1,0 +1,307 @@
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Camera, ImagePlus, Check, LoaderCircle } from "lucide-react";
+import { useApp } from "./AppContext";
+import {
+  parseReceipt,
+  type ReceiptFields,
+  type ReceiptLanguage,
+} from "../lib/receipt";
+
+const languages: { code: ReceiptLanguage; en: string; zh: string }[] = [
+  { code: "jpn+eng", en: "Japanese + English", zh: "日语 + 英语" },
+  { code: "eng", en: "English", zh: "英语" },
+  {
+    code: "chi_sim+eng",
+    en: "Simplified Chinese + English",
+    zh: "简体中文 + 英语",
+  },
+  {
+    code: "chi_tra+eng",
+    en: "Traditional Chinese + English",
+    zh: "繁体中文 + 英语",
+  },
+  { code: "kor+eng", en: "Korean + English", zh: "韩语 + 英语" },
+  { code: "fra+eng", en: "French + English", zh: "法语 + 英语" },
+  { code: "deu+eng", en: "German + English", zh: "德语 + 英语" },
+  { code: "spa+eng", en: "Spanish + English", zh: "西班牙语 + 英语" },
+  { code: "ita+eng", en: "Italian + English", zh: "意大利语 + 英语" },
+  { code: "tha+eng", en: "Thai + English", zh: "泰语 + 英语" },
+  { code: "vie+eng", en: "Vietnamese + English", zh: "越南语 + 英语" },
+];
+
+export function ReceiptScanner({
+  onResult,
+  onScanning,
+  disabled,
+}: {
+  onResult: (fields: ReceiptFields) => void;
+  onScanning: (scanning: boolean) => void;
+  disabled: boolean;
+}) {
+  const { t } = useApp();
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+  const scan = useRef<AbortController | undefined>(undefined);
+  const source = useRef<File | undefined>(undefined);
+  const preview = useRef<string | undefined>(undefined);
+  const [photo, setPhoto] = useState("");
+  const [language, setLanguage] = useState<ReceiptLanguage>("jpn+eng");
+  const [showLanguage, setShowLanguage] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "scanning" | "done" | "error">(
+    "idle",
+  );
+  const [progress, setProgress] = useState<number | null>(null);
+  const [notice, setNotice] = useState<
+    "partial" | "currency" | "image" | "failed" | "lowConfidence" | ""
+  >("");
+  useEffect(
+    () => () => {
+      scan.current?.abort();
+      if (preview.current) URL.revokeObjectURL(preview.current);
+    },
+    [],
+  );
+
+  async function read(file: File, selected = language) {
+    scan.current?.abort();
+    const controller = new AbortController();
+    scan.current = controller;
+    source.current = file;
+    if (preview.current) URL.revokeObjectURL(preview.current);
+    preview.current = URL.createObjectURL(file);
+    setPhoto(preview.current);
+    setNotice("");
+    setShowLanguage(false);
+    onScanning(true);
+    if (
+      file.size > 25 * 1024 * 1024 ||
+      (file.type && !file.type.startsWith("image/"))
+    ) {
+      setPhase("error");
+      setNotice("image");
+      onScanning(false);
+      return;
+    }
+    setPhase("scanning");
+    setProgress(null);
+    try {
+      const { recogniseReceipt } = await import("../lib/receiptOcr");
+      if (controller.signal.aborted) return;
+      const { text, confidence } = await recogniseReceipt(
+        file,
+        selected,
+        controller.signal,
+        (p) => {
+          if (!controller.signal.aborted) setProgress(p);
+        },
+      );
+      if (controller.signal.aborted) return;
+      const fields = parseReceipt(text, selected);
+      if (
+        confidence < 35 ||
+        (!fields.description && !fields.amount && !fields.date)
+      ) {
+        setPhase("error");
+        setNotice("failed");
+      } else {
+        onResult(fields);
+        setPhase("done");
+        setNotice(
+          fields.currencyWarning
+            ? "currency"
+            : confidence < 65
+              ? "lowConfidence"
+              : !fields.amount || !fields.description || !fields.date
+                ? "partial"
+                : "",
+        );
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setPhase("error");
+        setNotice("failed");
+      }
+    } finally {
+      if (scan.current === controller && !controller.signal.aborted)
+        onScanning(false);
+    }
+  }
+  function select(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) void read(file);
+  }
+  const busy = phase === "scanning";
+  const errorText =
+    notice === "currency"
+      ? t(
+          "Currency uncertain or unsupported. Enter the amount and currency yourself.",
+          "币种不明或暂不支持，请手动填写金额与币种。",
+        )
+      : notice === "partial"
+        ? t(
+            "Some details were not found. Complete the missing fields.",
+            "部分信息未识别，请补全空白字段。",
+          )
+        : notice === "lowConfidence"
+          ? t(
+              "The image was difficult to read. Check all suggested values.",
+              "小票不太清晰，请仔细核对识别结果。",
+            )
+          : notice === "image"
+            ? t("Choose an image under 25 MB.", "请选择小于25MB的图片。")
+            : notice === "failed"
+              ? t(
+                  "Couldn't read this receipt. Try another photo or change language.",
+                  "未能识别小票，可重拍或切换语言。",
+                )
+              : "";
+  return (
+    <div className="receipt-scanner">
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={select}
+        aria-label={t("Take receipt photo", "拍摄小票照片")}
+      />
+      <input
+        ref={gallery}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={select}
+        aria-label={t("Choose receipt image", "从相册选择小票")}
+      />
+      <div className="receipt-toolbar">
+        {phase === "idle" ? (
+          <button
+            className="receipt-camera"
+            type="button"
+            onClick={() => camera.current?.click()}
+            disabled={disabled}
+          >
+            <Camera size={20} strokeWidth={1.6} aria-hidden />
+            <span>
+              <strong>{t("Scan receipt", "拍小票")}</strong>
+              <small>{t("Auto-fill expense", "自动填写支出")}</small>
+            </span>
+          </button>
+        ) : (
+          <div className="receipt-status" role="status" aria-live="polite">
+            {photo && (
+              <img
+                className="receipt-thumbnail"
+                src={photo}
+                alt={t("Receipt preview", "小票预览")}
+              />
+            )}
+            <span>
+              <strong>
+                {busy ? (
+                  <>
+                    <LoaderCircle
+                      className="receipt-spin"
+                      size={15}
+                      aria-hidden
+                    />
+                    {t("Reading receipt…", "识别小票中…")}
+                    {progress !== null && ` ${progress}%`}
+                  </>
+                ) : phase === "done" ? (
+                  <>
+                    <Check size={15} aria-hidden />
+                    {t("Auto-filled", "已自动填写")}
+                  </>
+                ) : (
+                  t("Check receipt", "检查小票")
+                )}
+              </strong>
+              <small>
+                {busy
+                  ? t("Processed on your device", "仅在本机识别")
+                  : t("Review before saving", "核对金额后保存")}
+              </small>
+            </span>
+          </div>
+        )}
+        <div className="receipt-actions">
+          {phase !== "idle" && !busy && (
+            <button
+              className="receipt-link"
+              type="button"
+              disabled={disabled}
+              onClick={() => camera.current?.click()}
+            >
+              {t("Retake", "重拍")}
+            </button>
+          )}
+          <button
+            className="receipt-link"
+            type="button"
+            disabled={busy || disabled}
+            aria-label={
+              phase !== "idle"
+                ? t("Choose another photo", "更换相册照片")
+                : undefined
+            }
+            onClick={() => gallery.current?.click()}
+          >
+            {phase === "idle" ? (
+              t("Choose photo", "从相册选择")
+            ) : (
+              <ImagePlus
+                size={17}
+                aria-label={t("Choose another photo", "更换相册照片")}
+              />
+            )}
+          </button>
+        </div>
+      </div>
+      {errorText && (
+        <p className="receipt-message" role="status">
+          {errorText}
+        </p>
+      )}
+      {phase !== "idle" && !busy && (
+        <div className="receipt-options">
+          <button
+            type="button"
+            className="receipt-option-link"
+            onClick={() => setShowLanguage((v) => !v)}
+            aria-expanded={showLanguage}
+          >
+            {t("Recognition not right? Change language", "识别不准？切换语言")}
+          </button>
+          {showLanguage && (
+            <div className="receipt-language">
+              <select
+                aria-label={t("Receipt language", "小票识别语言")}
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as ReceiptLanguage)}
+              >
+                {languages.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {t(l.en, l.zh)}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="button small"
+                type="button"
+                disabled={!source.current || disabled}
+                onClick={() => {
+                  if (source.current) void read(source.current);
+                }}
+              >
+                {t("Retry", "重新识别")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

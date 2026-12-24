@@ -51,6 +51,11 @@ export default defineConfig({
         // Precache app assets and photos without caching external map responses.
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,webmanifest}"],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
+        // OCR is on-demand, not downloaded on every PWA install.
+        globIgnores: [
+          "**/tesseract-core-lstm.wasm-*.js",
+          "**/*.traineddata.gz",
+        ],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,

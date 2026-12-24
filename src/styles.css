@@ -4084,3 +4084,27 @@ body:has(.map-stage[open]) { overflow: hidden; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Receipt entry shares the existing expense form; no separate modal. */
+.receipt-scanner { margin-bottom: 16px; }
+.receipt-scanner input[hidden] { display: none; }
+.receipt-toolbar { display: flex; align-items: center; min-height: 65px; border: 1px solid #dce6df; border-radius: 9px; background: white; padding: 10px 12px; gap: 8px; }
+.receipt-camera, .receipt-status { min-width: 0; flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--green); background: none; border: 0; padding: 2px; }
+.receipt-camera { min-height: 44px; }
+.receipt-camera span, .receipt-status span { min-width: 0; }
+.receipt-camera strong, .receipt-status strong { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 14px; line-height: 1.4; }
+.receipt-camera small, .receipt-status small { color: var(--muted); display: block; margin-top: 3px; font-size: 11px; line-height: 1.4; }
+.receipt-camera svg, .receipt-status svg { flex: none; }
+.receipt-actions { flex: none; display: flex; align-items: center; gap: 6px; border-left: 1px solid var(--line); padding-left: 10px; }
+.receipt-link { display: inline-flex; align-items: center; justify-content: center; padding: 8px 2px; min-height: 44px; border: 0; color: var(--green); background: none; font-size: 12px; white-space: nowrap; }
+.receipt-link:disabled { opacity: .5; }
+.receipt-thumbnail { width: 37px; height: 46px; border-radius: 3px; border: 1px solid var(--line); object-fit: cover; background: var(--surface); flex: none; }
+.receipt-message { font-size: 12px; line-height: 1.5; margin: 6px 0 0; color: #876025; }
+.receipt-options { margin-top: 3px; }
+.receipt-option-link { border: 0; background: transparent; color: var(--muted); padding: 6px 0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.receipt-language { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.receipt-language select { flex: 1; min-width: 0; }
+.expense-dialog [data-receipt-filled="true"] { border-color: #bbd3c6; background: #f8fbf9; }
+.receipt-spin { animation: receipt-spin .9s linear infinite; }
+@keyframes receipt-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .receipt-spin { animation: none; } }

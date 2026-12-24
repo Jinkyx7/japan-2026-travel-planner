@@ -72,6 +72,14 @@ test("every bundled photo and app asset is available on the first offline visit"
   const cached = new Set(precache.map((entry) => entry.url));
   for (const file of [...files("public"), ...files("dist/assets")]) {
     const url = file.replace(/^(public|dist)\//, "");
+    if (
+      /assets\/tesseract-core-lstm\.wasm-.*\.js$|assets\/ocr\/.*\.traineddata\.gz$/.test(
+        url,
+      )
+    ) {
+      assert.ok(!cached.has(url), `${url} should only download when scanning`);
+      continue;
+    }
     assert.ok(cached.has(url), `${url} missing from offline cache`);
   }
   assert.ok(cached.has("index.html"));

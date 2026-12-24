@@ -38,6 +38,8 @@ import { useAuth } from "../components/AuthContext";
 import { SignOut } from "../components/MemberAccess";
 import { MultiFilter } from "../components/MultiFilter";
 import { TripTransfers } from "../components/TripTransfers";
+import { ReceiptScanner } from "../components/ReceiptScanner";
+import type { ReceiptFields } from "../lib/receipt";
 import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
 import {
   expenseTargets,
@@ -680,6 +682,39 @@ function ExpenseForm({
   const [currency, setCurrency] = useState<Currency>(
     expense?.currency ?? "JPY",
   );
+  const [description, setDescription] = useState(
+    expense?.description ?? initialTarget?.title[lang] ?? "",
+  );
+  const [amount, setAmount] = useState(expense?.amount?.toString() ?? "");
+  const [category, setCategory] = useState<ExpenseCategory>(
+    expense?.category ?? initialTarget?.category ?? "food",
+  );
+  const [date, setDate] = useState(expense?.date ?? japanDate());
+  const [scanning, setScanning] = useState(false);
+  const [receiptFields, setReceiptFields] = useState<ReceiptFields>({});
+  function startReceiptScan(active: boolean) {
+    setScanning(active);
+    if (!active) return;
+    // A new receipt must not retain stale values recognised from the previous one.
+    if (receiptFields.description)
+      setDescription(initialTarget?.title[lang] ?? "");
+    if (receiptFields.amount !== undefined) setAmount("");
+    if (receiptFields.currency) setCurrency("JPY");
+    if (receiptFields.date) setDate(japanDate());
+    if (receiptFields.category && !initialTarget) setCategory("food");
+    setReceiptFields({});
+  }
+  function fillReceipt(fields: ReceiptFields) {
+    if (fields.description) setDescription(fields.description);
+    if (fields.amount !== undefined) setAmount(String(fields.amount));
+    if (fields.currency) setCurrency(fields.currency);
+    if (fields.date) setDate(fields.date);
+    if (fields.category && !initialTarget) setCategory(fields.category);
+    setReceiptFields(fields);
+  }
+  function clearReceiptField(field: keyof ReceiptFields) {
+    setReceiptFields((previous) => ({ ...previous, [field]: undefined }));
+  }
   const [participants, setParticipants] = useState(
     expense?.participantIds ?? travellers.map((t) => t.id),
   );
@@ -695,6 +730,7 @@ function ExpenseForm({
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (scanning || saving) return;
     const f = new FormData(event.currentTarget);
     const amount = Number(f.get("amount"));
     if (!participants.length) {
@@ -785,18 +821,30 @@ function ExpenseForm({
             <X size={22} />
           </button>
         </div>
+        {!expense && (
+          <ReceiptScanner
+            onResult={fillReceipt}
+            onScanning={startReceiptScan}
+            disabled={saving}
+          />
+        )}
         <label>
           {t("Description", "说明")}
           <input
             name="description"
             required
             maxLength={120}
-            defaultValue={expense?.description ?? initialTarget?.title[lang]}
+            value={description}
+            data-receipt-filled={receiptFields.description ? "true" : undefined}
+            onChange={(e) => {
+              setDescription(e.target.value);
+              clearReceiptField("description");
+            }}
             placeholder={t(
               "e.g. Lunch at Sankaku Market",
               "例如：三角市场午餐",
             )}
-            autoFocus
+            autoFocus={!!expense}
           />
         </label>
         <div className="form-row">
@@ -810,7 +858,14 @@ function ExpenseForm({
               min={currency === "JPY" ? 1 : 0.01}
               max={1e9}
               step={1 / 10 ** currencyDigits(currency)}
-              defaultValue={expense?.amount}
+              value={amount}
+              data-receipt-filled={
+                receiptFields.amount !== undefined ? "true" : undefined
+              }
+              onChange={(e) => {
+                setAmount(e.target.value);
+                clearReceiptField("amount");
+              }}
               placeholder="0"
             />
           </label>
@@ -818,7 +873,11 @@ function ExpenseForm({
             {t("Currency", "币种")}
             <select
               value={currency}
-              onChange={(e) => setCurrency(e.target.value as Currency)}
+              data-receipt-filled={receiptFields.currency ? "true" : undefined}
+              onChange={(e) => {
+                setCurrency(e.target.value as Currency);
+                clearReceiptField("currency");
+              }}
             >
               {currencies.map((c) => (
                 <option key={c}>{c}</option>
@@ -831,9 +890,14 @@ function ExpenseForm({
             {t("Category", "类别")}
             <select
               name="category"
-              defaultValue={
-                expense?.category ?? initialTarget?.category ?? "food"
+              value={category}
+              data-receipt-filled={
+                receiptFields.category && !initialTarget ? "true" : undefined
               }
+              onChange={(e) => {
+                setCategory(e.target.value as ExpenseCategory);
+                clearReceiptField("category");
+              }}
             >
               {categories.map((c) => (
                 <option value={c.id} key={c.id}>
@@ -848,7 +912,12 @@ function ExpenseForm({
               type="date"
               name="date"
               required
-              defaultValue={expense?.date ?? japanDate()}
+              value={date}
+              data-receipt-filled={receiptFields.date ? "true" : undefined}
+              onChange={(e) => {
+                setDate(e.target.value);
+                clearReceiptField("date");
+              }}
             />
           </label>
         </div>
@@ -945,7 +1014,11 @@ function ExpenseForm({
           >
             {t("Cancel", "取消")}
           </button>
-          <button className="button primary" disabled={saving} type="submit">
+          <button
+            className="button primary"
+            disabled={saving || scanning}
+            type="submit"
+          >
             {saving ? t("Saving…", "保存中…") : t("Save expense", "保存支出")}
           </button>
         </div>
