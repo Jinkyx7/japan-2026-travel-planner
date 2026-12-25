@@ -92,8 +92,8 @@ const dec26: TripDay = {
   accommodationId: "ikebukuro",
   name: l("Ikebukuro Shopping & Odaiba Fireworks", "池袋购物与台场烟花"),
   summary: l(
-    "Shop near home · drop bags · lunch · Odaiba fireworks at 19:00",
-    "住宿附近购物 · 放回战利品 · 午餐 · 19:00 台场烟花",
+    "Shop near home · lunch · drop bags · Odaiba fireworks at 19:00",
+    "住宿附近购物 · 午餐 · 放回战利品 · 19:00 台场烟花",
   ),
   note: l(
     "Choose either character shops or everyday shopping this morning, rather than rushing through everything. Any unfinished shopping can be completed after returning to Ikebukuro on another day. Check the fireworks organizer for weather updates.",
@@ -118,23 +118,27 @@ const dec26: TripDay = {
         ),
       },
     ),
+    stop("lunch", "~13:00–14:00", "Lunch in Ikebukuro", "池袋午餐", {
+      kind: "food",
+      note: l(
+        "Have lunch after shopping, before heading back to the Airbnb.",
+        "购物结束后先吃午餐，再返回住宿。",
+      ),
+    }),
     stop(
       "luggage-drop",
-      "~13:00–14:00",
+      "~14:00–15:00",
       "Return to the Airbnb and leave purchases",
       "回住宿放购物战利品",
       {
         placeId: "ikebukuro",
         kind: "stay",
         note: l(
-          "Leave shopping bags at the Airbnb before going out again. Adjust this window to the actual accommodation location.",
-          "先把购物袋放回 Airbnb 再出门，按住宿实际位置调整时间。",
+          "Return to the Airbnb after lunch to drop off shopping bags before leaving for Odaiba.",
+          "午餐后回 Airbnb 放下购物袋，再出发前往台场。",
         ),
       },
     ),
-    stop("lunch", "~14:00–15:00", "Lunch near the Airbnb", "住宿附近午餐", {
-      kind: "food",
-    }),
     stop(
       "leave-ikebukuro",
       "15:00–15:30",
