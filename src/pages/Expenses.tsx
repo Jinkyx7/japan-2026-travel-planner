@@ -44,6 +44,7 @@ import { useAuth } from "../components/AuthContext";
 import { SignOut } from "../components/MemberAccess";
 import { MultiFilter } from "../components/MultiFilter";
 import { TripTransfers } from "../components/TripTransfers";
+import { CategorySpending } from "../components/CategorySpending";
 import { ReceiptScanner } from "../components/ReceiptScanner";
 import type { ReceiptFields } from "../lib/receipt";
 import { classifyReceipt, suggestReceiptTarget } from "../lib/receiptLink";
@@ -622,6 +623,7 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
           )}
           {online && !error && tab === "summary" && (
             <>
+              <CategorySpending expenses={expenses} lang={lang} />
               <div className="currency-totals">
                 {(["JPY", "NZD", "CNY"] as Currency[]).map((c) => (
                   <div className="soft-panel" key={c}>
