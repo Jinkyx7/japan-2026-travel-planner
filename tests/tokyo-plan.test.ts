@@ -49,8 +49,11 @@ test("Tokyo event venues, optional shopping and the fireworks cutoff stay distin
     day.items
       .filter(({ emphasis }) => emphasis === "deadline")
       .map(({ time }) => time),
-    ["15:00–15:30", "17:00", "18:00"],
+    ["15:45–17:00", "18:30–19:00"],
   );
+  assert.equal(day.items.find(({ id }) => id === "arrive-odaiba")?.time, "17:00–18:30");
+  assert.match(day.items.find(({ id }) => id === "after-fireworks")!.summary!.zh, /19:05.*19:35.*20:30.*21:30/);
+  assert.ok(day.items.find(({ id }) => id === "viewing-position")!.transportSources?.some(({ url }) => url.includes("ChIJ67k6Ig6LGGARvxPB5UPVm6w")));
   assert.equal(
     day.items.find(({ emphasis }) => emphasis === "must-do")?.time,
     "19:00–19:05",
