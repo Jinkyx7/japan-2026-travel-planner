@@ -417,11 +417,10 @@ const dec28: TripDay = {
     stop(
       "cosme",
       "~18:15–19:00",
-      "@cosme TOKYO flagship · must-do",
-      "@cosme TOKYO 旗舰店 · 必去",
+      "@cosme TOKYO flagship",
+      "@cosme TOKYO 旗舰店",
       {
         placeId: "cosme-tokyo",
-        emphasis: "must-do",
         note: l(
           "Keep beauty shopping for the evening; regular opening hours are 11:00–21:00. Check year-end changes. There is no need to repeat @cosme in Ikebukuro.",
           "晚间留给美妆，平常营业 11:00–21:00，年末以门店公告为准。不再重复安排池袋 @cosme。",
