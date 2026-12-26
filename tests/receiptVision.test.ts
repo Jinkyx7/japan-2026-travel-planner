@@ -44,6 +44,82 @@ test("successful payment screenshot fills exact fields", () => {
     },
   );
 });
+test("WeChat screenshot: actual CNY debit overrides the Japanese merchant total atomically", () => {
+  assert.deepEqual(
+    validateVisionReceipt({
+      status: "paid",
+      description: "Example Cafe",
+      amount: 5000,
+      currency: "JPY",
+      actualDebit: { amount: 230.68, currency: "CNY" },
+      date: "2026-12-26",
+      category: "food",
+    }),
+    {
+      description: "Example Cafe",
+      amount: 230.68,
+      currency: "CNY",
+      date: "2026-12-26",
+      category: "food",
+    },
+  );
+});
+
+test("ordinary Japanese receipts and JPY payments keep original amount", () => {
+  assert.deepEqual(
+    validateVisionReceipt({
+      status: "receipt",
+      amount: 5000,
+      currency: "JPY",
+      actualDebit: { amount: 230.68, currency: "CNY" },
+    }),
+    { amount: 5000, currency: "JPY" },
+  );
+  assert.deepEqual(
+    validateVisionReceipt({ status: "paid", amount: 5000, currency: "JPY" }),
+    { amount: 5000, currency: "JPY" },
+  );
+});
+
+test("distinct but unreadable or unsupported debit does not use merchant total", () => {
+  for (const actualDebit of [
+    null,
+    { amount: null, currency: "CNY" },
+    { amount: 230.68, currency: "USD" },
+    { amount: 230.685, currency: "CNY" },
+  ]) {
+    const fields = validateVisionReceipt({
+      status: "paid",
+      amount: 5000,
+      currency: "JPY",
+      actualDebit,
+    });
+    assert.equal(fields.amount, undefined);
+    assert.equal(fields.currencyWarning, true);
+  }
+});
+
+test("NZD debit works too; unsuccessful payment never prefills", () => {
+  assert.deepEqual(
+    validateVisionReceipt({
+      status: "paid",
+      amount: 5000,
+      currency: "JPY",
+      actualDebit: { amount: 57.42, currency: "NZD" },
+    }),
+    { amount: 57.42, currency: "NZD" },
+  );
+  assert.deepEqual(
+    validateVisionReceipt({
+      status: "invalid",
+      amount: 5000,
+      currency: "JPY",
+      actualDebit: { amount: 230.68, currency: "CNY" },
+    }),
+    {},
+  );
+});
+
 test("invalid payment or unknown status never prefills", () => {
   for (const status of ["invalid", "unknown", null, undefined])
     assert.deepEqual(
@@ -102,6 +178,8 @@ test("server route denies unauthenticated, invalid member and malformed image; o
       providerCalls++;
       const body = JSON.parse(String(init?.body));
       assert.equal(body.model, "deepseek-flash");
+      assert.match(body.messages[0].content, /WeChat Pay/);
+      assert.match(body.messages[0].content, /actualDebit/);
       assert.equal(body.thinking.type, "disabled");
       assert.equal(body.messages[1].content[1].image_url.detail, "high");
       return new Response(
@@ -113,6 +191,7 @@ test("server route denies unauthenticated, invalid member and malformed image; o
                 content: JSON.stringify({
                   amount: 1400,
                   currency: "JPY",
+                  actualDebit: { amount: 64.86, currency: "CNY" },
                   description: "Mock Taxi",
                   date: "2026-12-23",
                   category: "transport",
@@ -141,7 +220,9 @@ test("server route denies unauthenticated, invalid member and malformed image; o
     const result = await POST(req(true, "data:image/jpeg;base64,/9j/AAAA"));
     assert.equal(result.status, 200);
     assert.equal(result.headers.get("cache-control"), "no-store");
-    assert.equal((await result.json()).fields.amount, 1400);
+    const { fields } = await result.json();
+    assert.equal(fields.amount, 64.86);
+    assert.equal(fields.currency, "CNY");
     assert.equal(providerCalls, 1);
   } finally {
     globalThis.fetch = original;
