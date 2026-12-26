@@ -3,7 +3,7 @@ import type { Currency, Expense } from "../types";
 import { categorySpending } from "../lib/expenseCategories";
 import { money } from "../lib/expenses";
 
-export function CategorySpending({ expenses, lang }: { expenses: Expense[]; lang: string }) {
+export function CategorySpending({ expenses, lang, personal = false }: { expenses: Expense[]; lang: string; personal?: boolean }) {
   const [currency, setCurrency] = useState<Currency>("JPY");
   const zh = lang === "zh";
   const { total, rows } = categorySpending(expenses, currency);
@@ -18,7 +18,7 @@ export function CategorySpending({ expenses, lang }: { expenses: Expense[]; lang
       <div><h2>{zh ? "分类支出" : "Spending by category"}</h2>
       <p>{zh ? "已记录支出 · 参考汇率折算" : "Recorded expenses · reference conversion"}</p></div>
       <div className="category-currency" role="group" aria-label={zh ? "显示货币" : "Display currency"}>
-        {(["JPY","CNY","NZD"] as const).map(c => <button type="button" key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c === "JPY" ? "JP¥" : c === "CNY" ? "CN¥" : "NZ$"}</button>)}
+        {(["JPY","CNY","NZD"] as const).filter(c => !personal || c !== "NZD").map(c => <button type="button" key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c === "JPY" ? "JP¥" : c === "CNY" ? "CN¥" : "NZ$"}</button>)}
       </div>
     </header>
     {rows.length === 0 ? <p className="category-spending-empty">{zh ? "记下一笔支出后，就能看到消费分布。" : "Your spending breakdown will appear after your first expense."}</p> :

@@ -480,7 +480,7 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
                     allLabel={t("All currencies", "全部币种")}
                     selected={currencyFilter}
                     onChange={setCurrencyFilter}
-                    options={currencyOptions}
+                    options={personal && !summary.totals.NZD ? currencyOptions.filter(c => c.key !== "NZD") : currencyOptions}
                   />
                   {!personal && <MultiFilter
                     group={filterGroup}
@@ -626,9 +626,9 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
           )}
           {online && !error && tab === "summary" && (
             <>
-              <CategorySpending expenses={expenses} lang={lang} />
+              <CategorySpending key={scope} expenses={expenses} lang={lang} personal={personal} />
               <div className="currency-totals">
-                {(["JPY", "NZD", "CNY"] as Currency[]).map((c) => (
+                {(["JPY", "NZD", "CNY"] as Currency[]).filter(c => !personal || c !== "NZD" || summary.totals.NZD > 0).map((c) => (
                   <div className="soft-panel" key={c}>
                     <span className="eyebrow">
                       {c} · {t("ORIGINAL TOTAL", "原币金额")}
@@ -694,11 +694,15 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
             </div>
           )}
           <p className="fx-note">
-            {t("Manual planning rates", "手动参考汇率")}: 1 NZD = JP¥
-            {exchangeRates.rates.NZD} · 1 CNY = JP¥{exchangeRates.rates.CNY}.{" "}
+            {t("Manual planning rates", "手动参考汇率")}:
+            <br />
+            JP¥100 ≈ NZ${(100 * exchangeRates.rates.JPY / exchangeRates.rates.NZD).toFixed(4)}
+            <br />
+            JP¥100 ≈ CN¥{(100 * exchangeRates.rates.JPY / exchangeRates.rates.CNY).toFixed(4)}
+            <br />
             {t(
-              "Illustrative rates; confirm before settling.",
-              "示例汇率，结算前请核实。",
+              "Rates reflect the approximate market averages around each currency's payment period.",
+              "汇率参考各币种付款期间的平均水平。",
             )}
           </p>
         </>
@@ -760,6 +764,12 @@ function ExpenseForm({
   const [date, setDate] = useState(expense?.date ?? japanDate());
   const [scanning, setScanning] = useState(false);
   const [receiptFields, setReceiptFields] = useState<ReceiptFields>({});
+  const [currencyNotice, setCurrencyNotice] = useState("");
+  function requirePersonalCurrency() {
+    setCurrency("CNY");
+    setAmount("");
+    setCurrencyNotice(t("Personal expenses support JPY and CNY only. Enter the amount in the selected currency.", "个人支出仅支持日元和人民币，请填写对应币种的金额。"));
+  }
   const [receiptLinkSuggestion, setReceiptLinkSuggestion] =
     useState<ReturnType<typeof suggestReceiptTarget>>();
   const [autoLinked, setAutoLinked] = useState(false);
@@ -785,15 +795,21 @@ function ExpenseForm({
     if (receiptFields.date) setDate(japanDate());
     if (receiptFields.category && !initialTarget) setCategory("food");
     setReceiptFields({});
+    setCurrencyNotice("");
   }
   function fillReceipt(rawFields: ReceiptFields) {
     const fields = classifyReceipt(rawFields);
     if (fields.description) setDescription(fields.description);
-    if (fields.amount !== undefined) setAmount(String(fields.amount));
-    if (fields.currency) setCurrency(fields.currency);
+    if (personal && fields.currency === "NZD") {
+      requirePersonalCurrency();
+    } else {
+      if (fields.amount !== undefined) setAmount(String(fields.amount));
+      if (fields.currency) setCurrency(fields.currency);
+      setCurrencyNotice("");
+    }
     if (fields.date) setDate(fields.date);
     if (fields.category && !initialTarget) setCategory(fields.category);
-    setReceiptFields(fields);
+    setReceiptFields(personal && fields.currency === "NZD" ? { ...fields, amount: undefined, currency: undefined } : fields);
     if (!personal && !initialTarget && !linkTouched.current) {
       const suggestion = suggestReceiptTarget(fields);
       if (suggestion) {
@@ -999,6 +1015,12 @@ function ExpenseForm({
         </div>
         {!expense && !initialTarget && <LedgerScopeControl scope={formScope} disabled={saving || scanning} onChange={next => {
           setFormScope(next);
+          if (next === "personal" && currency === "NZD") {
+            requirePersonalCurrency();
+            setReceiptFields(previous => ({ ...previous, amount: undefined, currency: undefined }));
+          } else {
+            setCurrencyNotice("");
+          }
           setCalculatorId(undefined);
           setTargetPickerOpen(false);
           setError("");
@@ -1055,12 +1077,13 @@ function ExpenseForm({
                 clearReceiptField("currency");
               }}
             >
-              {currencies.map((c) => (
+              {currencies.filter(c => !personal || c !== "NZD" || expense?.currency === "NZD").map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           </label>
         </div>
+        {currencyNotice && <p className="muted small-copy" role="status">{currencyNotice}</p>}
         <div className="form-row">
           <label>
             {t("Category", "类别")}

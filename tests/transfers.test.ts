@@ -37,9 +37,9 @@ test("a partial repayment reduces only the remaining debt", () => {
   assert.equal(convertedExpenseTotal(expenses, "CNY"), 300);
 });
 
-test("repayments use the existing FX rates and can fully clear the balance", () => {
+test("repayments use the updated JPY rate and can fully clear the balance", () => {
   const result = expenseSummary(expenses, people, "CNY", [
-    { from: "b", to: "a", amount: 2100, currency: "JPY" },
+    { from: "b", to: "a", amount: 2422, currency: "JPY" },
     { from: "c", to: "a", amount: 100, currency: "CNY" },
   ]);
   assert.deepEqual(result.settlements, []);

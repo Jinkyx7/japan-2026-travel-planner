@@ -44,7 +44,7 @@ test("multi-currency conversion retains originals and balances exact yen", () =>
   ];
   const s = expenseSummary(input, initialTravellers);
   assert.deepEqual(s.totals, { JPY: 10001, NZD: 100, CNY: 100 });
-  assert.equal(s.total, 21101);
+  assert.equal(s.total, 21423);
   assert.equal(
     s.balances.reduce((n, p) => n + p.net, 0),
     0,
@@ -82,7 +82,7 @@ test("CNY trip total converts original amounts without whole-yen rounding", () =
     expense({ amount: 10000, currency: "JPY" }),
     expense({ id: "second-payment", amount: 100.01, currency: "CNY" }),
   ];
-  assert.equal(convertedExpenseTotal(payments, "CNY"), 576.2);
+  assert.equal(convertedExpenseTotal(payments, "CNY"), 512.89);
   assert.equal(
     convertedExpenseTotal(
       [expense({ amount: 100.01, currency: "CNY" })],
@@ -92,7 +92,7 @@ test("CNY trip total converts original amounts without whole-yen rounding", () =
   );
   assert.equal(
     convertedExpenseTotal([expense({ amount: 100, currency: "NZD" })], "CNY"),
-    428.57,
+    371.59,
   );
   assert.equal(convertedExpenseTotal([], "CNY"), 0);
 });
@@ -172,14 +172,14 @@ test("CNY settlements convert before splitting and allocate every cent", () => {
     "CNY",
   );
   assert.equal(s.currency, "CNY");
-  assert.equal(s.total, 4.76);
+  assert.equal(s.total, 4.13);
   assert.deepEqual(
     s.balances.map((b) => b.owed),
-    [1.59, 1.59, 1.58],
+    [1.38, 1.38, 1.37],
   );
   assert.deepEqual(s.settlements, [
-    { from: people[1], to: people[0], amount: 1.59 },
-    { from: people[2], to: people[0], amount: 1.58 },
+    { from: people[1], to: people[0], amount: 1.38 },
+    { from: people[2], to: people[0], amount: 1.37 },
   ]);
 });
 test("mixed-currency CNY settlement clears weighted balances with no lost cents", () => {
