@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { useAuth } from "./AuthContext";
@@ -17,6 +17,7 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
+  const calculatorAnchor = useRef<HTMLElement | null>(null);
   const [from, setFrom] = useState(member?.traveller_id ?? "");
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
@@ -241,7 +242,7 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
               <label>
                 {t("Amount", "已付金额")}
                 <button type="button" className="money-field-trigger" aria-label={t("Amount","已付金额")} aria-haspopup="dialog" aria-expanded={calculatorOpen}
-                  onClick={()=>setCalculatorOpen(true)}>
+                  onClick={event=>{calculatorAnchor.current=event.currentTarget;setCalculatorOpen(true);}}>
                   {amount ? new Intl.NumberFormat(lang==="zh"?"zh-CN":"en-NZ",{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value) : <span className="muted">{digits?"0.00":"0"}</span>}
                 </button>
               </label>
@@ -296,7 +297,7 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
             </div>
           </form>
         )}
-        {showForm && calculatorOpen && <SplitCalculator name={t("Amount","已付金额")} value={Number(amount)||0} currency={currency}
+        {showForm && calculatorOpen && <SplitCalculator name={t("Amount","已付金额")} value={Number(amount)||0} currency={currency} amountAnchor={calculatorAnchor.current}
           onClose={()=>setCalculatorOpen(false)} onConfirm={value=>{setAmount(String(value));setCalculatorOpen(false);}}/>}
         {ready &&
           (records.length ? (

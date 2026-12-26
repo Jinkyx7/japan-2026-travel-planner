@@ -7,8 +7,8 @@ import { BottomSheet } from "./BottomSheet";
 
 const operators = ["+", "−", "×", "÷"];
 const keys = ["C", "Backspace", "÷", "×", "7", "8", "9", "−", "4", "5", "6", "+", "1", "2", "3", "=", "0", "."];
-export function SplitCalculator({name, value, currency, onConfirm, onClose}: {
-  name: string; value: number; currency: Currency; onConfirm: (value: number) => void; onClose: () => void;
+export function SplitCalculator({name, value, currency, onConfirm, onClose, amountAnchor}: {
+  name: string; value: number; currency: Currency; onConfirm: (value: number) => void; onClose: () => void; amountAnchor?: HTMLElement | null;
 }) {
   const { t, lang } = useApp();
   const [expression, setExpression] = useState(String(value || 0));
@@ -47,7 +47,7 @@ export function SplitCalculator({name, value, currency, onConfirm, onClose}: {
     if (next.length <= 120) setExpression(next);
     setResult(null); setFresh(false);
   }
-  return <BottomSheet label={t("Calculator for ", "计算金额：")+name} className="calculator-sheet" onClose={onClose}><section className="split-calculator" onKeyDown={event=>{
+  return <BottomSheet label={t("Calculator for ", "计算金额：")+name} className="calculator-sheet" onClose={onClose} amountAnchor={amountAnchor}><section className="split-calculator" onKeyDown={event=>{
     // Handle keyboard arithmetic without submitting the outer expense form.
     if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); return; }
     if (event.key === "Enter" && event.target instanceof HTMLButtonElement) return;

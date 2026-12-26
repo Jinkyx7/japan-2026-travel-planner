@@ -816,6 +816,7 @@ function ExpenseForm({
   const [splitMode, setSplitMode] = useState<"equal" | "custom">(expense?.shares && Object.keys(expense.shares).length ? "custom" : "equal");
   const [customAmounts, setCustomAmounts] = useState<Record<string, number>>(() => expense ? splitAmounts(expense) : {});
   const [calculatorId, setCalculatorId] = useState<string>();
+  const calculatorAnchor = useRef<HTMLElement | null>(null);
   const [targetPickerOpen, setTargetPickerOpen] = useState(false);
   const ids = travellers.map(person => person.id);
   const customSplit = validateCustomSplit(Number(amount), currency, ids, customAmounts);
@@ -1040,7 +1041,7 @@ function ExpenseForm({
             <button type="button" className="money-field-trigger" data-amount-trigger="true" aria-haspopup="dialog" aria-expanded={calculatorId === "total"}
               aria-label={t("Amount", "金额")} disabled={saving || scanning}
               data-receipt-filled={receiptFields.amount !== undefined ? "true" : undefined}
-              onClick={()=>setCalculatorId("total")}>
+              onClick={event=>{calculatorAnchor.current=event.currentTarget;setCalculatorId("total");}}>
               {amount ? amountNumber(Number(amount)) : <span className="muted">0</span>}
             </button>
           </label>
@@ -1187,7 +1188,7 @@ function ExpenseForm({
                 <span className="custom-split-avatar" style={{background: person.color}} aria-hidden="true">{person.displayName.trim().slice(0,1).toUpperCase()}</span>
                 <span className="custom-split-name">{person.displayName}</span>
                 <button type="button" className="custom-split-amount" aria-haspopup="dialog" aria-expanded={calculatorId === person.id} aria-pressed={calculatorId === person.id} aria-label={t("Change amount for ", "修改金额：")+person.displayName} disabled={saving || scanning}
-                  onClick={()=>setCalculatorId(person.id)}>
+                  onClick={event=>{calculatorAnchor.current=event.currentTarget;setCalculatorId(person.id);}}>
                   <span>{splitSymbol}</span><strong>{amountNumber(customAmounts[person.id] ?? 0)}</strong>
                 </button>
               </div>)}
@@ -1248,11 +1249,11 @@ function ExpenseForm({
           </button>
         </div>
       </form>
-      {calculatorId === "total" && <SplitCalculator key={"total"+currency} name={t("Amount","金额")} value={Number(amount)||0} currency={currency}
+      {calculatorId === "total" && <SplitCalculator key={"total"+currency} name={t("Amount","金额")} value={Number(amount)||0} currency={currency} amountAnchor={calculatorAnchor.current}
         onClose={()=>setCalculatorId(undefined)} onConfirm={value=>{
           setAmount(String(value)); clearReceiptField("amount"); setCalculatorId(undefined); setError(""); setDuplicateWarning(undefined);
         }}/>}
-      {calculatorPerson && !personal && <SplitCalculator key={calculatorPerson.id+currency} name={calculatorPerson.displayName} value={customAmounts[calculatorPerson.id] ?? 0} currency={currency}
+      {calculatorPerson && !personal && <SplitCalculator key={calculatorPerson.id+currency} name={calculatorPerson.displayName} value={customAmounts[calculatorPerson.id] ?? 0} currency={currency} amountAnchor={calculatorAnchor.current}
         onClose={()=>setCalculatorId(undefined)} onConfirm={value=>{
           setCustomAmounts(previous=>({...previous,[calculatorPerson.id]:value})); setCalculatorId(undefined); setError(""); setDuplicateWarning(undefined);
         }}/>}
