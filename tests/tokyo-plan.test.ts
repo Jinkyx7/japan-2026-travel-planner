@@ -67,9 +67,15 @@ test("Tokyo event venues, optional shopping and the fireworks cutoff stay distin
 
 test("shopping dates and the new neighborhood route agree with map pins", () => {
   const shinjuku = itinerary.find(({ id }) => id === "dec-27")!;
-  assert.equal(shinjuku.items[0].placeId, "montbell-shinjuku");
+  assert.equal(shinjuku.items[0].time, "07:10");
+  assert.equal(shinjuku.items[1].placeId, "anytime-ikebukuro");
+  assert.equal(shinjuku.items[1].time, "07:25–08:45");
+  assert.equal(shinjuku.items.find(({ id }) => id === "montbell")?.time, "10:00–11:00");
+  assert.equal(shinjuku.items.find(({ id }) => id === "asics")?.time, "15:20–15:55");
+  assert.equal(shinjuku.items.find(({ id }) => id === "pit-inn-doors")?.time, "19:00");
+  assert.equal(shinjuku.items.at(-1)?.id, "return-ikebukuro");
   assert.ok(shinjuku.items.some(({ placeId }) => placeId === "alpen"));
-  const jazz = shinjuku.items.at(-1)!;
+  const jazz = shinjuku.items.find(({ id }) => id === "pit-inn")!;
   assert.equal(jazz.id, "pit-inn");
   assert.equal(jazz.emphasis, "confirmed-booking");
   for (const id of ["montbell-shinjuku", "alpen"]) {

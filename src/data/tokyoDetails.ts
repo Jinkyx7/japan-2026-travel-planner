@@ -91,6 +91,57 @@ function shop(
 }
 
 export const tokyoDetails: Record<string, TokyoDetails> = {
+  "anytime-ikebukuro": {
+    address: "東京都豊島区池袋2-40-13 池袋デュープレックスビズ 2F",
+    website: "https://www.anytimefitness.co.jp/ikebu/",
+    mapQuery: "Anytime Fitness Ikebukuro 2-40-13 池袋",
+    openingHours: osh("24h"),
+    lastVerified: "2026-12-26",
+    verificationStatus: "verified",
+  },
+  "bic-uniqlo-gu-shinjuku": {
+    address: "東京都新宿区新宿3-29-1",
+    website: "https://www.biccamera.com/bc/i/shop/shoplist/shop116.jsp",
+    mapQuery: "ビックカメラ新宿東口店 新宿3-29-1",
+    openingHours: osh("10:00–22:00"),
+    brands: [
+      brand("Bic Camera", "https://www.biccamera.com/bc/i/shop/shoplist/shop116.jsp", "B1"),
+      brand("UNIQLO", "https://www.uniqlo.com/jp/", "1–3F"),
+      brand("GU", "https://www.gu-global.com/jp/", "7F"),
+    ],
+    lastVerified: "2026-12-26",
+    verificationStatus: "verified",
+  },
+  "asics-shinjuku": {
+    address: "東京都新宿区新宿3-17-5",
+    website: "https://www.asics.com/jp/ja-jp/mk/asics-flagship-shinjuku",
+    mapQuery: "ASICS FLAGSHIP SHINJUKU 3-17-5",
+    openingHours: osh("11:00–20:00"),
+    lastVerified: "2026-12-26",
+    verificationStatus: "verified",
+    notes: l("Running shoes and FOOT ID 3D measurement on 2F.", "2楼跑鞋与3D脚型测量。"),
+  },
+  "isetan-shinjuku": {
+    address: "東京都新宿区新宿3-14-1",
+    website: "https://www.mistore.jp/store/shinjuku.html",
+    openingHours: osh("10:00–20:00"),
+    brands: [
+      brand("KITOWA", "https://www.kitowa.co.jp/pages/shop-list", "1F"),
+      brand("SHIRO", "https://shiro-shiro.jp/ec/sp?F=9055", "2F"),
+      brand("Goyard", "https://www.goyard.com/ww_en/stores", "4F"),
+    ],
+    lastVerified: "2026-12-26",
+    verificationStatus: "verified",
+  },
+  "komehyo-shinjuku-women": {
+    address: "東京都新宿区新宿3-19-2",
+    website: "https://komehyo.jp/kaitori/shop/komehyo-shinjuku-women-2",
+    mapQuery: "KOMEHYO SHINJUKU WOMEN 3-19-2",
+    openingHours: osh("11:00–21:00"),
+    lastVerified: "2026-12-26",
+    verificationStatus: "verified",
+  },
+
   "montbell-shinjuku": {
     address: "東京都渋谷区代々木2-4-9 NMF新宿南口ビル1階",
     website: "https://store.montbell.jp/search/shopinfo/?shop_no=618937",
@@ -792,13 +843,7 @@ export const tokyoDetails: Record<string, TokyoDetails> = {
     "Foxfire",
     "8F",
   ),
-  "beams-japan": shop(
-    "https://www.beams.co.jp/feature/bjfloor_guide/",
-    "東京都新宿区新宿3-32-6",
-    undefined,
-    "BEAMS",
-    "B1–5F",
-  ),
+  "beams-japan": { ...shop("https://www.beams.co.jp/feature/bjfloor_guide/", "東京都新宿区新宿3-32-6", "11:00–20:00", "BEAMS", "B1–5F"), mapQuery: "BEAMS JAPAN 3-32-6 Shinjuku Tokyo" },
   "lumine-1": {
     ...partial,
     website: lumine,

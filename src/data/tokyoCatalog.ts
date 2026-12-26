@@ -91,6 +91,7 @@ const groups: {
     district: "ikebukuro",
     dates: [tokyoDates[1], tokyoDates[2]],
     rows: [
+      ["anytime-ikebukuro", "Anytime Fitness Ikebukuro", "Anytime Fitness 池袋店", "エニタイムフィットネス池袋店", "lifestyle", "P2"],
       [
         "sunshine-city",
         "Sunshine City · character shops",
@@ -788,6 +789,10 @@ const groups: {
     district: "shinjuku",
     dates: [tokyoDates[2]],
     rows: [
+      ["bic-uniqlo-gu-shinjuku", "Bic Camera / UNIQLO / GU Shinjuku East", "Bic Camera／UNIQLO／GU 新宿东口", "ビックカメラ新宿東口店", "lifestyle", "P2"],
+      ["asics-shinjuku", "ASICS FLAGSHIP SHINJUKU", "ASICS 新宿旗舰店", "アシックスフラッグシップ新宿", "outdoor", "P2"],
+      ["isetan-shinjuku", "Isetan Shinjuku", "伊势丹新宿本店", "伊勢丹新宿店", "fashion", "P2"],
+      ["komehyo-shinjuku-women", "KOMEHYO SHINJUKU WOMEN", "KOMEHYO 新宿女装店", "KOMEHYO SHINJUKU WOMEN", "secondhand", "P2"],
       [
         "alpen",
         "Alpen TOKYO",

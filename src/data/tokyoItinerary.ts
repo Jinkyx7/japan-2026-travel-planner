@@ -248,89 +248,114 @@ const dec27: TripDay = {
   id: "dec-27",
   date: "2026-12-27",
   area: "Tokyo",
-  nameJa: "新宿 · 池袋",
+  nameJa: "池袋 · 新宿",
   accommodationId: "ikebukuro",
-  name: l("Shinjuku Gear, Used Cameras & Jazz", "新宿户外装备、二手相机与爵士"),
+  name: l("Shinjuku Shopping & Jazz", "健身、新宿购物与爵士乐"),
   summary: l(
-    "Montbell first · Alpen TOKYO · used cameras · PIT INN confirmed for 3: collect tickets from 18:00, show at 19:30",
-    "先逛 Montbell 新宿南口店 · Alpen TOKYO · 二手相机 · PIT INN 已确认 3 人：18:00 起取票，19:30 开演",
+    "Morning workout · outdoor gear, cameras, ASICS and Isetan · PIT INN confirmed for 3",
+    "早晨健身 · 户外装备、相机、ASICS 与伊势丹 · PIT INN 已确认 3 人",
   ),
   note: l(
-    "Outdoor shopping is moved earlier so 28 December remains available for a return visit if needed. Protect time for tent questions and fitting; L-Breath and additional camera shops are optional, not a checklist to complete.",
-    "户外购物提前一天，没买齐可在 28 日视需要回访。优先留时间咨询帐篷和试装备；L-Breath 及额外相机店为可选，不要求全部逛完。",
+    "Shopping times are flexible. If shoe fitting takes longer, shorten KOMEHYO or other shopping. Leave BEAMS by 17:45 for the 18:00 ticket collection. Save @cosme for Harajuku tomorrow.",
+    "购物时间灵活安排；试鞋时间长就缩短 KOMEHYO 或其他购物。17:45 前离开 BEAMS，18:00 到 PIT INN 取票。@cosme 留给明天原宿。",
   ),
   items: [
-    stop(
-      "montbell",
-      "10:00–11:30",
-      "Montbell Shinjuku South Exit · tents first",
-      "Montbell 新宿南口店 · 先看帐篷",
-      {
-        placeId: "montbell-shinjuku",
-        note: l(
-          "Start here before other outdoor shops. Ask about lightweight solo hiking tents, packed weight and space. Stock and erected tent displays have not been confirmed; check the specific model with the shop before visiting.",
-          "先逛这家，再比较其他户外店。重点询问轻量单人徒步帐篷、完整携带重量和内部空间。现货及搭建展示尚未确认，出发前按目标型号向门店核实。",
-        ),
-      },
-    ),
-    stop(
-      "outdoor-gear",
-      "~11:45–14:30",
-      "Alpen TOKYO Shinjuku main store & lunch",
-      "Alpen TOKYO 新宿本店与午餐",
-      {
-        placeId: "alpen",
-        note: l(
-          "Allow a proper visit to the outdoor floors and a lunch break. This is the Shinjuku main store, not the separate Shinjuku-sanchome store. Compare target items rather than visiting every floor.",
-          "留足时间逛户外楼层并吃午餐。认准新宿本店，不是另开的新宿三丁目店。集中比较目标装备，不必每层都逛。",
-        ),
-      },
-    ),
-    stop(
-      "l-breath",
-      "If useful",
-      "L-Breath Shinjuku · optional comparison",
-      "L-Breath 新宿店 · 按需比价",
-      {
-        placeId: "l-breath",
-        note: l(
-          "Visit only if there are brands, sizes or items still to compare. Skip it if Montbell and Alpen have already met your needs.",
-          "还有品牌、尺码或装备想比较才去；Montbell 和 Alpen 已满足需求就跳过。",
-        ),
-      },
-    ),
-    stop(
-      "compare-cameras",
-      "Afternoon",
-      "Choose one or two used camera shops",
-      "下午选一至两家二手相机店",
-      {
-        placeId: "kitamura-shinjuku",
-        relatedPlaceIds: ["map-camera", "tokyo-used-camera"],
-        note: l(
-          "Start with Kitamura for film and digital cameras, or Map Camera for bodies and lenses. TOKYO USED CAMERA is another option for film and compact cameras. These are alternatives; do not rush through all three.",
-          "北村看胶片及数码相机，或 Map Camera 比较机身镜头；TOKYO USED CAMERA 可补看胶片机和小数码。三家是备选，不必全部赶完。",
-        ),
-      },
-    ),
-    stop(
-      "pit-inn",
-      "18:00 / 19:00 / 19:30",
-      "Shinjuku PIT INN · Otomo Yoshihide + Mitamura Kandagakudan?",
-      "新宿 PIT INN · 大友良英＋三田村管打団？即兴爵士",
-      {
-        placeId: "pit-inn",
-        emphasis: "confirmed-booking",
-        summary: l(
-          "Confirmed for 3. Collect and pay from 18:00, doors at 19:00, show at 19:30 JST. ¥5,500 each, ¥16,500 total, including one drink each.",
-          "已确认 3 人。日本时间 18:00 起付款取票，19:00 开门，19:30 开演。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。",
-        ),
-        note: l(
-          "After camera shopping, head to the B1 counter at Accord Shinjuku (2-12-4 Shinjuku) before doors open. Give the reservation name or show the confirmation email. Tickets are ¥5,500 each (¥16,500 for three, including one drink per person). Pay at the counter, with no booking fee or advance payment; bring ¥16,500 in cash as backup, as Visa and Mastercard are not confirmed for this booking. At 19:00, wait on B1 for staff to call names in booking order. Seating is unassigned, so arrive early if you want to sit together. If your group size changes, contact the venue by 26 December (Japan time). Take the Fukutoshin Line from Shinjuku-sanchome back to Ikebukuro after the show.",
-          "逛完相机店，开门前到新宿 2-12-4 Accord Shinjuku 大楼 B1 柜台，报订位姓名或出示确认邮件。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。柜台付款，无预付或手续费；这笔订位未核实可刷 Visa 或 Mastercard，建议备好 ¥16,500 日元现金。19:00 在 B1 等工作人员按订位顺序叫名字。座位不指定，想坐一起就早点到。若人数有变，请最晚在 12 月 26 日（日本时间）联系场地。散场后可从新宿三丁目搭副都心线回池袋。",
-        ),
-      },
-    ),
+    stop("wake-up", "07:10", "Wake up", "起床"),
+    stop("anytime-fitness", "07:25–08:45", "Anytime Fitness · workout", "Anytime Fitness 健身", {
+      placeId: "anytime-ikebukuro",
+      kind: "activity",
+      note: l("Walk 10 minutes each way; train 07:35–08:35. Bring your active access key.", "往返各步行10分钟，07:35–08:35 健身1小时。带好有效门禁卡。"),
+      transportSources: [
+        { label: "Airbnb → gym · 步行", url: "https://www.google.com/maps/dir/?api=1&origin=1-12-15+Ikebukuro+Toshima+Tokyo&destination=Anytime+Fitness+Ikebukuro&destination_place_id=ChIJq6r69l6NGGAR_ISubT1KpgU&travelmode=walking" },
+      ],
+    }),
+    stop("morning-rest", "08:45–09:15", "Shower, change and rest at the Airbnb", "回民宿休息、换衣服", { kind: "stay" }),
+    stop("shinjuku-bound", "09:15–10:00", "Airbnb → Shinjuku Station South Exit", "民宿 → 新宿站南口", {
+      kind: "train",
+      note: l("Walk to JR Ikebukuro; take a southbound Yamanote Line or Saikyo Line train stopping at Shinjuku. Follow South Exit signs, then walk to Montbell. Check live routes.", "步行至 JR 池袋站，乘山手线或埼京线往新宿方向、停靠新宿的列车。新宿站南口出站步行至 Montbell，实时班次见地图。"),
+      transportSources: [
+        { label: "Airbnb → Montbell · 公共交通", url: "https://www.google.com/maps/dir/?api=1&origin=1-12-15+Ikebukuro+Toshima+Tokyo&destination=Montbell+Shinjuku+South+Exit+2-4-9+Yoyogi&travelmode=transit" },
+      ],
+    }),
+    stop("montbell", "10:00–11:00", "Montbell Shinjuku South Exit · tents first", "Montbell 新宿南口店", {
+      placeId: "montbell-shinjuku",
+      note: l("Compare lightweight solo hiking tents, packed weight and space; stock is not confirmed.", "重点比较轻量单人徒步帐篷、携带重量与内部空间；库存需现场核实。"),
+      transportSources: [
+        { label: "Morning walking route · 上午步行路线", url: "https://www.google.com/maps/dir/?api=1&origin=Montbell+Shinjuku+South+Exit+2-4-9+Yoyogi&destination=Alpen+TOKYO+3-23-7+Shinjuku&waypoints=Map+Camera+1-12-5+Nishishinjuku&travelmode=walking" },
+      ],
+    }),
+    stop("map-camera-visit", "11:10–11:45", "Map Camera · used cameras", "Map Camera 二手相机", {
+      placeId: "map-camera",
+      note: l("Browse used bodies and lenses; RICOH on 3F. Opens 11:00.", "比较二手机身、镜头，理光在3楼；11:00 开门。"),
+    }),
+    stop("outdoor-gear", "11:55–13:00", "Alpen TOKYO main store & 3D cat", "Alpen TOKYO 与3D猫大屏", {
+      placeId: "alpen",
+      relatedPlaceIds: ["cat-vision"],
+      note: l("Outdoor gear on 3–5F, running shoes on 1F. This is the main store, not the separate Sanchome branch. See the 3D cat nearby. L-Breath is an optional comparison only.", "户外装备在3–5楼，跑鞋在1楼。认准新宿本店而非三丁目分店。顺路看3D猫；L-Breath 仅在有需要时比价。"),
+    }),
+    stop("shinjuku-lunch", "13:00–13:40", "Lunch in Shinjuku", "午餐", { kind: "food" }),
+    stop("compare-cameras", "13:45–14:15", "Shinjuku Kitamura Camera", "北村写真機店", {
+      placeId: "kitamura-shinjuku",
+      note: l("Browse photo books, film, used cameras and lenses.", "看摄影书、胶卷、二手相机与镜头。"),
+      transportSources: [
+        { label: "Afternoon walking route · 下午步行路线", url: "https://www.google.com/maps/dir/?api=1&origin=Shinjuku+Kitamura+Camera+3-26-14&destination=Isetan+Shinjuku+3-14-1&waypoints=3-29-1+Shinjuku+Tokyo%7CASICS+FLAGSHIP+SHINJUKU+3-17-5&travelmode=walking" },
+      ],
+    }),
+    stop("bic-uniqlo-gu", "14:20–15:20", "Bic Camera · UNIQLO · GU", "Bic Camera、UNIQLO、GU", {
+      placeId: "bic-uniqlo-gu-shinjuku",
+      note: l("All in the same building at 3-29-1: camera/Instax film B1, UNIQLO 1–3F, GU 7F.", "同一栋楼（新宿3-29-1）：B1 相机及拍立得相纸；1–3楼 UNIQLO；7楼 GU。"),
+    }),
+    stop("asics", "15:20–15:55", "ASICS FLAGSHIP SHINJUKU", "ASICS 新宿旗舰店", {
+      placeId: "asics-shinjuku",
+      note: l("Try running shoes on 2F (NOVABLAST 6, GEL-CUMULUS 28); 3D foot measurement is available. Open 11:00–20:00. Compare fit and price before buying.", "2楼试跑鞋（NOVABLAST 6、GEL-CUMULUS 28），提供3D脚型测量。营业11:00–20:00，先比较脚感和价格。"),
+      transportSources: [{ label: "Exact store · 门店 Google Maps", url: "https://www.google.com/maps/search/?api=1&query=ASICS+FLAGSHIP+SHINJUKU&query_place_id=ChIJWQE5XQCNGGARsgTYm2ahiHg" }],
+    }),
+    stop("isetan", "16:00–16:50", "Isetan · SHIRO, Japanese fragrance & Goyard", "伊势丹：SHIRO、香氛、Goyard", {
+      placeId: "isetan-shinjuku",
+      note: l("KITOWA on 1F, SHIRO on 2F, Goyard on 4F, sweets on B1. Prioritize the brands you want.", "1楼 KITOWA、2楼 SHIRO、4楼 Goyard，B1 甜品。优先逛想看的品牌。"),
+      transportSources: [
+        { label: "Isetan → KOMEHYO → BEAMS → PIT INN · 步行路线", url: "https://www.google.com/maps/dir/?api=1&origin=3-14-1+Shinjuku%2C+Tokyo&destination=Shinjuku+Pit+Inn&waypoints=3-19-2+Shinjuku%2C+Tokyo%7C3-32-6+Shinjuku%2C+Tokyo&travelmode=walking" },
+      ],
+    }),
+    stop("komehyo", "16:55–17:15", "KOMEHYO SHINJUKU WOMEN", "KOMEHYO 二手奢侈品", {
+      placeId: "komehyo-shinjuku-women",
+      note: l("3F bags, including Goyard when stocked; 4F Hermès and Chanel. Shorten if needed.", "3楼包袋（Goyard 按库存），4楼 Hermès、Chanel。时间不够可缩短。"),
+    }),
+    stop("beams-japan", "17:20–17:45", "BEAMS JAPAN flagship", "BEAMS JAPAN", {
+      placeId: "beams-japan",
+      note: l("B1–5F at 3-32-6 Shinjuku: Japanese crafts, design and clothes. Leave by 17:45.", "新宿3-32-6，B1–5楼，日本工艺、设计与服装。17:45 前离开。"),
+    }),
+    stop("pit-inn", "18:00", "PIT INN · ticket collection", "Pit Inn 付款取票", {
+      placeId: "pit-inn",
+      emphasis: "confirmed-booking",
+      summary: l(
+        "Confirmed for 3. Collect and pay from 18:00, doors at 19:00, show at 19:30 JST. ¥5,500 each, ¥16,500 total, including one drink each.",
+        "已确认 3 人。日本时间 18:00 起付款取票，19:00 开门，19:30 开演。每人 ¥5,500，三人共 ¥16,500，每人含一杯饮品。",
+      ),
+      note: l(
+        "Go to the B1 counter at Accord Shinjuku (2-12-4 Shinjuku). Give the reservation name or show the confirmation email. Tickets are ¥5,500 each (¥16,500 for three, one drink each). Pay at the counter, no advance payment or booking fee; bring ¥16,500 cash as backup, as Visa and Mastercard are not confirmed. Return at 19:00 for entry in numerical ticket order; seating is unassigned.",
+        "到新宿 2-12-4 Accord Shinjuku 大楼 B1 柜台，报订位姓名或出示确认邮件。每人 ¥5,500，三人 ¥16,500，每人含一杯饮品。柜台付款，无预付或手续费；Visa 和 Mastercard 尚未确认，建议备好 ¥16,500 现金。19:00 回来按号码顺序入场，自由选座。",
+      ),
+    }),
+    stop("shinjuku-dinner", "18:10–18:45", "Quick dinner near PIT INN", "附近晚餐", {
+      kind: "food",
+      note: l("Choose a quick meal nearby and return to the venue before 19:00.", "在附近简单吃饭，19:00 前回到场地。"),
+    }),
+    stop("pit-inn-doors", "19:00", "PIT INN · doors and seating", "Pit Inn 入场选座", {
+      placeId: "pit-inn",
+      kind: "activity",
+      note: l("Enter in ticket-number order; choose available seats together.", "按票号顺序入场，进场后选座。"),
+    }),
+    stop("pit-inn-show", "19:30–~22:00", "Otomo Yoshihide + Mitamura Kandagakudan? · jazz", "大友良英＋三田村管打団？爵士演出", {
+      placeId: "pit-inn",
+      kind: "activity",
+      note: l("Starts 19:30; finish estimated around 21:30–22:00, not a confirmed end time.", "19:30 开演，预计21:30–22:00结束，确切时间未公布。"),
+    }),
+    stop("return-ikebukuro", "After 22:00", "Return to the Ikebukuro Airbnb", "返回池袋民宿", {
+      kind: "train",
+      note: l("Walk to Shinjuku-sanchome; take the Fukutoshin Line toward Ikebukuro and walk home.", "步行至新宿三丁目站，搭副都心线往池袋方向，再步行回民宿。"),
+      transportSources: [{ label: "PIT INN → Airbnb · 返程", url: "https://www.google.com/maps/dir/?api=1&origin=Shinjuku+Pit+Inn&destination=1-12-15+Ikebukuro+Toshima+Tokyo&travelmode=transit" }],
+    }),
   ],
 };
 

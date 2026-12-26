@@ -9,6 +9,12 @@ const mapFan = (id: string) => `https://mapfan.com/spots/${id}`;
 const ikebukuroTobu: MapRecord = [35.730378, 139.710589, navi("02301-1400475")];
 
 export const tokyoCoordinates: Record<string, MapRecord> = {
+  "anytime-ikebukuro": [35.733341, 139.709076, gsi("東京都豊島区池袋2丁目40-13")],
+  "bic-uniqlo-gu-shinjuku": [35.691151, 139.703278, gsi("東京都新宿区新宿3丁目29-1")],
+  "asics-shinjuku": [35.691788, 139.703064, gsi("東京都新宿区新宿3丁目17-5")],
+  "isetan-shinjuku": [35.691074, 139.704651, gsi("東京都新宿区新宿3丁目14-1")],
+  "komehyo-shinjuku-women": [35.692608, 139.702621, gsi("東京都新宿区新宿3丁目19-2")],
+
   "design-sight": [35.667542, 139.730461, navi("02301-1300601")],
   kappabashi: [35.710651, 139.788233, navi("02301-1300592")],
   "lemon-akiba": [35.697803, 139.7751067, mapFan("S5C5H%2CSK6S%2CWFDZD0")],
