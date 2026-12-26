@@ -46,6 +46,8 @@ import { MultiFilter } from "../components/MultiFilter";
 import { TripTransfers } from "../components/TripTransfers";
 import { CategorySpending } from "../components/CategorySpending";
 import { ReceiptScanner } from "../components/ReceiptScanner";
+import { SplitCalculator } from "../components/SplitCalculator";
+import { splitAmounts, validateCustomSplit } from "../lib/customSplit";
 import type { ReceiptFields } from "../lib/receipt";
 import { classifyReceipt, suggestReceiptTarget } from "../lib/receiptLink";
 import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
@@ -521,7 +523,7 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
                         {!personal && <span>
                           {t("Split between: ", "分摊人：")}
                           {e.participantIds.length
-                            ? e.participantIds.map(name).join(t(", ", "、"))
+                            ? e.participantIds.map(id => e.shares ? `${name(id)} ${money(splitAmounts(e)[id] ?? 0, e.currency, lang)}` : name(id)).join(t(", ", "、"))
                             : t("None", "无")}
                         </span>}
                         {getExpenseTarget(e.linkedItemId) && (
@@ -771,6 +773,7 @@ function ExpenseForm({
   function startReceiptScan(active: boolean) {
     setScanning(active);
     if (!active) return;
+    setCalculatorId(undefined);
     setDuplicateWarning(undefined);
     clearAutoLink();
     // A new receipt must not retain stale values recognised from the previous one.
@@ -809,6 +812,38 @@ function ExpenseForm({
   const [participants, setParticipants] = useState(
     expense?.participantIds ?? travellers.map((t) => t.id),
   );
+  const [splitMode, setSplitMode] = useState<"equal" | "custom">(expense?.shares && Object.keys(expense.shares).length ? "custom" : "equal");
+  const [customAmounts, setCustomAmounts] = useState<Record<string, number>>(() => expense ? splitAmounts(expense) : {});
+  const [calculatorId, setCalculatorId] = useState<string>();
+  const ids = travellers.map(person => person.id);
+  const customSplit = validateCustomSplit(Number(amount), currency, ids, customAmounts);
+  const calculatorPerson = travellers.find(person => person.id === calculatorId);
+  const previousCurrency = useRef(currency);
+  useEffect(() => {
+    if (previousCurrency.current !== currency) {
+      previousCurrency.current = currency;
+      setCalculatorId(undefined);
+      setCustomAmounts({});
+    }
+  }, [currency]);
+  function changeSplitMode(mode: "equal" | "custom") {
+    if (mode === splitMode) return;
+    setError("");
+    setCalculatorId(undefined);
+    if (mode === "custom") {
+      setCustomAmounts(splitAmounts({
+        amount: Number(amount), currency, participantIds: participants,
+      }));
+    } else if (customSplit.participantIds.length) {
+      setParticipants(customSplit.participantIds);
+    }
+    setSplitMode(mode);
+  }
+  const amountNumber = (value: number) => new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-NZ", {
+    maximumFractionDigits: currencyDigits(currency),
+    minimumFractionDigits: currencyDigits(currency),
+  }).format(value);
+  const splitSymbol = currency === "JPY" ? "JP¥" : currency === "CNY" ? "CN¥" : "NZ$";
   useEffect(() => {
     const el = dialog.current;
     el?.showModal();
@@ -826,14 +861,14 @@ function ExpenseForm({
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (scanning || saving) return;
+    if (scanning || saving || calculatorId) return;
     if (!navigator.onLine) {
       setError(t("You're offline. Reconnect and try saving again.", "目前没有网络，请联网后再保存。"));
       return;
     }
     const f = new FormData(event.currentTarget);
     const amount = Number(f.get("amount"));
-    if (!personal && !participants.length) {
+    if (!personal && splitMode === "equal" && !participants.length) {
       setError(t("Select at least one participant.", "请至少选择一位参与者。"));
       return;
     }
@@ -846,6 +881,10 @@ function ExpenseForm({
       );
       return;
     }
+    if (!personal && splitMode === "custom" && !customSplit.valid) {
+      setError(t("The split amounts must add up to the bill total.", "每人的分摊金额合计必须等于账单总额。"));
+      return;
+    }
     if (!member?.traveller_id) {
       setError(t("Sign in again before saving.", "请重新登录后保存。"));
       return;
@@ -853,6 +892,9 @@ function ExpenseForm({
     const repository = personal ? personalExpenseRepository(member.traveller_id) : expenseRepository;
     setSaving(true);
     setError("");
+    const keepOldWeights = !personal && splitMode === "custom" && !!expense?.shares &&
+      amount === expense.amount && currency === expense.currency &&
+      ids.every(id => (customAmounts[id] ?? 0) === (splitAmounts(expense)[id] ?? 0));
     const data: Expense = {
       id: expense?.id ?? crypto.randomUUID(),
       category: f.get("category") as ExpenseCategory,
@@ -861,7 +903,7 @@ function ExpenseForm({
       currency,
       paidBy: personal ? member.traveller_id : String(f.get("paidBy")),
       date: String(f.get("date")),
-      participantIds: personal ? [member.traveller_id] : participants,
+      participantIds: personal ? [member.traveller_id] : splitMode === "custom" ? (keepOldWeights ? expense!.participantIds : customSplit.participantIds) : participants,
       note: String(f.get("note")).trim(),
       linkedItemId: personal ? undefined : linkedItemId || undefined,
       // Keep any historical paid-in-full mark when editing the same linked item;
@@ -871,11 +913,8 @@ function ExpenseForm({
         linkedItemId === expense?.linkedItemId &&
         !!expense.itemPaidInFull,
       version: expense?.version,
-      shares:
-        !personal && expense?.shares &&
-        Object.keys(expense.shares).every((id) => participants.includes(id))
-          ? expense.shares
-          : undefined,
+      shares: !personal && splitMode === "custom" ?
+        (keepOldWeights ? expense!.shares : customSplit.shares) : undefined,
     };
     if (!data.description) {
       setError(t("Add a description.", "请填写说明。"));
@@ -952,6 +991,7 @@ function ExpenseForm({
         </div>
         {!expense && !initialTarget && <LedgerScopeControl scope={formScope} disabled={saving || scanning} onChange={next => {
           setFormScope(next);
+          setCalculatorId(undefined);
           setError("");
           setDuplicateWarning(undefined);
           clearAutoLink();
@@ -1129,9 +1169,13 @@ function ExpenseForm({
             ))}
           </select>
         </label>
-        <fieldset>
-          <legend>{t("Split equally between", "平均分摊给")}</legend>
-          <div className="participant-list">
+        <fieldset className="expense-split">
+          <legend>{t("Split method", "分账方式")}</legend>
+          <div className="split-mode" role="group" aria-label={t("Split method", "分账方式")}>
+            <button type="button" aria-pressed={splitMode === "equal"} disabled={saving || scanning} onClick={()=>changeSplitMode("equal")}>{t("Split equally", "平均分账")}</button>
+            <button type="button" aria-pressed={splitMode === "custom"} disabled={saving || scanning} onClick={()=>changeSplitMode("custom")}>{t("By amount", "按金额分账")}</button>
+          </div>
+          {splitMode === "equal" ? <div className="participant-list">
             {travellers.map((p) => (
               <label key={p.id}>
                 <input
@@ -1148,7 +1192,27 @@ function ExpenseForm({
                 {p.displayName}
               </label>
             ))}
-          </div>
+          </div> : <>
+            <div className="custom-split-people">
+              {travellers.map(person => <div key={person.id} className="custom-split-person">
+                <span className="custom-split-avatar" style={{background: person.color}} aria-hidden="true">{person.displayName.trim().slice(0,1).toUpperCase()}</span>
+                <span className="custom-split-name">{person.displayName}</span>
+                <button type="button" className="custom-split-amount" aria-pressed={calculatorId === person.id} aria-label={t("Change amount for ", "修改金额：")+person.displayName} disabled={saving || scanning}
+                  onClick={()=>setCalculatorId(person.id)}>
+                  <span>{splitSymbol}</span><strong>{amountNumber(customAmounts[person.id] ?? 0)}</strong>
+                </button>
+              </div>)}
+            </div>
+            {calculatorPerson && <SplitCalculator key={calculatorPerson.id+currency} name={calculatorPerson.displayName} value={customAmounts[calculatorPerson.id] ?? 0} currency={currency}
+              onClose={()=>setCalculatorId(undefined)} onConfirm={value=>{
+                setCustomAmounts(previous=>({...previous,[calculatorPerson.id]:value}));
+                setCalculatorId(undefined); setError("");
+              }}/>}
+            <div className={`custom-split-status${customSplit.valid ? " matched" : ""}`} role="status">
+              <span>{t("Allocated", "已分配")} {money(customSplit.allocated,currency,lang)} / {amountNumber(Number(amount) || 0)}</span>
+              <strong>{customSplit.valid ? t("✓ Matched", "✓ 金额一致") : customSplit.remaining < 0 ? t("Over by ", "超出 ")+money(-customSplit.remaining,currency,lang) : t("Remaining ", "剩余 ")+money(customSplit.remaining,currency,lang)}</strong>
+            </div>
+          </>}
         </fieldset>
         </>}
         <label>
@@ -1193,7 +1257,7 @@ function ExpenseForm({
           </button>
           <button
             className="button primary"
-            disabled={saving || scanning}
+            disabled={saving || scanning || !!calculatorId}
             type="submit"
           >
             {saving ? t("Saving…", "保存中…") : duplicateWarning ? t("Save anyway", "仍然保存") : t("Save expense", "保存支出")}
