@@ -3,6 +3,7 @@ import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { useAuth } from "./AuthContext";
 import { EmptyState } from "./UI";
+import { SplitCalculator } from "./SplitCalculator";
 import { currencyDigits, expenseSummary, money } from "../lib/expenses";
 import { dateLabel, japanDate } from "../lib/trip";
 import { transferRepository, type TripTransfer } from "../services/transfers";
@@ -15,6 +16,7 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
   const [loadError, setLoadError] = useState(false);
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [from, setFrom] = useState(member?.traveller_id ?? "");
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
@@ -68,7 +70,7 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
     date <= "2100-12-31";
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!ready || pending || !valid) return;
+    if (!ready || pending || !valid || calculatorOpen) return;
     setPending(true);
     setWriteError("");
     setMessage("");
@@ -238,14 +240,10 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
               </label>
               <label>
                 {t("Amount", "已付金额")}
-                <input
-                  required
-                  type="text"
-                  inputMode={digits ? "decimal" : "numeric"}
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder={digits ? "0.00" : "0"}
-                />
+                <button type="button" className="money-field-trigger" aria-label={t("Amount","已付金额")} aria-haspopup="dialog" aria-expanded={calculatorOpen}
+                  onClick={()=>setCalculatorOpen(true)}>
+                  {amount ? new Intl.NumberFormat(lang==="zh"?"zh-CN":"en-NZ",{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value) : <span className="muted">{digits?"0.00":"0"}</span>}
+                </button>
               </label>
               <label>
                 {t("Currency", "币种")}
@@ -289,7 +287,7 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
               <button
                 type="submit"
                 className="button primary small"
-                disabled={!ready || pending || !valid}
+                disabled={!ready || pending || !valid || calculatorOpen}
               >
                 {pending
                   ? t("Saving…", "保存中…")
@@ -298,6 +296,8 @@ export function TripTransfers({ expenses }: { expenses: Expense[] }) {
             </div>
           </form>
         )}
+        {showForm && calculatorOpen && <SplitCalculator name={t("Amount","已付金额")} value={Number(amount)||0} currency={currency}
+          onClose={()=>setCalculatorOpen(false)} onConfirm={value=>{setAmount(String(value));setCalculatorOpen(false);}}/>}
         {ready &&
           (records.length ? (
             <ul className="panel trip-transfer-list">

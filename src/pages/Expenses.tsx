@@ -30,6 +30,7 @@ import {
   Users,
   UserRound,
   LockKeyhole,
+  ChevronDown,
 } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, EmptyState } from "../components/UI";
@@ -50,7 +51,7 @@ import { SplitCalculator } from "../components/SplitCalculator";
 import { splitAmounts, validateCustomSplit } from "../lib/customSplit";
 import type { ReceiptFields } from "../lib/receipt";
 import { classifyReceipt, suggestReceiptTarget } from "../lib/receiptLink";
-import { ExpenseTargetOptions } from "../components/ExpenseTargetOptions";
+import { ExpenseTargetPicker } from "../components/ExpenseTargetPicker";
 import {
   expenseTargets,
   getExpenseTarget,
@@ -815,6 +816,7 @@ function ExpenseForm({
   const [splitMode, setSplitMode] = useState<"equal" | "custom">(expense?.shares && Object.keys(expense.shares).length ? "custom" : "equal");
   const [customAmounts, setCustomAmounts] = useState<Record<string, number>>(() => expense ? splitAmounts(expense) : {});
   const [calculatorId, setCalculatorId] = useState<string>();
+  const [targetPickerOpen, setTargetPickerOpen] = useState(false);
   const ids = travellers.map(person => person.id);
   const customSplit = validateCustomSplit(Number(amount), currency, ids, customAmounts);
   const calculatorPerson = travellers.find(person => person.id === calculatorId);
@@ -861,7 +863,7 @@ function ExpenseForm({
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (scanning || saving || calculatorId) return;
+    if (scanning || saving || calculatorId || targetPickerOpen) return;
     if (!navigator.onLine) {
       setError(t("You're offline. Reconnect and try saving again.", "目前没有网络，请联网后再保存。"));
       return;
@@ -879,6 +881,11 @@ function ExpenseForm({
           "请输入大于0且不超过10亿的金额。",
         ),
       );
+      return;
+    }
+    const scale = 10 ** currencyDigits(currency);
+    if (Math.abs(amount * scale - Math.round(amount * scale)) > 0.0001) {
+      setError(t("Check the currency precision.", currency === "JPY" ? "日元金额请输入整数。" : "金额最多两位小数。"));
       return;
     }
     if (!personal && splitMode === "custom" && !customSplit.valid) {
@@ -969,7 +976,7 @@ function ExpenseForm({
       // buttons may discard an unsaved expense.
       onCancel={(e) => e.preventDefault()}
     >
-      <form onSubmit={submit} onChange={() => setDuplicateWarning(undefined)}>
+      <form onSubmit={submit} onChange={event => { if(event.currentTarget.contains(event.target as Node)) setDuplicateWarning(undefined); }}>
         <div className="dialog-header">
           <div>
             <span className="eyebrow">JAPAN 2026</span>
@@ -992,6 +999,7 @@ function ExpenseForm({
         {!expense && !initialTarget && <LedgerScopeControl scope={formScope} disabled={saving || scanning} onChange={next => {
           setFormScope(next);
           setCalculatorId(undefined);
+          setTargetPickerOpen(false);
           setError("");
           setDuplicateWarning(undefined);
           clearAutoLink();
@@ -1028,24 +1036,13 @@ function ExpenseForm({
         <div className="form-row">
           <label>
             {t("Amount", "金额")}
-            <input
-              name="amount"
-              type="number"
-              inputMode="decimal"
-              required
-              min={currency === "JPY" ? 1 : 0.01}
-              max={1e9}
-              step={1 / 10 ** currencyDigits(currency)}
-              value={amount}
-              data-receipt-filled={
-                receiptFields.amount !== undefined ? "true" : undefined
-              }
-              onChange={(e) => {
-                setAmount(e.target.value);
-                clearReceiptField("amount");
-              }}
-              placeholder="0"
-            />
+            <input type="hidden" name="amount" value={amount}/>
+            <button type="button" className="money-field-trigger" data-amount-trigger="true" aria-haspopup="dialog" aria-expanded={calculatorId === "total"}
+              aria-label={t("Amount", "金额")} disabled={saving || scanning}
+              data-receipt-filled={receiptFields.amount !== undefined ? "true" : undefined}
+              onClick={()=>setCalculatorId("total")}>
+              {amount ? amountNumber(Number(amount)) : <span className="muted">0</span>}
+            </button>
           </label>
           <label>
             {t("Currency", "币种")}
@@ -1105,19 +1102,11 @@ function ExpenseForm({
             "Link to itinerary / accommodation (optional)",
             "关联行程／住宿（可选）",
           )}
-          <select
-            value={linkedItemId}
-            data-receipt-filled={autoLinked ? "true" : undefined}
-            onChange={(e) => {
-              linkTouched.current = true;
-              setAutoLinked(false);
-              setReceiptLinkSuggestion(undefined);
-              setLinkedItemId(e.target.value);
-            }}
-          >
-            <option value="">{t("No linked item", "不关联项目")}</option>
-            <ExpenseTargetOptions />
-          </select>
+          <button type="button" className="money-field-trigger linked-target-trigger" aria-haspopup="dialog" aria-expanded={targetPickerOpen} aria-label={t("Linked item", "关联项目")} disabled={saving || scanning}
+            data-receipt-filled={autoLinked ? "true" : undefined} onClick={()=>setTargetPickerOpen(true)}>
+            <span>{getExpenseTarget(linkedItemId) ? `${dateLabel(getExpenseTarget(linkedItemId)!.date,lang,{month:"short",day:"numeric"})} · ${getExpenseTarget(linkedItemId)!.title[lang]}` : t("No linked item","不关联项目")}</span>
+            <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true"/>
+          </button>
           {autoLinked && (
             <small className="receipt-link-note">
               {t("AI matched · editable", "AI 已关联 · 可修改")}
@@ -1197,17 +1186,12 @@ function ExpenseForm({
               {travellers.map(person => <div key={person.id} className="custom-split-person">
                 <span className="custom-split-avatar" style={{background: person.color}} aria-hidden="true">{person.displayName.trim().slice(0,1).toUpperCase()}</span>
                 <span className="custom-split-name">{person.displayName}</span>
-                <button type="button" className="custom-split-amount" aria-pressed={calculatorId === person.id} aria-label={t("Change amount for ", "修改金额：")+person.displayName} disabled={saving || scanning}
+                <button type="button" className="custom-split-amount" aria-haspopup="dialog" aria-expanded={calculatorId === person.id} aria-pressed={calculatorId === person.id} aria-label={t("Change amount for ", "修改金额：")+person.displayName} disabled={saving || scanning}
                   onClick={()=>setCalculatorId(person.id)}>
                   <span>{splitSymbol}</span><strong>{amountNumber(customAmounts[person.id] ?? 0)}</strong>
                 </button>
               </div>)}
             </div>
-            {calculatorPerson && <SplitCalculator key={calculatorPerson.id+currency} name={calculatorPerson.displayName} value={customAmounts[calculatorPerson.id] ?? 0} currency={currency}
-              onClose={()=>setCalculatorId(undefined)} onConfirm={value=>{
-                setCustomAmounts(previous=>({...previous,[calculatorPerson.id]:value}));
-                setCalculatorId(undefined); setError("");
-              }}/>}
             <div className={`custom-split-status${customSplit.valid ? " matched" : ""}`} role="status">
               <span>{t("Allocated", "已分配")} {money(customSplit.allocated,currency,lang)} / {amountNumber(Number(amount) || 0)}</span>
               <strong>{customSplit.valid ? t("✓ Matched", "✓ 金额一致") : customSplit.remaining < 0 ? t("Over by ", "超出 ")+money(-customSplit.remaining,currency,lang) : t("Remaining ", "剩余 ")+money(customSplit.remaining,currency,lang)}</strong>
@@ -1250,20 +1234,31 @@ function ExpenseForm({
             disabled={saving}
             onClick={duplicateWarning ? () => {
               setDuplicateWarning(undefined);
-              dialog.current?.querySelector<HTMLInputElement>('input[name="amount"]')?.focus();
+              dialog.current?.querySelector<HTMLButtonElement>('[data-amount-trigger]')?.focus();
             } : onClose}
           >
             {duplicateWarning ? t("Review", "返回检查") : t("Cancel", "取消")}
           </button>
           <button
             className="button primary"
-            disabled={saving || scanning || !!calculatorId}
+            disabled={saving || scanning || !!calculatorId || targetPickerOpen}
             type="submit"
           >
             {saving ? t("Saving…", "保存中…") : duplicateWarning ? t("Save anyway", "仍然保存") : t("Save expense", "保存支出")}
           </button>
         </div>
       </form>
+      {calculatorId === "total" && <SplitCalculator key={"total"+currency} name={t("Amount","金额")} value={Number(amount)||0} currency={currency}
+        onClose={()=>setCalculatorId(undefined)} onConfirm={value=>{
+          setAmount(String(value)); clearReceiptField("amount"); setCalculatorId(undefined); setError(""); setDuplicateWarning(undefined);
+        }}/>}
+      {calculatorPerson && !personal && <SplitCalculator key={calculatorPerson.id+currency} name={calculatorPerson.displayName} value={customAmounts[calculatorPerson.id] ?? 0} currency={currency}
+        onClose={()=>setCalculatorId(undefined)} onConfirm={value=>{
+          setCustomAmounts(previous=>({...previous,[calculatorPerson.id]:value})); setCalculatorId(undefined); setError(""); setDuplicateWarning(undefined);
+        }}/>}
+      {targetPickerOpen && !personal && <ExpenseTargetPicker value={linkedItemId} expenseDate={date} onClose={()=>setTargetPickerOpen(false)} onSelect={id=>{
+        linkTouched.current=true; setAutoLinked(false); setReceiptLinkSuggestion(undefined); setLinkedItemId(id); setDuplicateWarning(undefined);
+      }}/>}
     </dialog>
   );
 }
