@@ -251,3 +251,12 @@ test("category correction does not treat weak matches, mixed venues or taxi conn
     { date: "2026-12-24", description: "Taxi fare", category: "transport" as const, time: "18:08", routeTo: "小樽駅", transportMode: "taxi" as const },
   ]) assert.equal(classifyReceipt(input).category, input.category);
 });
+
+test("romanized ramen merchant identifies food and the correct lunch stop", () => {
+  const fields = classifyReceipt({
+    description: "FUUNJI SHINJUK HONGTEN", amount: 1600, currency: "JPY",
+    date: "2026-12-27", time: "13:49", category: "shopping", pendingPayment: true,
+  });
+  assert.equal(fields.category, "food");
+  assert.equal(suggestReceiptTarget(fields)?.target.id, "stop:dec-27:shinjuku-lunch");
+});

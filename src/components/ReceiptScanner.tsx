@@ -24,7 +24,7 @@ export function ReceiptScanner({
     "idle",
   );
   const [notice, setNotice] = useState<
-    ReceiptScanFailure | "partial" | "currency" | "failed" | ""
+    ReceiptScanFailure | "partial" | "currency" | "pending" | "failed" | ""
   >("");
   useEffect(
     () => () => {
@@ -80,7 +80,9 @@ export function ReceiptScanner({
             ? "currency"
             : !fields.amount || !fields.description || !fields.date
               ? "partial"
-              : "",
+              : fields.pendingPayment
+                ? "pending"
+                : "",
         );
       }
     } catch (error) {
@@ -102,6 +104,22 @@ export function ReceiptScanner({
   const errorText =
     notice === "cloud"
       ? t("AI scan unavailable. Try again.", "AI 识别暂时不可用，请重试。")
+      : notice === "provider_busy"
+        ? t("AI service is busy. Try again shortly.", "AI 服务繁忙，请稍后重试。")
+      : notice === "provider_response"
+        ? t("AI returned an incomplete result. Scan again.", "AI 返回的信息不完整，请重新识别。")
+      : notice === "refund"
+        ? t("This appears to be a refund or reversal, not a new expense.", "这是一笔退款或撤销交易，不是新支出。")
+      : notice === "unpaid"
+        ? t("This appears to be an unpaid request or invoice.", "这是一笔尚未支付的账单或付款请求。")
+      : notice === "failed_payment"
+        ? t("This payment appears to have failed or been cancelled.", "该笔付款失败或已取消。")
+      : notice === "not_purchase"
+        ? t("No valid purchase found in this image.", "图片没有显示有效的消费交易。")
+      : notice === "uncertain_payment"
+        ? t("Couldn't confirm the payment status. Check the transaction details.", "无法确认付款状态，请核对交易详情。")
+      : notice === "unreadable"
+        ? t("Couldn't read purchase details. Use a clear, complete screenshot.", "无法读取消费信息，请使用清晰完整的截图。")
       : notice === "auth"
         ? t("Sign in again before scanning.", "登录状态已失效，请重新登录后识别。")
       : notice === "network"
@@ -115,6 +133,8 @@ export function ReceiptScanner({
             "Check the amount and currency.",
             "币种不明或暂不支持，请核对金额与币种。",
           )
+        : notice === "pending"
+          ? t("Payment pending. Check the original purchase amount before saving.", "付款待入账，请核对原币金额后保存。")
         : notice === "partial"
           ? t("Complete the missing fields.", "请补全未识别的信息。")
           : notice === "image"
@@ -122,7 +142,7 @@ export function ReceiptScanner({
             : notice === "failed"
               ? t(
                   "Couldn't read this image. Try another photo.",
-                  "未能识别，请重拍或更换图片。",
+                  "图片中未读取到商家、金额或日期，请更换清晰完整的截图。",
                 )
               : "";
   return (
@@ -184,7 +204,7 @@ export function ReceiptScanner({
                 ) : phase === "done" ? (
                   <>
                     <Check size={15} aria-hidden />
-                    {notice
+                    {notice && notice !== "pending"
                       ? t("Partially filled", "已填写部分信息")
                       : t("Auto-filled", "已自动填写")}
                   </>

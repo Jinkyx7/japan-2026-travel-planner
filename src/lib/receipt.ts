@@ -20,6 +20,7 @@ export type ReceiptFields = {
   date?: string;
   category?: ExpenseCategory;
   currencyWarning?: boolean;
+  pendingPayment?: boolean;
   routeFrom?: string;
   routeTo?: string;
   time?: string;

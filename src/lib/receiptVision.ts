@@ -1,7 +1,7 @@
 import { requireSupabase } from "../services/supabase";
 import type { ReceiptFields } from "./receipt";
 
-export type ReceiptScanFailure = "cloud" | "auth" | "network" | "timeout" | "limit" | "image";
+export type ReceiptScanFailure = "cloud" | "auth" | "network" | "timeout" | "limit" | "image" | "provider_busy" | "provider_response" | "refund" | "unpaid" | "failed_payment" | "not_purchase" | "unreadable" | "uncertain_payment";
 
 export class ReceiptScanError extends Error {
   constructor(readonly code: ReceiptScanFailure) {
@@ -107,9 +107,15 @@ export async function recogniseWithVision(
       if (response.status === 429) throw new ReceiptScanError("limit");
       if (response.status === 400 || response.status === 413)
         throw new ReceiptScanError("image");
+      const { error: reason } = await response.json().catch(() => ({}));
+      if (reason === "timeout" || reason === "provider_busy" || reason === "provider_response")
+        throw new ReceiptScanError(reason);
       throw new ReceiptScanError("cloud");
     }
-    const { fields } = await response.json();
+    const { fields, issue } = await response.json();
+    if (issue === "refund" || issue === "unpaid" || issue === "failed_payment" ||
+        issue === "not_purchase" || issue === "unreadable" || issue === "uncertain_payment")
+      throw new ReceiptScanError(issue);
     if (!fields || typeof fields !== "object")
       throw new ReceiptScanError("cloud");
     return fields;

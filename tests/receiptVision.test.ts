@@ -231,3 +231,50 @@ test("server route denies unauthenticated, invalid member and malformed image; o
     delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   }
 });
+
+test("pending foreign card purchase preserves original merchant amount, not provisional debit", () => {
+  const fields = validateVisionReceipt({
+    status: "pending",
+    description: "Example Ramen Shinjuku",
+    amount: "−2,500",
+    currency: "JPY",
+    actualDebit: { amount: -28.78, currency: "NZD" },
+    date: "2026-12-25",
+    time: "12:45",
+    category: "food",
+    location: "Shinjuku",
+  });
+  assert.deepEqual(fields, {
+    pendingPayment: true,
+    description: "Example Ramen Shinjuku",
+    amount: 2500,
+    currency: "JPY",
+    date: "2026-12-25",
+    time: "12:45",
+    category: "food",
+    location: "Shinjuku",
+  });
+  assert.equal(validateVisionReceipt({
+    status: "pending", amount: null, currency: "JPY",
+    actualDebit: { amount: -28.78, currency: "NZD" },
+  }).amount, undefined);
+});
+
+test("signed card debit is a positive expense; refund and invalid statuses remain rejected", () => {
+  assert.deepEqual(validateVisionReceipt({
+    status: "paid", amount: -2500, currency: "JPY",
+    actualDebit: { amount: "-28.78", currency: "NZD" },
+  }), { amount: 28.78, currency: "NZD" });
+  assert.equal(validateVisionReceipt({ status: "receipt", amount: -2500, currency: "JPY" }).amount, undefined);
+  assert.deepEqual(validateVisionReceipt({ status: "invalid", amount: -2500, currency: "JPY" }), {});
+  assert.equal(validateVisionReceipt({ status: "pending", amount: "2,50", currency: "JPY" }).amount, undefined);
+});
+
+test("failed recognition exposes bounded reason codes without leaking OCR data", async () => {
+  const { visionRecognitionIssue } = await import("../api/receipt");
+  assert.equal(visionRecognitionIssue({ status: "invalid", reason: "refund" }), "refund");
+  assert.equal(visionRecognitionIssue({ status: "invalid", reason: "unpaid" }), "unpaid");
+  assert.equal(visionRecognitionIssue({ status: "invalid", reason: "failed" }), "failed_payment");
+  assert.equal(visionRecognitionIssue({ status: "unknown", reason: "unreadable" }), "unreadable");
+  assert.equal(visionRecognitionIssue({ status: "unknown", reason: "private OCR text" }), "uncertain_payment");
+});

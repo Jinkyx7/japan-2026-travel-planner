@@ -59,6 +59,7 @@ const merchantAliases: Record<string, string[]> = {
     "かま栄",
     "いか太郎",
   ],
+  "stop:dec-27:shinjuku-lunch": ["Fuunji Shinjuk", "Fuunji", "風雲児 新宿", "风云儿 新宿"],
   "stop:dec-27:pit-inn": ["Pit Inn", "ピットイン"],
   "stop:dec-27:montbell": ["Montbell", "モンベル"],
   "stop:dec-27:outdoor-gear": ["Alpen Tokyo", "アルペントーキョー"],
@@ -422,7 +423,7 @@ export function classifyReceipt(fields: ReceiptFields): ReceiptFields {
       (normalize(alias).length >= 3 && normalize(description) === normalize(alias)));
   });
   let category: ExpenseCategory | undefined = fields.category;
-  if (dinnerMerchant && !explicitTransport) {
+  if ((dinnerMerchant || /\bfuunji\b/i.test(description) || /風雲児|风云儿/.test(description)) && !explicitTransport) {
     category = "food";
   } else {
     const suggestion = suggestReceiptTarget(fields);
