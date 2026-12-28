@@ -40,14 +40,14 @@ test("airport transfers surround flights in travel order and carry route instruc
     false,
   );
 });
-test("Tokyo airport legs allow the approved 2.5 hours at New Chitose and four hours at Narita", () => {
+test("Tokyo airport legs allow the approved 2.5 hours at New Chitose and 3 hours 25 minutes at Narita", () => {
   const minutes = (clock: string) => {
     const [hours, mins] = clock.split(":").map(Number);
     return hours * 60 + mins;
   };
   for (const [dayId, transferId, flightId, bufferMinutes] of [
     ["dec-25", "airbnb-to-airport", "cts-nrt", 150],
-    ["dec-29", "checkout", "nrt-pvg", 240],
+    ["dec-29", "checkout", "nrt-pvg", 205],
   ] as const) {
     const day = itinerary.find(({ id }) => id === dayId)!;
     const transfer = day.items.find(({ id }) => id === transferId)!;
@@ -67,4 +67,16 @@ test("every stop detail resolves to a bundled photograph", () => {
       assert.ok(photo.src && photo.alt);
       assert.ok(existsSync("public" + photo.src), item.id);
     }
+});
+
+test("Dec 29 booked car replaces trains, with customs before 11:20 bag drop", () => {
+  const day = itinerary.find(d => d.id === "dec-29")!;
+  const car = day.items.find(i => i.id === "checkout")!;
+  assert.equal(car.kind, "taxi");
+  assert.equal(car.time, "08:45–10:25");
+  assert.deepEqual(car.transport, { originId: "ikebukuro", destinationId: "nrt-t2" });
+  assert.match(car.summary!.zh, /已预约包车.*10:00–10:25/);
+  assert.match(car.transferSteps![2].zh, /托运前.*海关/);
+  assert.match(car.transferSteps![3].zh, /11:20.*托运/);
+  assert.doesNotMatch(JSON.stringify(day), /Skyliner|日暮里|07:35|09:35/);
 });

@@ -8,10 +8,6 @@ const keisei = {
   label: "Keisei · Ikebukuro via Nippori",
   url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/us/traffic/skyliner_fares.php",
 };
-const keiseiTimetable = {
-  label: "Keisei · Skyliner timetable",
-  url: "https://www.keisei.co.jp/keisei/tetudou/skyliner/jp/traffic/skyliner_timetable.php",
-};
 const terminal = {
   label: "Narita · Terminal 3 station access",
   url: "https://www.narita-airport.jp/en/access/shuttlebus/walking-through/",
@@ -118,56 +114,54 @@ export const airportTransfers: Record<string, TimelineItem> = {
   },
   tokyoDeparture: {
     id: "checkout",
-    time: "07:35–09:35",
-    kind: "train",
+    time: "08:45–10:25",
+    kind: "taxi",
     emphasis: "deadline",
     placeId: "nrt-t2",
-    title: l("Check out & head to Narita T2", "退房并前往成田 T2"),
+    title: l("Booked private car → Narita T2", "已预约包车 → 成田 T2"),
     note: l(
-      "Leave at 07:35 and aim for the T2 departures lobby by 09:35, 4 h 15 min before MU524 at 13:50. This leaves time for customs confirmation before bag drop and shopping after departure procedures.",
-      "07:35 出门，目标 09:35 前到成田 T2 出发大厅，距 MU524 13:50 起飞 4 小时 15 分钟。先留时间在托运前做海关确认，办完出境再购物。",
+      "Booked pickup at the Airbnb at 08:45. Direct drive to Terminal 2, estimated arrival 10:00–10:25 in normal traffic. No train transfer. Check-in opens at 11:20; complete customs verification first.",
+      "08:45 已预约车辆到民宿接送，直达成田 T2，正常路况预计 10:00–10:25 抵达。无需换乘。11:20 开始值机托运，先完成退税海关确认。",
     ),
     transport: { originId: "ikebukuro", destinationId: "nrt-t2" },
     transferSteps: [
       l(
-        "07:35–07:55 · Check out and walk or take a taxi with luggage to JR Ikebukuro Station.",
-        "07:35–07:55 · 按房东指引退房，带行李步行或打车至 JR 池袋站。",
+        "Before 08:45 · Finish packing, sort rubbish as instructed by the host, and return the key to the lockbox. Be ready with all luggage for the booked car.",
+        "08:45 前 · 整理好所有行李，按房东指引分类处理垃圾，钥匙放回密码锁盒，准备好上车。",
       ),
       l(
-        "07:55–08:20 · Take the JR Yamanote Line toward Ueno via Tabata and get off at Nippori. Keep about 25 minutes for the Keisei transfer and reserved seats.",
-        "07:55–08:20 · 乘 JR 山手线往田端、上野方向，在日暮里下车。另留约 25 分钟走到京成站台并办理指定席车票。",
+        "08:45 · Depart from the Airbnb in the booked private car to Narita Terminal 2 international departures. Estimated arrival 10:00–10:25; allow for year-end traffic.",
+        "08:45 · 从民宿乘已预约包车直达成田 T2 国际出发大厅，预计 10:00–10:25 到达，实际视年底路况而定。",
       ),
       l(
-        "08:45–09:21 · Target Skyliner 21 to Airport Terminal 2·3 Station. Allow 10–15 minutes to reach the T2 departures lobby. The published weekday backup is 09:05 → 09:42. Recheck the 29 December timetable and seats before booking.",
-        "08:45–09:21 · 首选 Skyliner 21 号到机场第 2·3 航站楼站，另留 10–15 分钟走至 T2 出发大厅。现行平日备用班次 09:05 → 09:42。订票前复核 12 月 29 日班次和余座。",
+        "On arrival–11:20 · Take passport and tax-free goods to the T2 main building 3F landside Customs Tax Refund kiosk before bag drop. Follow any inspection instructions and your retailer's refund procedure.",
+        "抵达后至 11:20 · 托运前带护照及免税商品，到 T2 主楼 3 楼安检前的海关退税自助机确认；如需查验，按指示办理，退款按店家指引。",
       ),
       l(
-        "09:35–10:30 · Take your passport and tax-free purchases to the Customs Tax Refund kiosk on T2 main building 3F before bag drop. If instructed, bring the goods to the inspection area. Follow the retailer's refund instructions. The cash kiosk is only for supported refund providers.",
-        "09:35–10:30 · 托运前，带护照和免税商品到 T2 主楼 3 楼安检前的海关退税自助机。如提示验货，就带商品去查验区。退款按店家指引办理，只有支持的退税服务商才能在机场机器领现金。",
+        "11:20 onward · China Eastern check-in and bag drop open. Confirm both boarding passes and whether bags go through to Wenzhou without collection at Pudong. Clear security and departure immigration promptly.",
+        "11:20 起 · 东航开放值机及托运，确认两段登机牌及行李是否直挂温州、在浦东免提。尽早完成安检及出境。",
       ),
       l(
-        "10:30–11:45 · Allow time for check-in once the counter opens, bag drop, security and departure immigration. Confirm both boarding passes and whether the bags can go through to Wenzhou without collection at Pudong.",
-        "10:30–11:45 · 预留值机、托运、安检和出境时间，按东航实际开柜时间办理。确认两段登机牌，以及行李是否直挂温州、在浦东免提。",
-      ),
-      l(
-        "Around 11:45–12:30 · Browse the T2 airside duty-free shops once through departure procedures. Check your gate before shopping and aim to get there by 12:50. Shorten shopping if queues run long. The published check-in and gate deadlines are 13:05 and 13:35 for a 13:50 departure. Follow your boarding pass and airport announcements.",
-        "约 11:45–12:30 · 完成出境后逛 T2 免税店。先看好登机口位置，目标 12:50 前到登机口。排队久就缩短购物时间。13:50 航班按东航公布规则为 13:05 截止值机、13:35 关闭登机口，以登机牌和现场通知为准。",
+        "After security · Shop for duty-free souvenirs and have a quick lunch at T2 main building 2F JAPAN FOOD HALL if time permits. Aim to reach your gate by 12:50. Check-in closes at 13:05; gate closes at 13:35; MU524 departs at 13:50. Follow airport announcements.",
+        "安检后 · 视时间逛免税店、到 T2 主楼 2 楼 JAPAN FOOD HALL 简单午餐。目标 12:50 前到登机口。13:05 截止值机，13:35 关闭登机口，MU524 13:50 起飞；以现场通知为准。",
       ),
     ],
     transportSources: [
-      keisei,
-      keiseiTimetable,
       {
         label: "Narita · Customs confirmation and refunds",
         url: "https://www.narita-airport.jp/zh-sc/service/exchange/taxrefund/",
       },
       {
-        label: "Narita · T2 duty-free shops",
+        label: "Narita · Customs Tax Refund location",
+        url: "https://www.narita-airport.jp/en/map/?poi=21483798",
+      },
+      {
+        label: "Narita · T2 duty-free shops and food hall",
         url: "https://www.narita-airport.jp/en/shop/malllist-t2/",
       },
       {
-        label: "China Eastern · Airport check-in and boarding deadlines",
-        url: "https://global.ceair.com/global/en_static/Announcement/TravelTips/CheckinCountersandBoardingGateClosingTime/",
+        label: "China Eastern · Airport counter opening and closing times",
+        url: "https://globalgt.ceair.com/global/static/Announcement/TravelTips/AirportInformation/checkinandaport/",
       },
     ],
   },

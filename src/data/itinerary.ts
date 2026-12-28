@@ -1285,13 +1285,13 @@ const plannedDays: TripDay[] = [
     ),
     accommodationId: "ikebukuro",
     note: l(
-      "Leave the Airbnb at 07:35 and aim for Narita T2 by 09:35. Complete customs confirmation for tax-free purchases before bag drop. After departure procedures, allow about 45 minutes to shop before heading to the gate. The 95-minute Pudong connection uses China local time.",
-      "07:35 离开民宿，目标 09:35 到成田 T2。先在托运前做退税的海关确认，办完出境后预留约 45 分钟购物，再去登机口。浦东 95 分钟转机按中国当地时间显示。",
+      "Booked private car pickup at the Airbnb at 08:45; estimated arrival at Narita T2 10:00–10:25. Complete customs confirmation before bag drop opens at 11:20. After security, shop and have a quick lunch if time permits. The 95-minute Pudong connection uses China local time.",
+      "08:45 民宿已预约包车，预计 10:00–10:25 到成田 T2。先办理退税海关确认，11:20 起值机托运。安检后视时间购物及简单午餐。浦东 95 分钟转机按中国当地时间显示。",
     ),
     items: [
       stop(
         "breakfast",
-        "06:45–07:25",
+        "07:45–08:35",
         "Breakfast & packing",
         "早餐与整理行李",
         undefined,
@@ -1377,12 +1377,12 @@ const timelineSummaries: Record<string, Localized> = {
     "下机、取行李留 30–50 分钟，再搭 Skyliner 到日暮里并换乘 JR 到池袋。",
   ),
   "dec-29/checkout": l(
-    "Leave at 07:35. Take JR to Nippori, target Skyliner 08:45–09:21, then reach the T2 departures lobby by 09:35.",
-    "07:35 出门，JR 到日暮里，首选 08:45–09:21 Skyliner，目标 09:35 到 T2 出发大厅。",
+    "08:45 booked private car from the Airbnb. Estimated arrival at T2 10:00–10:25, no train transfer.",
+    "08:45 民宿已预约包车直达 T2，预计 10:00–10:25 抵达，无需换乘。",
   ),
   "dec-29/flight": l(
-    "09:35–10:30: customs confirmation before bag drop. Then check in and clear departure procedures. Aim to shop at 11:45–12:30 and reach the gate by 12:50 JST.",
-    "09:35–10:30 先做托运前的海关确认，再值机、托运和出境。约 11:45–12:30 逛免税店，12:50 前到登机口（日本时间）。",
+    "Customs confirmation before bag drop; check-in opens at 11:20. Clear security, shop and eat if time permits. Aim to reach the gate by 12:50 JST.",
+    "托运前先做海关退税确认，11:20 起值机托运。安检后视时间逛免税店、吃午餐，12:50 前到登机口（日本时间）。",
   ),
   "dec-29/connection": l(
     "16:30 → 18:05 CST. Allow for immigration and security during the 95-minute international-to-domestic connection.",

@@ -168,8 +168,8 @@ export const accommodations: Accommodation[] = [
     ),
     notices: [
       l(
-        "Suggested checkout and departure on 29 Dec is 07:35 to allow time at Narita T2 for a tax refund and shopping before the 13:50 flight.",
-        "12 月 29 日建议 07:35 退房出发，为成田 T2 的退税和购物留出时间，航班 13:50 起飞。",
+        "Check out before the booked 08:45 private car pickup on 29 Dec. Estimated arrival at Narita T2 is 10:00–10:25, before the 11:20 check-in opening.",
+        "12 月 29 日 08:45 已预约包车，提前完成退房，预计 10:00–10:25 到成田 T2，11:20 开始托运。",
       ),
     ],
   },
