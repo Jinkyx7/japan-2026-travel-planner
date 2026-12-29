@@ -31,6 +31,8 @@ import {
   UserRound,
   LockKeyhole,
   ChevronDown,
+  Search,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useApp } from "../components/AppContext";
 import { PageHeading, Tabs, EmptyState } from "../components/UI";
@@ -149,6 +151,7 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
   const [dateFilter, setDateFilter] = useState<string[]>([]);
   const [expenseSearch, setExpenseSearch] = useState("");
   const [expenseSort, setExpenseSort] = useState<ExpenseSort>("date-desc");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null | undefined>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -269,16 +272,19 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
     ),
     expenseSort, dateFilter, expenseSearch,
   );
-  const hasFilters = Boolean(categoryFilter.length || payerFilter.length || currencyFilter.length ||
-    linkedItems.length || dateFilter.length || expenseSearch.trim() || expenseSort !== "date-desc");
-  function resetFilters() {
+  const activeFilterCount = [categoryFilter, payerFilter, currencyFilter, linkedItems, dateFilter].filter(items => items.length > 0).length;
+  const hasFilters = Boolean(activeFilterCount || expenseSearch.trim() || expenseSort !== "date-desc");
+  function clearFilterConditions() {
     setCategoryFilter([]);
     setPayerFilter([]);
     setCurrencyFilter([]);
     setDateFilter([]);
+    if (linkedItems.length) setLinkedItems([]);
+  }
+  function resetFilters() {
+    clearFilterConditions();
     setExpenseSearch("");
     setExpenseSort("date-desc");
-    if (linkedItems.length) setLinkedItems([]);
   }
   const name = (id: string) =>
     travellers.find((p) => p.id === id)?.displayName ?? id;
@@ -466,8 +472,43 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
         <>
           {online && !error && tab === "list" && (
             <>
-              <div className="expense-filters">
-                <div className="expense-filter-grid">
+              <div className="expense-filters expense-filters-compact">
+                <div className="expense-toolbar">
+                  <label className="expense-quick-search">
+                    <Search size={17} aria-hidden="true" />
+                    <input type="search" aria-label={t("Search expenses", "搜索支出")} value={expenseSearch}
+                      onChange={event => setExpenseSearch(event.target.value)}
+                      placeholder={t("Search expenses", "搜索支出")} />
+                  </label>
+                  <span className="expense-sort-field">
+                    <select aria-label={t("Sort expenses", "支出排序")} value={expenseSort}
+                      onChange={event => setExpenseSort(event.target.value as ExpenseSort)}>
+                      <option value="date-desc">{t("Date ↓", "日期最新")}</option>
+                      <option value="date-asc">{t("Date ↑", "日期最早")}</option>
+                      <option value="added-desc">{t("Added ↓", "添加最新")}</option>
+                      <option value="added-asc">{t("Added ↑", "添加最早")}</option>
+                      <option value="amount-desc">{t("Amount ↓", "金额最高")}</option>
+                      <option value="amount-asc">{t("Amount ↑", "金额最低")}</option>
+                    </select>
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </span>
+                  <button type="button" className="expense-filter-toggle" aria-expanded={filtersOpen}
+                    aria-controls={filterGroup + "-panel"} onClick={() => setFiltersOpen(open => !open)}>
+                    <SlidersHorizontal size={16} aria-hidden="true" />
+                    <span>{t("Filter", "筛选")}</span>
+                    {activeFilterCount > 0 && <span className="expense-filter-count">{activeFilterCount}</span>}
+                  </button>
+                </div>
+                {filtersOpen && <div className="expense-filter-panel" id={filterGroup + "-panel"}>
+                  <div className="expense-filter-panel-heading">
+                    <strong>{t("Filters", "筛选条件")}</strong>
+                    <button type="button" className="text-link" disabled={!activeFilterCount} onClick={clearFilterConditions}>
+                      {t("Reset", "重置")}
+                    </button>
+                  </div>
+                  <div className="expense-filter-grid">
+                  <MultiFilter group={filterGroup} label={t("Expense date", "消费日期")}
+                    allLabel={t("All dates", "全部日期")} selected={dateFilter} onChange={setDateFilter} options={dateOptions} />
                   <MultiFilter
                     group={filterGroup}
                     label={t("Category", "类别")}
@@ -498,7 +539,7 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
                     onChange={setCurrencyFilter}
                     options={personal && !summary.totals.NZD ? currencyOptions.filter(c => c.key !== "NZD") : currencyOptions}
                   />
-                  {!personal && <MultiFilter
+                  {!personal && <div className="expense-filter-wide"><MultiFilter
                     group={filterGroup}
                     label={t("Linked item", "关联项目")}
                     allLabel={t("All itinerary items", "全部关联项目")}
@@ -511,34 +552,12 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
                       },
                       ...linkedOptions,
                     ]}
-                  />}
-                  <MultiFilter group={filterGroup} label={t("Expense date", "消费日期")}
-                    allLabel={t("All dates", "全部日期")} selected={dateFilter} onChange={setDateFilter} options={dateOptions} />
-                  <label className="expense-sort-control">
-                    <span className="multi-filter-label">{t("Sort by", "排序方式")}</span>
-                    <span className="expense-sort-field">
-                      <select value={expenseSort} onChange={event => setExpenseSort(event.target.value as ExpenseSort)}>
-                        <option value="date-desc">{t("Expense date · newest", "消费日期 · 最新")}</option>
-                        <option value="date-asc">{t("Expense date · oldest", "消费日期 · 最早")}</option>
-                        <option value="added-desc">{t("Added · newest", "添加时间 · 最新")}</option>
-                        <option value="added-asc">{t("Added · oldest", "添加时间 · 最早")}</option>
-                        <option value="amount-desc">{t("Amount · high to low", "金额 · 从高到低")}</option>
-                        <option value="amount-asc">{t("Amount · low to high", "金额 · 从低到高")}</option>
-                      </select>
-                      <ChevronDown size={15} aria-hidden="true" />
-                    </span>
-                  </label>
-                  <label className="expense-search-control tokyo-search">
-                    <span>{t("Search", "搜索")}</span>
-                    <span className="tokyo-search-field">
-                      <input type="search" value={expenseSearch} onChange={event => setExpenseSearch(event.target.value)}
-                        placeholder={t("Description or note", "支出名称或备注")} />
-                    </span>
-                  </label>
-                </div>
+                  /></div>}
+                  </div>
+                </div>}
                 <div className="expense-filter-status">
-                  <span className="muted" role="status">{filtered.length} / {expenses.length} {t("expenses", "笔支出")}</span>
-                  {hasFilters && <button type="button" className="text-link" onClick={resetFilters}>{t("Reset", "重置")}</button>}
+                  <span className="muted" role="status">{filtered.length === expenses.length ? filtered.length : `${filtered.length} / ${expenses.length}`} {t("expenses", "笔支出")}</span>
+                  {hasFilters && <button type="button" className="text-link" onClick={resetFilters}>{t("Reset all", "全部重置")}</button>}
                 </div>
               </div>
               <div className="panel expense-list">

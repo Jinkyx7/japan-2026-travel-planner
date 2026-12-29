@@ -4260,3 +4260,32 @@ body:has(.map-stage[open]) { overflow: hidden; }
 .expense-search-control { min-width: 0; grid-column: span 2; }
 .expense-filter-status { display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-size: 13px; }
 @media (max-width: 760px) { .expense-sort-field select { font-size: 16px; } .expense-search-control { grid-column: 1 / -1; } }
+
+/* Compact expense toolbar: advanced filters are disclosed only on demand. */
+.expense-filters-compact { align-items: stretch; gap: 9px; margin-bottom: 16px; }
+.expense-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; }
+.expense-quick-search { display:flex; align-items:center; gap:8px; min-width:0; min-height:44px; padding:0 11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--muted); }
+.expense-quick-search:focus-within { border-color:var(--green); }
+.expense-quick-search > svg { flex:none; }
+.expense-quick-search input { appearance:none; min-width:0; width:100%; height:42px; border:0; background:transparent; color:inherit; font:inherit; font-size:16px; padding:0; outline:none; }
+.expense-quick-search input::placeholder { color:var(--muted); }
+.expense-toolbar .expense-sort-field select { min-width:98px; min-height:44px; font-size:14px; border-radius:9px; padding-left:10px; padding-right:25px; }
+.expense-toolbar .expense-sort-field > svg { right:8px; }
+.expense-filter-toggle { font:inherit; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; min-height:44px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--green); font-size:14px; }
+.expense-filter-toggle[aria-expanded="true"] { background:#edf3ed; border-color:#b8c9bc; }
+.expense-filter-toggle:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.expense-filter-count { display:inline-grid; place-items:center; min-width:17px; height:17px; border-radius:50%; background:#e3eee4; color:var(--green); padding:0 3px; font-size:11px; line-height:1; }
+.expense-filter-panel { background:white; border:1px solid var(--line); border-radius:10px; padding:12px; }
+.expense-filter-panel-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:14px; }
+.expense-filter-panel .expense-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.expense-filter-wide { grid-column:1 / -1; min-width:0; }
+.expense-filter-panel .multi-filter-value { background:var(--surface); }
+.expense-filter-panel .expense-filter-grid .multi-filter:last-child .multi-filter-options { width:max(100%,200px); }
+.expense-filter-wide .multi-filter-options { width:100% !important; }
+@media (max-width:760px) {
+ .expense-toolbar { gap:6px; }
+ .expense-quick-search { padding:0 8px; gap:5px; }
+ .expense-toolbar .expense-sort-field select { min-width:98px; font-size:16px; }
+ .expense-filter-toggle { padding:0 8px; }
+ .expense-filter-panel .expense-filter-grid .multi-filter:last-child .multi-filter-options { width:auto; }
+}
