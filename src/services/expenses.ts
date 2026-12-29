@@ -15,6 +15,7 @@ function fromRow(row: Row): Expense {
     description: row.description,
     paidBy: row.paid_by,
     date: row.date,
+    createdAt: row.created_at,
     participantIds: row.participant_ids,
     shares: row.shares as Expense["shares"],
     note: row.note ?? "",

@@ -4250,3 +4250,13 @@ body:has(.map-stage[open]) { overflow: hidden; }
 @media(max-width:700px) { .money-field-trigger { font-size:16px; } .money-bottom-sheet { width:100%; } }
 .target-picker-search input::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; }
 .target-picker-clear { display:grid; place-items:center; color:#718077; flex:none; min-width:30px; min-height:36px; }
+
+/* Expense list controls */
+.expense-filters { display: grid; gap: 8px; }
+.expense-sort-control { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.expense-sort-field { position: relative; min-width: 0; }
+.expense-sort-field select { appearance: none; display: block; width: 100%; min-width: 0; min-height: 42px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 8px; color: inherit; background: white; font: inherit; font-size: 13px; text-overflow: ellipsis; }
+.expense-sort-field > svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.expense-search-control { min-width: 0; grid-column: span 2; }
+.expense-filter-status { display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-size: 13px; }
+@media (max-width: 760px) { .expense-sort-field select { font-size: 16px; } .expense-search-control { grid-column: 1 / -1; } }

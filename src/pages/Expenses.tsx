@@ -44,6 +44,7 @@ import { LocalStorageExpenseRepository } from "../services/storage";
 import { useAuth } from "../components/AuthContext";
 import { SignOut } from "../components/MemberAccess";
 import { MultiFilter } from "../components/MultiFilter";
+import { filterAndSortExpenses, type ExpenseSort } from "../lib/expenseList";
 import { TripTransfers } from "../components/TripTransfers";
 import { CategorySpending } from "../components/CategorySpending";
 import { ReceiptScanner } from "../components/ReceiptScanner";
@@ -145,6 +146,9 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
   const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory[]>([]);
   const [payerFilter, setPayerFilter] = useState<string[]>([]);
   const [currencyFilter, setCurrencyFilter] = useState<Currency[]>([]);
+  const [dateFilter, setDateFilter] = useState<string[]>([]);
+  const [expenseSearch, setExpenseSearch] = useState("");
+  const [expenseSort, setExpenseSort] = useState<ExpenseSort>("date-desc");
   const [editing, setEditing] = useState<Expense | null | undefined>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -254,16 +258,28 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
     });
   }
   const summary = expenseSummary(expenses, travellers, "CNY");
-  const filtered = expenses
-    .filter(
-      (e) =>
-        (!categoryFilter.length || categoryFilter.includes(e.category)) &&
-        (!payerFilter.length || payerFilter.includes(e.paidBy)) &&
-        (!currencyFilter.length || currencyFilter.includes(e.currency)) &&
-        (!linkedItems.length ||
-          linkedItems.includes(e.linkedItemId || "unlinked")),
-    )
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const dateOptions = [...new Set([...expenses.map(e => e.date), ...dateFilter])].sort().reverse()
+    .map(date => ({ key: date, label: dateLabel(date, lang, { year: "numeric", month: "short", day: "numeric" }) }));
+  const filtered = filterAndSortExpenses(
+    expenses.filter(e =>
+      (!categoryFilter.length || categoryFilter.includes(e.category)) &&
+      (!payerFilter.length || payerFilter.includes(e.paidBy)) &&
+      (!currencyFilter.length || currencyFilter.includes(e.currency)) &&
+      (!linkedItems.length || linkedItems.includes(e.linkedItemId || "unlinked"))
+    ),
+    expenseSort, dateFilter, expenseSearch,
+  );
+  const hasFilters = Boolean(categoryFilter.length || payerFilter.length || currencyFilter.length ||
+    linkedItems.length || dateFilter.length || expenseSearch.trim() || expenseSort !== "date-desc");
+  function resetFilters() {
+    setCategoryFilter([]);
+    setPayerFilter([]);
+    setCurrencyFilter([]);
+    setDateFilter([]);
+    setExpenseSearch("");
+    setExpenseSort("date-desc");
+    if (linkedItems.length) setLinkedItems([]);
+  }
   const name = (id: string) =>
     travellers.find((p) => p.id === id)?.displayName ?? id;
   async function remove(id: string) {
@@ -496,10 +512,34 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
                       ...linkedOptions,
                     ]}
                   />}
+                  <MultiFilter group={filterGroup} label={t("Expense date", "消费日期")}
+                    allLabel={t("All dates", "全部日期")} selected={dateFilter} onChange={setDateFilter} options={dateOptions} />
+                  <label className="expense-sort-control">
+                    <span className="multi-filter-label">{t("Sort by", "排序方式")}</span>
+                    <span className="expense-sort-field">
+                      <select value={expenseSort} onChange={event => setExpenseSort(event.target.value as ExpenseSort)}>
+                        <option value="date-desc">{t("Expense date · newest", "消费日期 · 最新")}</option>
+                        <option value="date-asc">{t("Expense date · oldest", "消费日期 · 最早")}</option>
+                        <option value="added-desc">{t("Added · newest", "添加时间 · 最新")}</option>
+                        <option value="added-asc">{t("Added · oldest", "添加时间 · 最早")}</option>
+                        <option value="amount-desc">{t("Amount · high to low", "金额 · 从高到低")}</option>
+                        <option value="amount-asc">{t("Amount · low to high", "金额 · 从低到高")}</option>
+                      </select>
+                      <ChevronDown size={15} aria-hidden="true" />
+                    </span>
+                  </label>
+                  <label className="expense-search-control tokyo-search">
+                    <span>{t("Search", "搜索")}</span>
+                    <span className="tokyo-search-field">
+                      <input type="search" value={expenseSearch} onChange={event => setExpenseSearch(event.target.value)}
+                        placeholder={t("Description or note", "支出名称或备注")} />
+                    </span>
+                  </label>
                 </div>
-                <span className="muted" role="status">
-                  {filtered.length} {t("expenses", "笔支出")}
-                </span>
+                <div className="expense-filter-status">
+                  <span className="muted" role="status">{filtered.length} / {expenses.length} {t("expenses", "笔支出")}</span>
+                  {hasFilters && <button type="button" className="text-link" onClick={resetFilters}>{t("Reset", "重置")}</button>}
+                </div>
               </div>
               <div className="panel expense-list">
                 {filtered.map((e) => {
@@ -517,6 +557,9 @@ function ExpenseLedger({ scope, onScope, travellerId }: { scope: LedgerScope; on
                       </div>
                       <div className="expense-description">
                         <strong>{e.description}</strong>
+                        {expenseSort.startsWith("added") && e.createdAt && Number.isFinite(Date.parse(e.createdAt)) && (
+                          <span>{t("Added: ", "添加于：")}{new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en-NZ", { timeZone: "Asia/Tokyo", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(e.createdAt))}</span>
+                        )}
                         <span>
                           {t(cat.en, cat.zh)}
                           {e.note && " · " + e.note}

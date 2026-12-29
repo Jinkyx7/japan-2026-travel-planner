@@ -93,6 +93,8 @@ export type Expense = {
   currency: Currency;
   paidBy: string;
   date: string;
+  /** Server-recorded time when this expense was added. */
+  createdAt?: string;
   participantIds: string[];
   shares?: Record<string, number>;
   note?: string;

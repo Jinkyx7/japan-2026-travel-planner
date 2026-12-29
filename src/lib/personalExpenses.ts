@@ -11,7 +11,7 @@ export function personalExpenseFromRow(row: Row, travellerId: string): Expense {
     id: row.id, description: row.description, amount: Number(row.amount),
     currency: row.currency as Expense["currency"],
     category: row.category as Expense["category"],
-    date: row.date, note: row.note, version: row.version,
+    date: row.date, createdAt: row.created_at, note: row.note, version: row.version,
     paidBy: travellerId, participantIds: [travellerId],
   };
 }
